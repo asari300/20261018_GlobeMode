@@ -324,6 +324,14 @@ def review_fixes(browser, origin: str, errors: list[str]) -> None:
     an.close()
     print("Android: dialog / fs が無くても、プロットの CSV がダウンロードで書き出せる")
 
+    # S384: 保存したタブの一覧が壊れていても（tabs が配列でない）、起動して Decay を開く（真っ白にならない）
+    bt = new_page()
+    bt.add_init_script("""localStorage.setItem('globe-mode.tabs', '{"tabs":"abc"}')""")
+    ready(bt)
+    expect(bt.locator(".cm-content")).to_contain_text("model Decay", timeout=30_000)
+    bt.close()
+    print("壊れたタブの一覧（tabs が文字列）でも Decay で起動する")
+
     # 2. タブを切り替えたとき、リネームの入力欄・参照の一覧・最後の値が前のタブに残らない
     tb = new_page()
     ready(tb)
