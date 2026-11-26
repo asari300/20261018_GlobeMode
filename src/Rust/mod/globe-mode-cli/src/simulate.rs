@@ -349,10 +349,7 @@ fn write_result(
         write(&mut out)?;
         out.flush()
     } else {
-        let file = std::fs::File::create(path)?;
-        let mut out = std::io::BufWriter::new(file);
-        write(&mut out)?;
-        out.flush()
+        super::write_file_atomically(path, write)
     }
 }
 

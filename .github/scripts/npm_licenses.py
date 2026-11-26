@@ -11,6 +11,7 @@ dev 依存も含める（Svelte の実行時などが dist に入るので、pro
 
 import json
 import os
+import re
 import sys
 
 # deny.toml の allow と同じ集合（Rust 側と同じ基準）。MPL-2.0 は Vite 8 が引く lightningcss だけ（ビルド時の CSS 変換。dist に入らず改変もしない。doc/licenses.md）
@@ -21,7 +22,10 @@ ALLOWED = {
 
 
 def allowed(expr):
-    """SPDX の式。OR はどれか 1 つ、AND は全部が許可のとき通す（括弧は無視する）。"""
+    """SPDX の式。OR はどれか 1 つ、AND は全部が許可のとき通す。
+    括弧を含む式は、中の名前がすべて許可のときだけ通す（優先順位を解かない。厳しめ。S384）。"""
+    if "(" in expr:
+        return all(t.strip() in ALLOWED for t in re.split(r"\s(?:AND|OR)\s", expr.replace("(", "").replace(")", "")))
     options = [o.replace("(", "").replace(")", "").split(" AND ") for o in expr.split(" OR ")]
     return any(all(t.strip() in ALLOWED for t in o) for o in options)
 
@@ -60,6 +64,8 @@ def render(data):
 
 def test():
     assert allowed("MIT") and allowed("MIT OR GPL-3.0-or-later") and allowed("(MIT AND Zlib)")
+    assert allowed("(MIT OR Apache-2.0) AND Zlib")
+    assert not allowed("GPL-3.0-only AND (MIT OR Apache-2.0)") and not allowed("(GPL-2.0 OR MIT) AND Zlib")
     assert not allowed("GPL-3.0-only") and not allowed("MIT AND GPL-2.0") and not allowed("CC-BY-NC-4.0")
     try:
         render({"GPL-3.0-only": [{"name": "x", "versions": ["1"], "paths": ["."]}]})

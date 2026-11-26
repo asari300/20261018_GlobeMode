@@ -62,7 +62,8 @@ UI_EXP_FILES = ["src/Rust/apps/experimental/*"]
 # #95: Desktop のシェル（別の workspace）。UI の呼び出し（tauri-backend.ts）と CSP（index.html）を試験が突き合わせる
 DESKTOP_FILES = ["src/Rust/apps/desktop/*", "src/Svelte/src/lib/tauri-backend.ts", "src/Svelte/index.html"]
 PYTHON_FILES = ["pyproject.toml", "uv.lock", ".python-version", "src/Python/*"]
-DOC_FILES = ["*.md", "doc/*", "log/*", ".claude/skills/*", "src/*/README.md"]
+# S384: .claude/hooks/（伏せ字のフック）の試験は docs ジョブで回す
+DOC_FILES = ["*.md", "doc/*", "log/*", ".claude/skills/*", ".claude/hooks/*", "src/*/README.md"]
 SLIDE_FILES = ["doc/sessions/*", "doc/assets/*", ".claude/skills/session-docs/*"]
 
 

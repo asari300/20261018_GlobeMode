@@ -1137,6 +1137,28 @@ fn write_atomically(path: &Path, text: &str) -> std::io::Result<()> {
     result
 }
 
+/// S384: 結果のファイルを同じフォルダの一時ファイルに書いてから rename で差し替える。書き込みが途中で失敗しても前の結果は残る。
+/// [`write_atomically`] と違い、まだ無いファイルにも使える。
+/// shortcut: リンク・権限は引き継がない（rename でリンクは普通のファイルに置き換わる）。結果のファイルを指すリンクを使う人が出たら canonicalize する。
+fn write_file_atomically(
+    path: &Path,
+    write: impl FnOnce(&mut dyn std::io::Write) -> std::io::Result<()>,
+) -> std::io::Result<()> {
+    let mut tmp_name = path.file_name().unwrap_or_default().to_os_string();
+    tmp_name.push(format!(".globe-tmp-{}", std::process::id()));
+    let tmp = path.with_file_name(tmp_name);
+    let result = (|| {
+        let mut out = std::io::BufWriter::new(std::fs::File::create(&tmp)?);
+        write(&mut out)?;
+        out.into_inner().map_err(|e| e.into_error())?.sync_all()?;
+        std::fs::rename(&tmp, path)
+    })();
+    if result.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    result
+}
+
 fn read(path: &PathBuf) -> Result<(String, String), ExitCode> {
     match std::fs::read_to_string(path) {
         Ok(text) => Ok((path.display().to_string(), text)),
@@ -1879,5 +1901,22 @@ mod tests {
         let rel = [PathBuf::from("globe-s339-rel")];
         assert!(check_out_dir(Path::new("globe-s339-rel/sub/deeper"), &rel).is_err());
         assert!(check_out_dir(Path::new("globe-s339-out/sub/deeper"), &rel).is_ok());
+    }
+
+    /// S384: 結果の書き込みが途中で失敗しても、前の結果は消えず、一時ファイルも残らない。
+    #[test]
+    fn a_failed_result_write_keeps_the_previous_file() {
+        let root = std::env::temp_dir().join(format!("globe-s384-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let path = root.join("r.csv");
+        write_file_atomically(&path, |o| o.write_all(b"old\n")).unwrap();
+        let failed = write_file_atomically(&path, |o| {
+            o.write_all(b"new")?;
+            Err(std::io::Error::other("disk full"))
+        });
+        assert!(failed.is_err());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "old\n");
+        assert_eq!(std::fs::read_dir(&root).unwrap().count(), 1);
+        std::fs::remove_dir_all(&root).unwrap();
     }
 }
