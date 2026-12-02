@@ -34,7 +34,15 @@
 
 ## 検証
 
-（締めで数字を入れる）
+- `mise run check`: 通った（`test result: ok` 105 件、失敗 0。main を取り込んだあと）。ルートの workspace の Rust は変えていない。
+- ウェブアプリの試験（`GLOBE_BIN` は共有 target の release の `globe`）: FastAPI 13 passed、Phoenix 12 tests 0 failures、Gleam wisp 10 passed、Astro 8 pass、Streamlit 5 passed。Rust の 4 種（axum・actix・rocket・loco）は手元では回していない（CI のジョブ `web` が `cargo test`）。
+- HTML の 8 画面を Playwright で静的に開き、明・暗の両方で body のコントラスト 17.2（明）・16.0（暗）、select で切り替え → 再読み込みで残ることを確かめた（使い捨ての確認。試験には入れていない）。
+- Leptos: `leptos:build`（release の wasm32、37 分）、fmt・clippy 通過、`cargo deny` は url 2.5.8 の RUSTSEC-2026-0592 で落ちたので `cargo update -p url --precise 2.5.9` で通した。`test_leptos.py` OK（`GM-SMOKE check=ok simulate=ok msl=ok`。dist に MSL.json を写して回した）。
+- Dioxus: 同じ（build 36 分、fmt・clippy 通過、url 2.5.9 で deny 通過、`test_dioxus.py` OK）。
+- Svelte: `pnpm check`（svelte-check）0 errors。`test_ui.py` の 1 本は手元では回していない（wasm:build が要る。CI のジョブ `ui` の `mise run ui:check`）。
+- `check_docs.py`: S388 のデッキ OK、相対リンク 6110 件中の切れ 0 件。`render_slides.py`: S388 のデッキ 7 枚 × 3、問題 0 件。
+- ステージした差分の漏洩検査: 0 件。
+- url の advisory は desktop・web-actix・web-loco の Cargo.lock にも残る（どれも 2.5.8。ルートの workspace には url が無い）。触っていない。
 
 ## 残したこと
 
