@@ -6,7 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### 追加
 
-- 実行の結果のアニメーション（S386、[ADR-0042](doc/adr/0042-sim-animation.md)）。ブラウザ・Desktop の UI で、実行のあと図・アイコンの `DynamicSelect`（液面の高さ・色・数値の文字など）を、時刻のスライダーと再生・一時停止・速さで結果の値に合わせて描き直す。本文を変えると静的な表示に戻る。MultiBody の 3D の描画はまだ無い（描画の手段はユーザーの判断待ち。[プラン](doc/plan/2026-12-02-sim-animation.md)）。
+- 実行の結果のアニメーション（S386、[ADR-0043](doc/adr/0043-sim-animation.md)）。ブラウザ・Desktop の UI で、実行のあと図・アイコンの `DynamicSelect`（液面の高さ・色・数値の文字など）を、時刻のスライダーと再生・一時停止・速さで結果の値に合わせて描き直す。本文を変えると静的な表示に戻る。MultiBody の 3D の描画はまだ無い（描画の手段はユーザーの判断待ち。[プラン](doc/plan/2026-12-02-sim-animation.md)）。
 
 ## [0.2.0] - 2026-11-17
 

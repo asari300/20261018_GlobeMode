@@ -2,14 +2,14 @@
 
 ユーザーの指示（2026-12-02）: 「シミュレーション終了後のアニメーションに対応する。MultiBody などの 3D アニメーション。DynamicSelect は必須。」
 
-設計の判断は [ADR-0042](../adr/0042-sim-animation.md)。この文書は調べた事実と段取りをまとめる。
+設計の判断は [ADR-0043](../adr/0043-sim-animation.md)。この文書は調べた事実と段取りをまとめる。
 
 ## 1. 規格
 
 - Modelica 仕様 3.6 の 18.6.6「Variable Graphics and Schematic Animation」（<https://specification.modelica.org/maint/3.6/annotations.html#variable-graphics-and-schematic-animation>、確認日 2026-12-02）。
   - 図形の注釈の値（座標・色・文字など）は、クラスの変数に依存してよい。
   - `DynamicSelect` は 2 引数の関数呼び出しの形。1 番目は編集の状態の値で、リテラルの式でなければならない。2 番目は編集でない状態の値で、変数を参照してよい。
-  - ツールが 2 番目の式をいつ・どう評価するかの規定は無い（例は液面と色のタンク）。GlobeMode は「実行のあと、結果のある時刻の値で評価する」と決めた（ADR-0042）。
+  - ツールが 2 番目の式をいつ・どう評価するかの規定は無い（例は液面と色のタンク）。GlobeMode は「実行のあと、結果のある時刻の値で評価する」と決めた（ADR-0043）。
 
 ## 2. MSL 4.1.0 での使われ方（`data/msl`、2026-12-02 に数えた）
 
@@ -65,7 +65,7 @@ MSL の 106 個（26 ファイル）は**すべて式の木にできた**（読�
 
 ### 5.2 推薦
 
-**three.js を足す**（ユーザーの判断が要る。ADR-0042 の「決定 3」）。理由: MultiBody の `shapeType` は box・cylinder・cone・sphere・pipe・beam・gearwheel・spring と多く、深さの正しい重なりと照明・回転・拡大のカメラが要る。自前の WebGL は同じものを書き直すことになり、投影は振り子より複雑な機構（`Examples.Loops.EngineV6` など）で破綻する。ライセンスは MIT で許可の範囲（[doc/licenses.md](../licenses.md)）。
+**three.js を足す**（ユーザーの判断が要る。ADR-0043 の「決定 3」）。理由: MultiBody の `shapeType` は box・cylinder・cone・sphere・pipe・beam・gearwheel・spring と多く、深さの正しい重なりと照明・回転・拡大のカメラが要る。自前の WebGL は同じものを書き直すことになり、投影は振り子より複雑な機構（`Examples.Loops.EngineV6` など）で破綻する。ライセンスは MIT で許可の範囲（[doc/licenses.md](../licenses.md)）。
 
 足すと決まったら:
 

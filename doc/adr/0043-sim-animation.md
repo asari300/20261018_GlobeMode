@@ -1,4 +1,4 @@
-# ADR-0042 実行の結果のアニメーション: DynamicSelect は Rust が式の木にして UI が評価し、3D は three.js を推薦する（判断待ち）
+# ADR-0043 実行の結果のアニメーション: DynamicSelect は Rust が式の木にして UI が評価し、3D は three.js を推薦する（判断待ち）
 
 - 状態: Accepted（2026-12-02、S386。決定 1・2）。決定 3（three.js を足す）は Proposed で、ユーザーの判断待ち
 - 関係: [ADR-0037](0037-icon-diagram-as-shape-data.md)（Icon・Diagram を形のデータにして UI が描く）の続き。プランは [doc/plan/2026-12-02-sim-animation.md](../plan/2026-12-02-sim-animation.md)

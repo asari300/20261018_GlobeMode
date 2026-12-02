@@ -1259,7 +1259,7 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
 
 ### S386（実行の結果のアニメーション、2026-12-02）で済んだこと
 
-- **`DynamicSelect` のアニメーション**（[解説書](sessions/S386-sim-animation/解説書.md)、[ADR-0042](adr/0042-sim-animation.md)、[プラン](plan/2026-12-02-sim-animation.md)）。Rust が動的な式を式の木にし、UI が実行のあと時刻のスライダー・再生 / 一時停止・速さで図・アイコンを描き直す。依存の追加なし。
+- **`DynamicSelect` のアニメーション**（[解説書](sessions/S386-sim-animation/解説書.md)、[ADR-0043](adr/0043-sim-animation.md)、[プラン](plan/2026-12-02-sim-animation.md)）。Rust が動的な式を式の木にし、UI が実行のあと時刻のスライダー・再生 / 一時停止・速さで図・アイコンを描き直す。依存の追加なし。
 - **MultiBody の 3D はプランと Rust の口の試作まで**（`globe_mode_sim::anim3d`。DoublePendulum の結果の列から Shape 12 個を拾う形）。描画の手段は three.js を推薦し、足すかはユーザーの判断。
   - 持ち越し: 3D の描画、VS Code の側のパネルのアニメーション、部品の配列の Shape、`%k` の置き換え、補間。
 
@@ -1275,7 +1275,7 @@ S177（2026-11-05、S175 までが main にある状態）で、各節の「持�
 | 決まり（済） | FMI Import の置き方 | 2026-11-06 にユーザーが**案 A（C ABI を自前）と案 B（`fmi` 0.8）の両方を採る**と決め、2026-11-07（S206）に「案 B は自前で作成」と決めた（`fmi` crate は入れない）。実装は S204〜S206・S210 で済み、[ADR-0026](adr/0026-fmi-import-placement.md) は Accepted（architecture.md §3.4 も直した） | S057 |
 | ユーザーの判断 | Rumoca の rev | 0.2.0 は v0.10.2 で固定。v0.10.4 に上げるのは次の版の作業の最初で、`msl:funnel`・`msl:sim` を回して差を記録してから（[ADR-0002](adr/0002-rumoca-adapter.md) の付記）。上げると 04 の `GM-W10004` と 02・15 の `auto` の切り替えが外せるか見る | S162・S172 |
 | ユーザーの判断 | 上流 issue の提出 | 下書き 39 件（01〜34、[upstream.md](upstream.md)）。出すのはユーザー。当面は貯める。出す前に最新の Rumoca で確かめ直す | S070・S113・S115・S162 |
-| ユーザーの判断 | 3D のアニメーションの描画（S386） | three.js（MIT）を UI の依存に足すか。推薦は足す（[ADR-0042](adr/0042-sim-animation.md) の決定 3、比較は [プラン](plan/2026-12-02-sim-animation.md) の 5 章）。足さないなら Canvas 2D への投影を検討する。Rust の口 `globe_mode_sim::anim3d` は試作済み | S386 |
+| ユーザーの判断 | 3D のアニメーションの描画（S386） | three.js（MIT）を UI の依存に足すか。推薦は足す（[ADR-0043](adr/0043-sim-animation.md) の決定 3、比較は [プラン](plan/2026-12-02-sim-animation.md) の 5 章）。足さないなら Canvas 2D への投影を検討する。Rust の口 `globe_mode_sim::anim3d` は試作済み | S386 |
 | 上流待ち | Rumoca の穴 | 下書き 39 件のうち、03・04・25・25b・25c・25g・26 は v0.10.4 で直り、02・15 は大半が直った（提出の順から外してある）。残りは GlobeMode 側の回避を持ち続ける（外す条件は upstream.md の末尾）。34（事象の反復の厳密なゼロ判定）は回避が無く、既知の限界の試験だけ | upstream.md |
 | 上流待ち | diffsol | 10・11 は diffsol の main で直っている（未リリース。同梱は 0.13.2 のまま）。リリースされ、Rumoca が取り込んだら patch を外せるか見る | S162 |
 | 上流待ち | S10 の初期化のヤコビ行列の階数 | Rumoca に公開の API が無い。`Invalid.UngroundedLoop` は実行しても誤りにならない | S010・S063 |

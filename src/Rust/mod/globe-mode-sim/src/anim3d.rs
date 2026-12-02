@@ -1,6 +1,6 @@
 //! S386（試作）: MultiBody の 3D のアニメーションの口。結果の列の名前から
 //! `Modelica.Mechanics.MultiBody.Visualizers.Advanced.Shape` の部品を探し、各時刻の位置・姿勢・大きさ・色を出す。
-//! 描くのは UI（ADR-0042。描画の手段はユーザーの判断待ち）。`shapeType` は文字列の parameter で結果の列に無いので、
+//! 描くのは UI（ADR-0043。描画の手段はユーザーの判断待ち）。`shapeType` は文字列の parameter で結果の列に無いので、
 //! flat の束縛（`binding(名前)`）から引く（[`resolve_string`]）。部品の配列（`cylinders[2]`）は試作では拾わない。
 
 use std::collections::HashMap;

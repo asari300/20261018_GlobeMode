@@ -1,4 +1,4 @@
-// S386: DynamicSelect の動的な式（Rust の globe-mode-fmt が式の木にしたもの。ADR-0042）を、実行の結果のある時刻の値で評価して図形を描き直す。
+// S386: DynamicSelect の動的な式（Rust の globe-mode-fmt が式の木にしたもの。ADR-0043）を、実行の結果のある時刻の値で評価して図形を描き直す。
 // 解析は Rust。ここは木をたどって四則・比較・if・min/max・String(…) を計算するだけ。変数が結果に無い・型が合わないときは静的な値のまま。
 
 import type { Diagram, Icon, IconShape } from "./backend";

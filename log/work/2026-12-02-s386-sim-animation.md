@@ -15,7 +15,7 @@
 
 ## 決めたこと
 
-- 解析は Rust、評価は UI（[ADR-0042](../../doc/adr/0042-sim-animation.md) の決定 1）。式の木は JSON の配列（`["var", "level"]`・`["if", …]`）で送る。口（wasm の `icon`・`diagram`、LSP の `globe/icon`・`globe/diagram`）は欄を足しただけで、名前も引数も変えていない。
+- 解析は Rust、評価は UI（[ADR-0043](../../doc/adr/0043-sim-animation.md) の決定 1）。式の木は JSON の配列（`["var", "level"]`・`["if", …]`）で送る。口（wasm の `icon`・`diagram`、LSP の `globe/icon`・`globe/diagram`）は欄を足しただけで、名前も引数も変えていない。
 - `-100` のような負の数のリテラルは `Num(-100)` に畳む（木を小さくする）。`-a*b` は `neg(a*b)`。
 - 時刻の値は補間しない（Boolean の列が 0.5 にならない）。
 - 表示は実行したモデルと同じクラスの図・アイコンだけ。本文を変えたら（`rev` が変わったら）、別の結果になったら静的に戻す。`App.svelte` の変更は 3 行（`animOf` の宣言・実行のあとの代入・`DocsPanel` への受け渡し）。
@@ -30,7 +30,7 @@
 - `src/Rust/mod/globe-mode-sim/src/anim3d.rs`（新規）: 3D の口の試作（`bodies`・`pose`・`resolve_string`）と試験 2 本。
 - `src/Svelte/src/lib/dynamic.ts`・`SimAnimation.svelte`（新規）、`DocsPanel.svelte`・`DiagramView.svelte`・`IconView.svelte`・`shape-svg.ts`（`hidden` は描かない）・`backend.ts`・`App.svelte`。
 - 試験: `src/Svelte/tests/test_dynamic.mjs`（新規、`test_ui.py` から呼ぶ）、`test_ui.py` の `sim_animation`。
-- 文書: プラン、ADR-0042、features・roadmap・architecture・CHANGELOG（Unreleased）・ADR の索引。
+- 文書: プラン、ADR-0043、features・roadmap・architecture・CHANGELOG（Unreleased）・ADR の索引。
 
 ## 検証
 
