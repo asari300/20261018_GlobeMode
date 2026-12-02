@@ -45,3 +45,9 @@ def test_slow_globe_times_out(monkeypatch, tmp_path):
     monkeypatch.setenv("GLOBE_TIMEOUT_MS", "200")
     with pytest.raises(GlobeError, match="時間内"):
         fmt("model A end A;")
+
+
+def test_footer_shows_framework():
+    # S388: 右下にフレームワークの名前と版
+    at = AppTest.from_file(str(Path(__file__).with_name("fmt_app.py")), default_timeout=60).run()
+    assert any("Streamlit" in m.value for m in at.markdown)

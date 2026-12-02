@@ -81,3 +81,9 @@ test('遅い globe を待つ間も、イベントループが動く', async () =
   }
   assert.ok(ticks >= 5, `待つ間に動いた回数 ${ticks}`);
 });
+
+// S388: 画面にテーマの切り替え（明・暗・OS）とフレームワークの表示（版は Astro.generator）がある。ページはビルドせず源を読む
+test('画面にテーマの切り替えとフレームワークの表示がある', () => {
+  const page = readFileSync(fileURLToPath(new URL('../src/pages/index.astro', import.meta.url)), 'utf8');
+  assert.ok(page.includes("id='gm-theme'") && page.includes("class='gm-fw'") && page.includes('{Astro.generator}'));
+});

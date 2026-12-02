@@ -40,6 +40,14 @@ echo '<Modelica>' | globe lint --json - [--disable <rule>]...
 
 例題は `src/Rust/mod/globe-mode-fmt/tests/data/objects_before.mo`（整形後は同じ場所の `objects_after.mo`）。
 
+### 2.1 配色の変数の正・テーマの切り替え・フレームワークの表示（S388）
+
+- **配色の変数の正は `src/Svelte/src/theme.css`**（S152）。画面を持つアプリはどれも、同じ名前と値の変数（`--bg`・`--fg`・`--muted`・`--border`・`--line`・`--hover`・`--accent`・`--err`）を自分の画面に写して持つ。共有のビルドの仕組みは足さない（各アプリは独立したプロジェクトのため）。値を変えるときは、Svelte の `theme.css` を先に変え、同じコミットで次の写しを揃える: HTML の 8 画面（Rust の 4 種の `src/index.html`、`fastapi_fmt/static/index.html`、`phoenix_fmt/priv/index.html`、`wisp_fmt/src/wisp_fmt/page.gleam`、`Astro/fmt/src/pages/index.astro`）と Leptos・Dioxus の `style.css`。
+- **テーマは 明 / 暗 / OS に合わせる の 3 択**。既定は OS に合わせる（`prefers-color-scheme`）。手動の選択は `<html data-theme="light|dark">` と `localStorage` の `globe-mode.theme` に残し、読めない・壊れた値なら OS に合わせる。HTML の 8 画面は右下の帯の `select#gm-theme`（`aria-label="テーマ"`）、Svelte はツールバーの「テーマ」の select、Leptos・Dioxus は「テーマ」のボタン（押すごとに auto → light → dark）。
+- フレームワーク側に明暗の仕組みがあるものはそれに乗る: Streamlit は右上のメニューの Settings → Theme（既定は OS に合わせる）、marimo は `pyproject.toml` の `[tool.marimo.display] theme = "system"`（marimo の既定は light。プロジェクトの設定は利用者の設定より強い）。VS Code の側のパネルは VS Code のテーマ（`--vscode-*` の変数と既定の文字色）に従い、アイコン・Diagram の地だけは白のまま（Modelica の色が白地を前提にしているため）。anywidget のプロットは軸の文字にノートブックの文字色を使う。
+- **右下にフレームワークの名前**（帯の `.gm-fw`。`title` にも名前）。アイコンは公式のロゴを同梱せず、頭文字か四角の自作の inline SVG にする（ロゴの利用条件は [research/framework-logos-2026-12-02.md](research/framework-logos-2026-12-02.md)）。版はビルド時に分かるものだけ出す（Svelte は `svelte/package.json`、Astro は `Astro.generator`、Streamlit・marimo は `__version__`。Rust のアプリは crate の版を読む仕組みが無いので出さない）。
+- 本文のコントラスト比は明暗とも 4.5 以上（明 `#1b1b1b` / `#fff` で 17.2、暗 `#e6edf3` / `#0d1117` で 16.0。右下の帯の `--muted` は明 7.5・暗 7.7、ボタンの `--bg` / `--accent` は明 5.2・暗 7.5、誤りの `--err` は明 7.3・暗 7.6）。
+
 ## 3. HTTP API（サーバのあるアプリ共通）
 
 | 要求 | 本文（JSON） | 応答（JSON） |

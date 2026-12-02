@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### UI
+
+- S388: 全 UI で明 / 暗 / OS に合わせる の切り替え。整形・lint のウェブアプリの 8 画面（axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam wisp・Astro）に右下の切り替えを足し（既定は OS に合わせる、選択は localStorage）、配色を Svelte の `theme.css` に揃えた。Leptos・Dioxus は選択を再読み込みで残す。marimo は OS に合わせる（`[tool.marimo.display] theme = "system"`）。anywidget のプロットの軸の文字はノートブックの文字色。各 UI の右下にフレームワークの名前（と分かれば版）を出す。アイコンは公式のロゴでなく自作の頭文字（[web-apps.md](doc/web-apps.md) の 2.1）。
+
 ### 文書・設計
 
 - S387: UI デザインの案 100 種（配置 10 × スタイル 10。静的な HTML で明暗の切り替えつき）と、評価の軸 10 本の採点表、各アプリへ写す準備を `doc/design/` に置いた。アプリの見た目はまだ変えていない（採点のあとに写す）。

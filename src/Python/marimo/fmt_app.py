@@ -93,5 +93,18 @@ def _(fmt_btn, lint_btn, mo, set_source):
     return
 
 
+@app.cell
+def _(mo):
+    # S388: 右下にフレームワークの名前と版。公式のロゴは同梱せず、頭文字の自作の図。
+    # 明・暗は marimo の display.theme（pyproject.toml の [tool.marimo.display] で "system"＝OS に合わせる）
+    mo.Html(
+        f'<span title="フレームワーク: marimo {mo.__version__}" style="font-size: 12px; opacity: .85">'
+        '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align: -2px">'
+        '<rect width="16" height="16" rx="3" fill="currentColor"/></svg> '
+        f"marimo {mo.__version__}</span>"
+    ).right()
+    return
+
+
 if __name__ == "__main__":
     app.run()

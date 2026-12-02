@@ -14,6 +14,9 @@ defmodule PhoenixFmtWeb.PageControllerTest do
     assert body =~ ~s(name="source")
     assert body =~ "整形"
     assert body =~ "lint"
+    # S388: テーマの切り替え（明・暗・OS）とフレームワークの表示
+    assert body =~ "id='gm-theme'"
+    assert body =~ "class='gm-fw'"
     refute body =~ "https://"
     refute body =~ "http://"
   end

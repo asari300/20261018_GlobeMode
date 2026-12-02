@@ -1263,6 +1263,11 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
   - 確かめたこと: S387 の作業中の worktree（まだ main に無い）の manifest と案 100 本を `REVIEW_VARIANTS_DIR` で指して、ビルド（105 ページ）と一覧・見比べの表示を目で確かめた（読むだけ。書き出す表の形は S387 の `scoring.md` と同じ「L01 Rumoca 型」の書き方）。
   - 持ち越し: main に入った本物の案での確認、各アプリの iframe の表示（応答する localhost のアプリが無かった）。2 段の採点の「選ぶ: ■」は画面の localStorage にだけあり、`scoring.md` には書き出さない。
 
+### S388（UI、2026-12-02）で済んだこと
+
+- **全 UI でテーマ（明 / 暗 / OS に合わせる）とフレームワークの表示**（[解説書](sessions/S388-theme-all-uis/解説書.md)、[web-apps.md](web-apps.md) の 2.1）。整形・lint のウェブアプリの HTML の 8 画面（axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam wisp・Astro）に、Svelte の `theme.css` と同じ名前・値の配色の変数と、右下の帯の切り替え（`localStorage`、壊れた値は OS に合わせる）を足した。Leptos・Dioxus は配色を揃えて選択を残す。Streamlit・marimo はフレームワークの明暗の仕組みに乗る（marimo は `[tool.marimo.display] theme = "system"`）。VS Code のパネルは VS Code のテーマに従う（変更なし）。各 UI の右下にフレームワークの名前（自作の頭文字のアイコン。版は分かるものだけ）。
+  - 持ち越し: 公式のロゴを使うかはユーザーの判断（[research/framework-logos-2026-12-02.md](research/framework-logos-2026-12-02.md)）。Rust のアプリの crate の版の表示。marimo の残りのノートブック（analysis・sim・wasm）の右下の表示。配色の値は S387 の採点のあとで変わる見込みで、変えるときは web-apps.md の 2.1 の写しを全部揃える。
+
 ## いま残っているもの
 
 S177（2026-11-05、S175 までが main にある状態）で、各節の「持ち越し」を済んだものと突き合わせて 1 つにまとめた。済んだ持ち越しには、各節で打ち消し線と「（S◯◯ で済）」を付けてある。機能ごとの状態は [features.md](features.md)、上流の下書きは [upstream.md](upstream.md)。

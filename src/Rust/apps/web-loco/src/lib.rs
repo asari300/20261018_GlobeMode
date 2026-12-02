@@ -154,3 +154,15 @@ async fn lint(Json(req): Json<LintRequest>) -> Json<LintReply> {
         .collect();
     Json(LintReply { messages })
 }
+
+#[cfg(test)]
+mod tests {
+    // S388: 画面にテーマの切り替え（明・暗・OS）とフレームワークの表示がある
+    #[test]
+    fn page_has_theme_switch_and_framework_badge() {
+        assert!(
+            super::INDEX_HTML.contains("id='gm-theme'")
+                && super::INDEX_HTML.contains("class='gm-fw'")
+        );
+    }
+}
