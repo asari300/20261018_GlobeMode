@@ -1,0 +1,2286 @@
+{
+ "axes": [
+  {
+   "id": "findability",
+   "name": "情報の見つけやすさ",
+   "criteria": "1: 主な操作（検査・実行）や診断を探すのに迷う / 3: 見回せば見つかる / 5: 初見で目が行く場所にある"
+  },
+  {
+   "id": "workspace",
+   "name": "作業領域の広さ",
+   "criteria": "1: エディタと図が画面の 3 割未満 / 3: 半分ほど / 5: 7 割以上、または一操作で広げられる"
+  },
+  {
+   "id": "density",
+   "name": "密度の適切さ",
+   "criteria": "1: 詰めすぎで読めない、または空きすぎて何度もスクロールする / 3: 普通 / 5: 1 画面に要るものが過不足なく入る"
+  },
+  {
+   "id": "readability",
+   "name": "読みやすさ",
+   "criteria": "1: 文字が小さい・対比が弱い・書体が合わない / 3: 問題なく読める / 5: 長時間でも疲れない"
+  },
+  {
+   "id": "theming",
+   "name": "明暗の両立",
+   "criteria": "1: 片方が明らかに見劣りする / 3: 両方とも使える / 5: 明暗どちらも同じ品質で美しい"
+  },
+  {
+   "id": "flow",
+   "name": "モデリングの流れ",
+   "criteria": "1: 木 → 図 → 実行 → プロットの順に視線と手が行き来する / 3: 大きな迷いは無い / 5: 流れに沿って左上から右下へ進める"
+  },
+  {
+   "id": "minimal",
+   "name": "要素の少なさ",
+   "criteria": "1: 使わない要素が常に見えている / 3: 少し多い / 5: 必要最小限で、残りは畳むかパレットにある"
+  },
+  {
+   "id": "identity",
+   "name": "独自性",
+   "criteria": "1: どこかの製品の複製に見える / 3: 無難 / 5: GlobeMode らしさが一目で分かる"
+  },
+  {
+   "id": "feasibility",
+   "name": "実装のしやすさ",
+   "criteria": "1: App.svelte を作り直す規模 / 3: 部品の分割と CSS で届く / 5: theme.css の差し替えでほぼ済む"
+  },
+  {
+   "id": "small",
+   "name": "小さい画面",
+   "criteria": "1: 390 px 幅で使えない / 3: 縦に積めば使える / 5: 小さい画面でも主な流れが崩れない"
+  }
+ ],
+ "layouts": [
+  {
+   "id": "L01",
+   "name": "Rumoca 型",
+   "note": "左に PROJECT・EXPLORER・OUTLINE、下に OUTPUT / ERRORS。要素が少ない"
+  },
+  {
+   "id": "L02",
+   "name": "OMEdit 型",
+   "note": "メニュー＋ツールバー、左に木と要素、右に説明、下にメッセージ、右下にパースペクティブ"
+  },
+  {
+   "id": "L03",
+   "name": "VS Code 型",
+   "note": "アクティビティバー＋サイドバー＋下パネル。VS Code の拡張と同じ動線"
+  },
+  {
+   "id": "L04",
+   "name": "3 ペイン",
+   "note": "木・エディタ・結果を横に 3 列。下の領域が無く縦が広い"
+  },
+  {
+   "id": "L05",
+   "name": "下ドック",
+   "note": "木は帯に畳み、エディタ全幅、下の大きなドックに結果のタブ"
+  },
+  {
+   "id": "L06",
+   "name": "右ドック（インスペクタ）",
+   "note": "右に設定・プロット・説明・診断を積む。折りたたみで要素を隠せる"
+  },
+  {
+   "id": "L07",
+   "name": "タブ中心",
+   "note": "図・プロット・BLT も文書のタブ。木はパンくずから"
+  },
+  {
+   "id": "L08",
+   "name": "パースペクティブ切り替え",
+   "note": "上の大きな切り替えで面（ようこそ・モデリング・プロット・デバッグ）ごとに並びが変わる"
+  },
+  {
+   "id": "L09",
+   "name": "最小（禅）",
+   "note": "エディタだけ。操作はコマンドパレット、結果は右から出る 1 枚"
+  },
+  {
+   "id": "L10",
+   "name": "ベントー（カード格子）",
+   "note": "大きさの違うカードを格子に置き、全部を一目で見る"
+  }
+ ],
+ "styles": [
+  {
+   "id": "S01",
+   "name": "紺（Rumoca 風）",
+   "family": "Dark-first / Developer Tool",
+   "note": "Rumoca playground に近い暗い紺。明は同じ骨格の青白"
+  },
+  {
+   "id": "S02",
+   "name": "灰の古典（OMEdit 風）",
+   "family": "Classic desktop / Qt",
+   "note": "OS 標準の灰のクロム、立体の枠、詰めた行。慣れた人がすぐ使える"
+  },
+  {
+   "id": "S03",
+   "name": "中立（今の配色の延長）",
+   "family": "Flat / Primer-like",
+   "note": "今の theme.css の色をほぼ保ち、面を 2 段に分けただけ。移行の費用が最小"
+  },
+  {
+   "id": "S04",
+   "name": "紙（暖色の低刺激）",
+   "family": "E-Ink / Paper",
+   "note": "長時間の読み書き向け。見出しだけ明朝・セリフ、本文はサンセリフ"
+  },
+  {
+   "id": "S05",
+   "name": "霜（Nord 風）",
+   "family": "Dimensional layering / cool",
+   "note": "青灰の面を段差で重ね、境界線を減らす"
+  },
+  {
+   "id": "S06",
+   "name": "高コントラスト",
+   "family": "Accessible & Ethical",
+   "note": "黒白と太い枠。AAA 近く。暗は黄のアクセント"
+  },
+  {
+   "id": "S07",
+   "name": "柔らか（余白と角丸）",
+   "family": "Soft UI / modern SaaS",
+   "note": "余白を広く、角丸を大きく、影は 1 段だけ。初学者向けの穏やかさ"
+  },
+  {
+   "id": "S08",
+   "name": "青図（製図）",
+   "family": "Blueprint / Science-Tech",
+   "note": "方眼の背景、等幅の UI、角を立てる。数式とブロック図に寄せた技術者向け"
+  },
+  {
+   "id": "S09",
+   "name": "スイス（白黒と赤）",
+   "family": "Minimalism & Swiss Style",
+   "note": "罫線と文字の大小だけで階層を作る。色は赤 1 つ"
+  },
+  {
+   "id": "S10",
+   "name": "黒鉛と橙（CAD 風）",
+   "family": "Data-Dense Dashboard / CAD",
+   "note": "CAD や計測ソフトの濃い灰と橙。詰めた行で情報量を優先"
+  }
+ ],
+ "variants": [
+  {
+   "id": "V001",
+   "layout": "L01",
+   "style": "S01",
+   "file": "V001.html",
+   "title": "V001 Rumoca 型 × 紺（Rumoca 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "FD-1",
+    "LZ-5",
+    "SH-1",
+    "SH-2",
+    "UUX-2"
+   ]
+  },
+  {
+   "id": "V002",
+   "layout": "L01",
+   "style": "S02",
+   "file": "V002.html",
+   "title": "V002 Rumoca 型 × 灰の古典（OMEdit 風）",
+   "tools": [
+    "design-mcp",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-5",
+    "LZ-1",
+    "SH-2",
+    "UUX-2",
+    "UUX-6",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V003",
+   "layout": "L01",
+   "style": "S03",
+   "file": "V003.html",
+   "title": "V003 Rumoca 型 × 中立（今の配色の延長）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-6",
+    "LZ-6",
+    "SH-2",
+    "UUX-1",
+    "UUX-2"
+   ]
+  },
+  {
+   "id": "V004",
+   "layout": "L01",
+   "style": "S04",
+   "file": "V004.html",
+   "title": "V004 Rumoca 型 × 紙（暖色の低刺激）",
+   "tools": [
+    "frontend-design",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-4",
+    "SH-2",
+    "UUX-2",
+    "UUX-6",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V005",
+   "layout": "L01",
+   "style": "S05",
+   "file": "V005.html",
+   "title": "V005 Rumoca 型 × 霜（Nord 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-3",
+    "LZ-5",
+    "SH-2",
+    "UUX-2",
+    "UUX-6",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V006",
+   "layout": "L01",
+   "style": "S06",
+   "file": "V006.html",
+   "title": "V006 Rumoca 型 × 高コントラスト",
+   "tools": [
+    "design-mcp",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "DM-3",
+    "LZ-2",
+    "LZ-6",
+    "SH-2",
+    "UUX-1",
+    "UUX-2",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V007",
+   "layout": "L01",
+   "style": "S07",
+   "file": "V007.html",
+   "title": "V007 Rumoca 型 × 柔らか（余白と角丸）",
+   "tools": [
+    "shadcn-ui-mcp-server",
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "SH-2",
+    "TASTE-2",
+    "TASTE-4",
+    "UUX-2",
+    "UUX-4",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V008",
+   "layout": "L01",
+   "style": "S08",
+   "file": "V008.html",
+   "title": "V008 Rumoca 型 × 青図（製図）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-3",
+    "LZ-3",
+    "SH-2",
+    "UUX-2",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V009",
+   "layout": "L01",
+   "style": "S09",
+   "file": "V009.html",
+   "title": "V009 Rumoca 型 × スイス（白黒と赤）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-2",
+    "FD-2",
+    "FD-4",
+    "SH-2",
+    "UUX-2",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V010",
+   "layout": "L01",
+   "style": "S10",
+   "file": "V010.html",
+   "title": "V010 Rumoca 型 × 黒鉛と橙（CAD 風）",
+   "tools": [
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "LZ-1",
+    "LZ-3",
+    "LZ-7",
+    "SH-2",
+    "UUX-2",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V011",
+   "layout": "L02",
+   "style": "S01",
+   "file": "V011.html",
+   "title": "V011 OMEdit 型 × 紺（Rumoca 風）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-1",
+    "LZ-5",
+    "LZ-7",
+    "SH-1",
+    "UUX-2"
+   ]
+  },
+  {
+   "id": "V012",
+   "layout": "L02",
+   "style": "S02",
+   "file": "V012.html",
+   "title": "V012 OMEdit 型 × 灰の古典（OMEdit 風）",
+   "tools": [
+    "better-design",
+    "design-mcp",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "BD-1",
+    "DM-5",
+    "LZ-1",
+    "LZ-7",
+    "UUX-6",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V013",
+   "layout": "L02",
+   "style": "S03",
+   "file": "V013.html",
+   "title": "V013 OMEdit 型 × 中立（今の配色の延長）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-6",
+    "LZ-6",
+    "LZ-7",
+    "UUX-1"
+   ]
+  },
+  {
+   "id": "V014",
+   "layout": "L02",
+   "style": "S04",
+   "file": "V014.html",
+   "title": "V014 OMEdit 型 × 紙（暖色の低刺激）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-2",
+    "FD-4",
+    "LZ-7",
+    "UUX-6",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V015",
+   "layout": "L02",
+   "style": "S05",
+   "file": "V015.html",
+   "title": "V015 OMEdit 型 × 霜（Nord 風）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-3",
+    "LZ-5",
+    "LZ-7",
+    "UUX-6",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V016",
+   "layout": "L02",
+   "style": "S06",
+   "file": "V016.html",
+   "title": "V016 OMEdit 型 × 高コントラスト",
+   "tools": [
+    "better-design",
+    "design-mcp",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "BD-1",
+    "DM-3",
+    "LZ-2",
+    "LZ-6",
+    "LZ-7",
+    "UUX-1",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V017",
+   "layout": "L02",
+   "style": "S07",
+   "file": "V017.html",
+   "title": "V017 OMEdit 型 × 柔らか（余白と角丸）",
+   "tools": [
+    "better-design",
+    "layoza",
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "BD-1",
+    "LZ-7",
+    "TASTE-2",
+    "TASTE-4",
+    "UUX-4",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V018",
+   "layout": "L02",
+   "style": "S08",
+   "file": "V018.html",
+   "title": "V018 OMEdit 型 × 青図（製図）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-2",
+    "FD-3",
+    "LZ-3",
+    "LZ-7",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V019",
+   "layout": "L02",
+   "style": "S09",
+   "file": "V019.html",
+   "title": "V019 OMEdit 型 × スイス（白黒と赤）",
+   "tools": [
+    "better-design",
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "BD-1",
+    "DM-2",
+    "FD-2",
+    "FD-4",
+    "LZ-7",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V020",
+   "layout": "L02",
+   "style": "S10",
+   "file": "V020.html",
+   "title": "V020 OMEdit 型 × 黒鉛と橙（CAD 風）",
+   "tools": [
+    "better-design",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "BD-1",
+    "LZ-1",
+    "LZ-3",
+    "LZ-7",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V021",
+   "layout": "L03",
+   "style": "S01",
+   "file": "V021.html",
+   "title": "V021 VS Code 型 × 紺（Rumoca 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "FD-1",
+    "LZ-5",
+    "LZ-8",
+    "SH-1",
+    "SH-2",
+    "UUX-2"
+   ]
+  },
+  {
+   "id": "V022",
+   "layout": "L03",
+   "style": "S02",
+   "file": "V022.html",
+   "title": "V022 VS Code 型 × 灰の古典（OMEdit 風）",
+   "tools": [
+    "design-mcp",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-5",
+    "LZ-1",
+    "LZ-8",
+    "SH-2",
+    "UUX-6",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V023",
+   "layout": "L03",
+   "style": "S03",
+   "file": "V023.html",
+   "title": "V023 VS Code 型 × 中立（今の配色の延長）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-6",
+    "LZ-6",
+    "LZ-8",
+    "SH-2",
+    "UUX-1"
+   ]
+  },
+  {
+   "id": "V024",
+   "layout": "L03",
+   "style": "S04",
+   "file": "V024.html",
+   "title": "V024 VS Code 型 × 紙（暖色の低刺激）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-4",
+    "LZ-8",
+    "SH-2",
+    "UUX-6",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V025",
+   "layout": "L03",
+   "style": "S05",
+   "file": "V025.html",
+   "title": "V025 VS Code 型 × 霜（Nord 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-3",
+    "LZ-5",
+    "LZ-8",
+    "SH-2",
+    "UUX-6",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V026",
+   "layout": "L03",
+   "style": "S06",
+   "file": "V026.html",
+   "title": "V026 VS Code 型 × 高コントラスト",
+   "tools": [
+    "design-mcp",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "DM-3",
+    "LZ-2",
+    "LZ-6",
+    "LZ-8",
+    "SH-2",
+    "UUX-1",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V027",
+   "layout": "L03",
+   "style": "S07",
+   "file": "V027.html",
+   "title": "V027 VS Code 型 × 柔らか（余白と角丸）",
+   "tools": [
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "LZ-8",
+    "SH-2",
+    "TASTE-2",
+    "TASTE-4",
+    "UUX-4",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V028",
+   "layout": "L03",
+   "style": "S08",
+   "file": "V028.html",
+   "title": "V028 VS Code 型 × 青図（製図）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-3",
+    "LZ-3",
+    "LZ-8",
+    "SH-2",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V029",
+   "layout": "L03",
+   "style": "S09",
+   "file": "V029.html",
+   "title": "V029 VS Code 型 × スイス（白黒と赤）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-2",
+    "FD-2",
+    "FD-4",
+    "LZ-8",
+    "SH-2",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V030",
+   "layout": "L03",
+   "style": "S10",
+   "file": "V030.html",
+   "title": "V030 VS Code 型 × 黒鉛と橙（CAD 風）",
+   "tools": [
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "LZ-1",
+    "LZ-3",
+    "LZ-7",
+    "LZ-8",
+    "SH-2",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V031",
+   "layout": "L04",
+   "style": "S01",
+   "file": "V031.html",
+   "title": "V031 3 ペイン × 紺（Rumoca 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "taste-skill",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "FD-1",
+    "LZ-1",
+    "LZ-5",
+    "SH-1",
+    "TASTE-2",
+    "UUX-2"
+   ]
+  },
+  {
+   "id": "V032",
+   "layout": "L04",
+   "style": "S02",
+   "file": "V032.html",
+   "title": "V032 3 ペイン × 灰の古典（OMEdit 風）",
+   "tools": [
+    "design-mcp",
+    "layoza",
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-5",
+    "LZ-1",
+    "TASTE-2",
+    "UUX-6",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V033",
+   "layout": "L04",
+   "style": "S03",
+   "file": "V033.html",
+   "title": "V033 3 ペイン × 中立（今の配色の延長）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "taste-skill",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-6",
+    "LZ-1",
+    "LZ-6",
+    "TASTE-2",
+    "UUX-1"
+   ]
+  },
+  {
+   "id": "V034",
+   "layout": "L04",
+   "style": "S04",
+   "file": "V034.html",
+   "title": "V034 3 ペイン × 紙（暖色の低刺激）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-4",
+    "LZ-1",
+    "TASTE-2",
+    "UUX-6",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V035",
+   "layout": "L04",
+   "style": "S05",
+   "file": "V035.html",
+   "title": "V035 3 ペイン × 霜（Nord 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-3",
+    "LZ-1",
+    "LZ-5",
+    "TASTE-2",
+    "UUX-6",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V036",
+   "layout": "L04",
+   "style": "S06",
+   "file": "V036.html",
+   "title": "V036 3 ペイン × 高コントラスト",
+   "tools": [
+    "design-mcp",
+    "layoza",
+    "taste-skill",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "DM-3",
+    "LZ-1",
+    "LZ-2",
+    "LZ-6",
+    "TASTE-2",
+    "UUX-1",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V037",
+   "layout": "L04",
+   "style": "S07",
+   "file": "V037.html",
+   "title": "V037 3 ペイン × 柔らか（余白と角丸）",
+   "tools": [
+    "layoza",
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "LZ-1",
+    "TASTE-2",
+    "TASTE-4",
+    "UUX-4",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V038",
+   "layout": "L04",
+   "style": "S08",
+   "file": "V038.html",
+   "title": "V038 3 ペイン × 青図（製図）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "taste-skill",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-3",
+    "LZ-1",
+    "LZ-3",
+    "TASTE-2",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V039",
+   "layout": "L04",
+   "style": "S09",
+   "file": "V039.html",
+   "title": "V039 3 ペイン × スイス（白黒と赤）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "taste-skill",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-2",
+    "FD-2",
+    "FD-4",
+    "LZ-1",
+    "TASTE-2",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V040",
+   "layout": "L04",
+   "style": "S10",
+   "file": "V040.html",
+   "title": "V040 3 ペイン × 黒鉛と橙（CAD 風）",
+   "tools": [
+    "layoza",
+    "taste-skill",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "LZ-1",
+    "LZ-3",
+    "LZ-7",
+    "TASTE-2",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V041",
+   "layout": "L05",
+   "style": "S01",
+   "file": "V041.html",
+   "title": "V041 下ドック × 紺（Rumoca 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "FD-1",
+    "LZ-5",
+    "LZ-8",
+    "SH-1",
+    "UUX-2",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V042",
+   "layout": "L05",
+   "style": "S02",
+   "file": "V042.html",
+   "title": "V042 下ドック × 灰の古典（OMEdit 風）",
+   "tools": [
+    "design-mcp",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-5",
+    "LZ-1",
+    "LZ-8",
+    "UUX-5",
+    "UUX-6",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V043",
+   "layout": "L05",
+   "style": "S03",
+   "file": "V043.html",
+   "title": "V043 下ドック × 中立（今の配色の延長）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-6",
+    "LZ-6",
+    "LZ-8",
+    "UUX-1",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V044",
+   "layout": "L05",
+   "style": "S04",
+   "file": "V044.html",
+   "title": "V044 下ドック × 紙（暖色の低刺激）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-4",
+    "LZ-8",
+    "UUX-5",
+    "UUX-6",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V045",
+   "layout": "L05",
+   "style": "S05",
+   "file": "V045.html",
+   "title": "V045 下ドック × 霜（Nord 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-3",
+    "LZ-5",
+    "LZ-8",
+    "UUX-5",
+    "UUX-6",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V046",
+   "layout": "L05",
+   "style": "S06",
+   "file": "V046.html",
+   "title": "V046 下ドック × 高コントラスト",
+   "tools": [
+    "design-mcp",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "DM-3",
+    "LZ-2",
+    "LZ-6",
+    "LZ-8",
+    "UUX-1",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V047",
+   "layout": "L05",
+   "style": "S07",
+   "file": "V047.html",
+   "title": "V047 下ドック × 柔らか（余白と角丸）",
+   "tools": [
+    "layoza",
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "LZ-8",
+    "TASTE-2",
+    "TASTE-4",
+    "UUX-4",
+    "UUX-5",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V048",
+   "layout": "L05",
+   "style": "S08",
+   "file": "V048.html",
+   "title": "V048 下ドック × 青図（製図）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-3",
+    "LZ-3",
+    "LZ-8",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V049",
+   "layout": "L05",
+   "style": "S09",
+   "file": "V049.html",
+   "title": "V049 下ドック × スイス（白黒と赤）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-2",
+    "FD-2",
+    "FD-4",
+    "LZ-8",
+    "UUX-5",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V050",
+   "layout": "L05",
+   "style": "S10",
+   "file": "V050.html",
+   "title": "V050 下ドック × 黒鉛と橙（CAD 風）",
+   "tools": [
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "LZ-1",
+    "LZ-3",
+    "LZ-7",
+    "LZ-8",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V051",
+   "layout": "L06",
+   "style": "S01",
+   "file": "V051.html",
+   "title": "V051 右ドック（インスペクタ） × 紺（Rumoca 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "FD-1",
+    "LZ-4",
+    "LZ-5",
+    "LZ-8",
+    "SH-1",
+    "UUX-2"
+   ]
+  },
+  {
+   "id": "V052",
+   "layout": "L06",
+   "style": "S02",
+   "file": "V052.html",
+   "title": "V052 右ドック（インスペクタ） × 灰の古典（OMEdit 風）",
+   "tools": [
+    "design-mcp",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-5",
+    "LZ-1",
+    "LZ-4",
+    "LZ-8",
+    "UUX-6",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V053",
+   "layout": "L06",
+   "style": "S03",
+   "file": "V053.html",
+   "title": "V053 右ドック（インスペクタ） × 中立（今の配色の延長）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-6",
+    "LZ-4",
+    "LZ-6",
+    "LZ-8",
+    "UUX-1"
+   ]
+  },
+  {
+   "id": "V054",
+   "layout": "L06",
+   "style": "S04",
+   "file": "V054.html",
+   "title": "V054 右ドック（インスペクタ） × 紙（暖色の低刺激）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-4",
+    "LZ-4",
+    "LZ-8",
+    "UUX-6",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V055",
+   "layout": "L06",
+   "style": "S05",
+   "file": "V055.html",
+   "title": "V055 右ドック（インスペクタ） × 霜（Nord 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-3",
+    "LZ-4",
+    "LZ-5",
+    "LZ-8",
+    "UUX-6",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V056",
+   "layout": "L06",
+   "style": "S06",
+   "file": "V056.html",
+   "title": "V056 右ドック（インスペクタ） × 高コントラスト",
+   "tools": [
+    "design-mcp",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "DM-3",
+    "LZ-2",
+    "LZ-4",
+    "LZ-6",
+    "LZ-8",
+    "UUX-1",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V057",
+   "layout": "L06",
+   "style": "S07",
+   "file": "V057.html",
+   "title": "V057 右ドック（インスペクタ） × 柔らか（余白と角丸）",
+   "tools": [
+    "layoza",
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "LZ-4",
+    "LZ-8",
+    "TASTE-2",
+    "TASTE-4",
+    "UUX-4",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V058",
+   "layout": "L06",
+   "style": "S08",
+   "file": "V058.html",
+   "title": "V058 右ドック（インスペクタ） × 青図（製図）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-3",
+    "LZ-3",
+    "LZ-4",
+    "LZ-8",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V059",
+   "layout": "L06",
+   "style": "S09",
+   "file": "V059.html",
+   "title": "V059 右ドック（インスペクタ） × スイス（白黒と赤）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-2",
+    "FD-2",
+    "FD-4",
+    "LZ-4",
+    "LZ-8",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V060",
+   "layout": "L06",
+   "style": "S10",
+   "file": "V060.html",
+   "title": "V060 右ドック（インスペクタ） × 黒鉛と橙（CAD 風）",
+   "tools": [
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "LZ-1",
+    "LZ-3",
+    "LZ-4",
+    "LZ-7",
+    "LZ-8",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V061",
+   "layout": "L07",
+   "style": "S01",
+   "file": "V061.html",
+   "title": "V061 タブ中心 × 紺（Rumoca 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-1",
+    "FD-3",
+    "LZ-5",
+    "SH-1",
+    "UUX-2",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V062",
+   "layout": "L07",
+   "style": "S02",
+   "file": "V062.html",
+   "title": "V062 タブ中心 × 灰の古典（OMEdit 風）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-5",
+    "FD-3",
+    "LZ-1",
+    "UUX-6",
+    "WD-2",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V063",
+   "layout": "L07",
+   "style": "S03",
+   "file": "V063.html",
+   "title": "V063 タブ中心 × 中立（今の配色の延長）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-3",
+    "FD-6",
+    "LZ-6",
+    "UUX-1",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V064",
+   "layout": "L07",
+   "style": "S04",
+   "file": "V064.html",
+   "title": "V064 タブ中心 × 紙（暖色の低刺激）",
+   "tools": [
+    "frontend-design",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-3",
+    "FD-4",
+    "UUX-6",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V065",
+   "layout": "L07",
+   "style": "S05",
+   "file": "V065.html",
+   "title": "V065 タブ中心 × 霜（Nord 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-3",
+    "LZ-5",
+    "UUX-6",
+    "WD-2",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V066",
+   "layout": "L07",
+   "style": "S06",
+   "file": "V066.html",
+   "title": "V066 タブ中心 × 高コントラスト",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-3",
+    "FD-3",
+    "LZ-2",
+    "LZ-6",
+    "UUX-1",
+    "UUX-5",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V067",
+   "layout": "L07",
+   "style": "S07",
+   "file": "V067.html",
+   "title": "V067 タブ中心 × 柔らか（余白と角丸）",
+   "tools": [
+    "frontend-design",
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-3",
+    "TASTE-2",
+    "TASTE-4",
+    "UUX-4",
+    "WD-2",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V068",
+   "layout": "L07",
+   "style": "S08",
+   "file": "V068.html",
+   "title": "V068 タブ中心 × 青図（製図）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-3",
+    "LZ-3",
+    "UUX-5",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V069",
+   "layout": "L07",
+   "style": "S09",
+   "file": "V069.html",
+   "title": "V069 タブ中心 × スイス（白黒と赤）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-2",
+    "FD-2",
+    "FD-3",
+    "FD-4",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V070",
+   "layout": "L07",
+   "style": "S10",
+   "file": "V070.html",
+   "title": "V070 タブ中心 × 黒鉛と橙（CAD 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-3",
+    "LZ-1",
+    "LZ-3",
+    "LZ-7",
+    "UUX-5",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V071",
+   "layout": "L08",
+   "style": "S01",
+   "file": "V071.html",
+   "title": "V071 パースペクティブ切り替え × 紺（Rumoca 風）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "DM-1",
+    "FD-1",
+    "FD-2",
+    "LZ-5",
+    "SH-1",
+    "UUX-2"
+   ]
+  },
+  {
+   "id": "V072",
+   "layout": "L08",
+   "style": "S02",
+   "file": "V072.html",
+   "title": "V072 パースペクティブ切り替え × 灰の古典（OMEdit 風）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-1",
+    "DM-5",
+    "FD-2",
+    "LZ-1",
+    "UUX-6",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V073",
+   "layout": "L08",
+   "style": "S03",
+   "file": "V073.html",
+   "title": "V073 パースペクティブ切り替え × 中立（今の配色の延長）",
+   "tools": [
+    "better-design",
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "BD-1",
+    "DM-1",
+    "FD-2",
+    "FD-6",
+    "LZ-6",
+    "UUX-1"
+   ]
+  },
+  {
+   "id": "V074",
+   "layout": "L08",
+   "style": "S04",
+   "file": "V074.html",
+   "title": "V074 パースペクティブ切り替え × 紙（暖色の低刺激）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-1",
+    "FD-2",
+    "FD-4",
+    "UUX-6",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V075",
+   "layout": "L08",
+   "style": "S05",
+   "file": "V075.html",
+   "title": "V075 パースペクティブ切り替え × 霜（Nord 風）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-1",
+    "FD-2",
+    "FD-3",
+    "LZ-5",
+    "UUX-6",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V076",
+   "layout": "L08",
+   "style": "S06",
+   "file": "V076.html",
+   "title": "V076 パースペクティブ切り替え × 高コントラスト",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "DM-1",
+    "DM-3",
+    "FD-2",
+    "LZ-2",
+    "LZ-6",
+    "UUX-1",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V077",
+   "layout": "L08",
+   "style": "S07",
+   "file": "V077.html",
+   "title": "V077 パースペクティブ切り替え × 柔らか（余白と角丸）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-1",
+    "FD-2",
+    "TASTE-2",
+    "TASTE-4",
+    "UUX-4",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V078",
+   "layout": "L08",
+   "style": "S08",
+   "file": "V078.html",
+   "title": "V078 パースペクティブ切り替え × 青図（製図）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "DM-1",
+    "FD-2",
+    "FD-3",
+    "LZ-3",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V079",
+   "layout": "L08",
+   "style": "S09",
+   "file": "V079.html",
+   "title": "V079 パースペクティブ切り替え × スイス（白黒と赤）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-1",
+    "DM-2",
+    "FD-2",
+    "FD-4",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V080",
+   "layout": "L08",
+   "style": "S10",
+   "file": "V080.html",
+   "title": "V080 パースペクティブ切り替え × 黒鉛と橙（CAD 風）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max"
+   ],
+   "advice": [
+    "DM-1",
+    "FD-2",
+    "LZ-1",
+    "LZ-3",
+    "LZ-7",
+    "UUX-5"
+   ]
+  },
+  {
+   "id": "V081",
+   "layout": "L09",
+   "style": "S01",
+   "file": "V081.html",
+   "title": "V081 最小（禅） × 紺（Rumoca 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-1",
+    "FD-2",
+    "LZ-5",
+    "LZ-8",
+    "SH-1",
+    "UUX-2",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V082",
+   "layout": "L09",
+   "style": "S02",
+   "file": "V082.html",
+   "title": "V082 最小（禅） × 灰の古典（OMEdit 風）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-5",
+    "FD-2",
+    "LZ-1",
+    "LZ-8",
+    "UUX-6",
+    "WD-2",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V083",
+   "layout": "L09",
+   "style": "S03",
+   "file": "V083.html",
+   "title": "V083 最小（禅） × 中立（今の配色の延長）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-2",
+    "FD-6",
+    "LZ-6",
+    "LZ-8",
+    "UUX-1",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V084",
+   "layout": "L09",
+   "style": "S04",
+   "file": "V084.html",
+   "title": "V084 最小（禅） × 紙（暖色の低刺激）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-4",
+    "LZ-8",
+    "UUX-6",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V085",
+   "layout": "L09",
+   "style": "S05",
+   "file": "V085.html",
+   "title": "V085 最小（禅） × 霜（Nord 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-3",
+    "LZ-5",
+    "LZ-8",
+    "UUX-6",
+    "WD-2",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V086",
+   "layout": "L09",
+   "style": "S06",
+   "file": "V086.html",
+   "title": "V086 最小（禅） × 高コントラスト",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-3",
+    "FD-2",
+    "LZ-2",
+    "LZ-6",
+    "LZ-8",
+    "UUX-1",
+    "UUX-5",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V087",
+   "layout": "L09",
+   "style": "S07",
+   "file": "V087.html",
+   "title": "V087 最小（禅） × 柔らか（余白と角丸）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "LZ-8",
+    "TASTE-2",
+    "TASTE-4",
+    "UUX-4",
+    "WD-2",
+    "WD-3"
+   ]
+  },
+  {
+   "id": "V088",
+   "layout": "L09",
+   "style": "S08",
+   "file": "V088.html",
+   "title": "V088 最小（禅） × 青図（製図）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-3",
+    "LZ-3",
+    "LZ-8",
+    "UUX-5",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V089",
+   "layout": "L09",
+   "style": "S09",
+   "file": "V089.html",
+   "title": "V089 最小（禅） × スイス（白黒と赤）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "layoza",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-2",
+    "FD-2",
+    "FD-4",
+    "LZ-8",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V090",
+   "layout": "L09",
+   "style": "S10",
+   "file": "V090.html",
+   "title": "V090 最小（禅） × 黒鉛と橙（CAD 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "LZ-1",
+    "LZ-3",
+    "LZ-7",
+    "LZ-8",
+    "UUX-5",
+    "WD-2"
+   ]
+  },
+  {
+   "id": "V091",
+   "layout": "L10",
+   "style": "S01",
+   "file": "V091.html",
+   "title": "V091 ベントー（カード格子） × 紺（Rumoca 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "shadcn-ui-mcp-server",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-1",
+    "LZ-5",
+    "SH-1",
+    "UUX-2",
+    "UUX-6",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V092",
+   "layout": "L10",
+   "style": "S02",
+   "file": "V092.html",
+   "title": "V092 ベントー（カード格子） × 灰の古典（OMEdit 風）",
+   "tools": [
+    "design-mcp",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-5",
+    "LZ-1",
+    "UUX-6",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V093",
+   "layout": "L10",
+   "style": "S03",
+   "file": "V093.html",
+   "title": "V093 ベントー（カード格子） × 中立（今の配色の延長）",
+   "tools": [
+    "better-design",
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "BD-1",
+    "FD-6",
+    "LZ-6",
+    "UUX-1",
+    "UUX-6",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V094",
+   "layout": "L10",
+   "style": "S04",
+   "file": "V094.html",
+   "title": "V094 ベントー（カード格子） × 紙（暖色の低刺激）",
+   "tools": [
+    "frontend-design",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-4",
+    "UUX-6",
+    "WD-2",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V095",
+   "layout": "L10",
+   "style": "S05",
+   "file": "V095.html",
+   "title": "V095 ベントー（カード格子） × 霜（Nord 風）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-3",
+    "LZ-5",
+    "UUX-6",
+    "WD-3",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V096",
+   "layout": "L10",
+   "style": "S06",
+   "file": "V096.html",
+   "title": "V096 ベントー（カード格子） × 高コントラスト",
+   "tools": [
+    "design-mcp",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-3",
+    "LZ-2",
+    "LZ-6",
+    "UUX-1",
+    "UUX-5",
+    "UUX-6",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V097",
+   "layout": "L10",
+   "style": "S07",
+   "file": "V097.html",
+   "title": "V097 ベントー（カード格子） × 柔らか（余白と角丸）",
+   "tools": [
+    "taste-skill",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "TASTE-2",
+    "TASTE-4",
+    "UUX-4",
+    "UUX-6",
+    "WD-3",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V098",
+   "layout": "L10",
+   "style": "S08",
+   "file": "V098.html",
+   "title": "V098 ベントー（カード格子） × 青図（製図）",
+   "tools": [
+    "frontend-design",
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "FD-2",
+    "FD-3",
+    "LZ-3",
+    "UUX-5",
+    "UUX-6",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V099",
+   "layout": "L10",
+   "style": "S09",
+   "file": "V099.html",
+   "title": "V099 ベントー（カード格子） × スイス（白黒と赤）",
+   "tools": [
+    "design-mcp",
+    "frontend-design",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "DM-2",
+    "FD-2",
+    "FD-4",
+    "UUX-6",
+    "WD-2",
+    "WD-4"
+   ]
+  },
+  {
+   "id": "V100",
+   "layout": "L10",
+   "style": "S10",
+   "file": "V100.html",
+   "title": "V100 ベントー（カード格子） × 黒鉛と橙（CAD 風）",
+   "tools": [
+    "layoza",
+    "ui-ux-pro-max",
+    "web-designer-plugin"
+   ],
+   "advice": [
+    "LZ-1",
+    "LZ-3",
+    "LZ-7",
+    "UUX-5",
+    "UUX-6",
+    "WD-4"
+   ]
+  }
+ ]
+}

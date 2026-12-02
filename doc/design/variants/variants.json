@@ -1,0 +1,2618 @@
+[
+ {
+  "id": "V001",
+  "layout": "L01",
+  "layout_name": "Rumoca 型",
+  "style": "S01",
+  "style_name": "紺（Rumoca 風）",
+  "family": "Dark-first / Developer Tool",
+  "density": "regular",
+  "font_ui": "Inter",
+  "advice": [
+   "FD-1",
+   "LZ-5",
+   "SH-1",
+   "SH-2",
+   "UUX-2"
+  ],
+  "layout_note": "左に PROJECT・EXPLORER・OUTLINE、下に OUTPUT / ERRORS。要素が少ない",
+  "style_note": "Rumoca playground に近い暗い紺。明は同じ骨格の青白",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V002",
+  "layout": "L01",
+  "layout_name": "Rumoca 型",
+  "style": "S02",
+  "style_name": "灰の古典（OMEdit 風）",
+  "family": "Classic desktop / Qt",
+  "density": "compact",
+  "font_ui": "Segoe UI",
+  "advice": [
+   "DM-5",
+   "LZ-1",
+   "SH-2",
+   "UUX-2",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "左に PROJECT・EXPLORER・OUTLINE、下に OUTPUT / ERRORS。要素が少ない",
+  "style_note": "OS 標準の灰のクロム、立体の枠、詰めた行。慣れた人がすぐ使える",
+  "tools": [
+   "design-mcp",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V003",
+  "layout": "L01",
+  "layout_name": "Rumoca 型",
+  "style": "S03",
+  "style_name": "中立（今の配色の延長）",
+  "family": "Flat / Primer-like",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "FD-6",
+   "LZ-6",
+   "SH-2",
+   "UUX-1",
+   "UUX-2"
+  ],
+  "layout_note": "左に PROJECT・EXPLORER・OUTLINE、下に OUTPUT / ERRORS。要素が少ない",
+  "style_note": "今の theme.css の色をほぼ保ち、面を 2 段に分けただけ。移行の費用が最小",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V004",
+  "layout": "L01",
+  "layout_name": "Rumoca 型",
+  "style": "S04",
+  "style_name": "紙（暖色の低刺激）",
+  "family": "E-Ink / Paper",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-2",
+   "FD-4",
+   "SH-2",
+   "UUX-2",
+   "UUX-6",
+   "WD-2"
+  ],
+  "layout_note": "左に PROJECT・EXPLORER・OUTLINE、下に OUTPUT / ERRORS。要素が少ない",
+  "style_note": "長時間の読み書き向け。見出しだけ明朝・セリフ、本文はサンセリフ",
+  "tools": [
+   "frontend-design",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V005",
+  "layout": "L01",
+  "layout_name": "Rumoca 型",
+  "style": "S05",
+  "style_name": "霜（Nord 風）",
+  "family": "Dimensional layering / cool",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-3",
+   "LZ-5",
+   "SH-2",
+   "UUX-2",
+   "UUX-6",
+   "WD-3"
+  ],
+  "layout_note": "左に PROJECT・EXPLORER・OUTLINE、下に OUTPUT / ERRORS。要素が少ない",
+  "style_note": "青灰の面を段差で重ね、境界線を減らす",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V006",
+  "layout": "L01",
+  "layout_name": "Rumoca 型",
+  "style": "S06",
+  "style_name": "高コントラスト",
+  "family": "Accessible & Ethical",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "DM-3",
+   "LZ-2",
+   "LZ-6",
+   "SH-2",
+   "UUX-1",
+   "UUX-2",
+   "UUX-5"
+  ],
+  "layout_note": "左に PROJECT・EXPLORER・OUTLINE、下に OUTPUT / ERRORS。要素が少ない",
+  "style_note": "黒白と太い枠。AAA 近く。暗は黄のアクセント",
+  "tools": [
+   "design-mcp",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V007",
+  "layout": "L01",
+  "layout_name": "Rumoca 型",
+  "style": "S07",
+  "style_name": "柔らか（余白と角丸）",
+  "family": "Soft UI / modern SaaS",
+  "density": "comfortable",
+  "font_ui": "Plus Jakarta Sans",
+  "advice": [
+   "SH-2",
+   "TASTE-2",
+   "TASTE-4",
+   "UUX-2",
+   "UUX-4",
+   "WD-3"
+  ],
+  "layout_note": "左に PROJECT・EXPLORER・OUTLINE、下に OUTPUT / ERRORS。要素が少ない",
+  "style_note": "余白を広く、角丸を大きく、影は 1 段だけ。初学者向けの穏やかさ",
+  "tools": [
+   "shadcn-ui-mcp-server",
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V008",
+  "layout": "L01",
+  "layout_name": "Rumoca 型",
+  "style": "S08",
+  "style_name": "青図（製図）",
+  "family": "Blueprint / Science-Tech",
+  "density": "regular",
+  "font_ui": "IBM Plex Mono",
+  "advice": [
+   "FD-2",
+   "FD-3",
+   "LZ-3",
+   "SH-2",
+   "UUX-2",
+   "UUX-5"
+  ],
+  "layout_note": "左に PROJECT・EXPLORER・OUTLINE、下に OUTPUT / ERRORS。要素が少ない",
+  "style_note": "方眼の背景、等幅の UI、角を立てる。数式とブロック図に寄せた技術者向け",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V009",
+  "layout": "L01",
+  "layout_name": "Rumoca 型",
+  "style": "S09",
+  "style_name": "スイス（白黒と赤）",
+  "family": "Minimalism & Swiss Style",
+  "density": "comfortable",
+  "font_ui": "Helvetica Neue",
+  "advice": [
+   "DM-2",
+   "FD-2",
+   "FD-4",
+   "SH-2",
+   "UUX-2",
+   "WD-2"
+  ],
+  "layout_note": "左に PROJECT・EXPLORER・OUTLINE、下に OUTPUT / ERRORS。要素が少ない",
+  "style_note": "罫線と文字の大小だけで階層を作る。色は赤 1 つ",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V010",
+  "layout": "L01",
+  "layout_name": "Rumoca 型",
+  "style": "S10",
+  "style_name": "黒鉛と橙（CAD 風）",
+  "family": "Data-Dense Dashboard / CAD",
+  "density": "compact",
+  "font_ui": "Segoe UI Variable",
+  "advice": [
+   "LZ-1",
+   "LZ-3",
+   "LZ-7",
+   "SH-2",
+   "UUX-2",
+   "UUX-5"
+  ],
+  "layout_note": "左に PROJECT・EXPLORER・OUTLINE、下に OUTPUT / ERRORS。要素が少ない",
+  "style_note": "CAD や計測ソフトの濃い灰と橙。詰めた行で情報量を優先",
+  "tools": [
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V011",
+  "layout": "L02",
+  "layout_name": "OMEdit 型",
+  "style": "S01",
+  "style_name": "紺（Rumoca 風）",
+  "family": "Dark-first / Developer Tool",
+  "density": "regular",
+  "font_ui": "Inter",
+  "advice": [
+   "BD-1",
+   "FD-1",
+   "LZ-5",
+   "LZ-7",
+   "SH-1",
+   "UUX-2"
+  ],
+  "layout_note": "メニュー＋ツールバー、左に木と要素、右に説明、下にメッセージ、右下にパースペクティブ",
+  "style_note": "Rumoca playground に近い暗い紺。明は同じ骨格の青白",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V012",
+  "layout": "L02",
+  "layout_name": "OMEdit 型",
+  "style": "S02",
+  "style_name": "灰の古典（OMEdit 風）",
+  "family": "Classic desktop / Qt",
+  "density": "compact",
+  "font_ui": "Segoe UI",
+  "advice": [
+   "BD-1",
+   "DM-5",
+   "LZ-1",
+   "LZ-7",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "メニュー＋ツールバー、左に木と要素、右に説明、下にメッセージ、右下にパースペクティブ",
+  "style_note": "OS 標準の灰のクロム、立体の枠、詰めた行。慣れた人がすぐ使える",
+  "tools": [
+   "better-design",
+   "design-mcp",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V013",
+  "layout": "L02",
+  "layout_name": "OMEdit 型",
+  "style": "S03",
+  "style_name": "中立（今の配色の延長）",
+  "family": "Flat / Primer-like",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "FD-6",
+   "LZ-6",
+   "LZ-7",
+   "UUX-1"
+  ],
+  "layout_note": "メニュー＋ツールバー、左に木と要素、右に説明、下にメッセージ、右下にパースペクティブ",
+  "style_note": "今の theme.css の色をほぼ保ち、面を 2 段に分けただけ。移行の費用が最小",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V014",
+  "layout": "L02",
+  "layout_name": "OMEdit 型",
+  "style": "S04",
+  "style_name": "紙（暖色の低刺激）",
+  "family": "E-Ink / Paper",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "FD-2",
+   "FD-4",
+   "LZ-7",
+   "UUX-6",
+   "WD-2"
+  ],
+  "layout_note": "メニュー＋ツールバー、左に木と要素、右に説明、下にメッセージ、右下にパースペクティブ",
+  "style_note": "長時間の読み書き向け。見出しだけ明朝・セリフ、本文はサンセリフ",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V015",
+  "layout": "L02",
+  "layout_name": "OMEdit 型",
+  "style": "S05",
+  "style_name": "霜（Nord 風）",
+  "family": "Dimensional layering / cool",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "FD-3",
+   "LZ-5",
+   "LZ-7",
+   "UUX-6",
+   "WD-3"
+  ],
+  "layout_note": "メニュー＋ツールバー、左に木と要素、右に説明、下にメッセージ、右下にパースペクティブ",
+  "style_note": "青灰の面を段差で重ね、境界線を減らす",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V016",
+  "layout": "L02",
+  "layout_name": "OMEdit 型",
+  "style": "S06",
+  "style_name": "高コントラスト",
+  "family": "Accessible & Ethical",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "DM-3",
+   "LZ-2",
+   "LZ-6",
+   "LZ-7",
+   "UUX-1",
+   "UUX-5"
+  ],
+  "layout_note": "メニュー＋ツールバー、左に木と要素、右に説明、下にメッセージ、右下にパースペクティブ",
+  "style_note": "黒白と太い枠。AAA 近く。暗は黄のアクセント",
+  "tools": [
+   "better-design",
+   "design-mcp",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V017",
+  "layout": "L02",
+  "layout_name": "OMEdit 型",
+  "style": "S07",
+  "style_name": "柔らか（余白と角丸）",
+  "family": "Soft UI / modern SaaS",
+  "density": "comfortable",
+  "font_ui": "Plus Jakarta Sans",
+  "advice": [
+   "BD-1",
+   "LZ-7",
+   "TASTE-2",
+   "TASTE-4",
+   "UUX-4",
+   "WD-3"
+  ],
+  "layout_note": "メニュー＋ツールバー、左に木と要素、右に説明、下にメッセージ、右下にパースペクティブ",
+  "style_note": "余白を広く、角丸を大きく、影は 1 段だけ。初学者向けの穏やかさ",
+  "tools": [
+   "better-design",
+   "layoza",
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V018",
+  "layout": "L02",
+  "layout_name": "OMEdit 型",
+  "style": "S08",
+  "style_name": "青図（製図）",
+  "family": "Blueprint / Science-Tech",
+  "density": "regular",
+  "font_ui": "IBM Plex Mono",
+  "advice": [
+   "BD-1",
+   "FD-2",
+   "FD-3",
+   "LZ-3",
+   "LZ-7",
+   "UUX-5"
+  ],
+  "layout_note": "メニュー＋ツールバー、左に木と要素、右に説明、下にメッセージ、右下にパースペクティブ",
+  "style_note": "方眼の背景、等幅の UI、角を立てる。数式とブロック図に寄せた技術者向け",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V019",
+  "layout": "L02",
+  "layout_name": "OMEdit 型",
+  "style": "S09",
+  "style_name": "スイス（白黒と赤）",
+  "family": "Minimalism & Swiss Style",
+  "density": "comfortable",
+  "font_ui": "Helvetica Neue",
+  "advice": [
+   "BD-1",
+   "DM-2",
+   "FD-2",
+   "FD-4",
+   "LZ-7",
+   "WD-2"
+  ],
+  "layout_note": "メニュー＋ツールバー、左に木と要素、右に説明、下にメッセージ、右下にパースペクティブ",
+  "style_note": "罫線と文字の大小だけで階層を作る。色は赤 1 つ",
+  "tools": [
+   "better-design",
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V020",
+  "layout": "L02",
+  "layout_name": "OMEdit 型",
+  "style": "S10",
+  "style_name": "黒鉛と橙（CAD 風）",
+  "family": "Data-Dense Dashboard / CAD",
+  "density": "compact",
+  "font_ui": "Segoe UI Variable",
+  "advice": [
+   "BD-1",
+   "LZ-1",
+   "LZ-3",
+   "LZ-7",
+   "UUX-5"
+  ],
+  "layout_note": "メニュー＋ツールバー、左に木と要素、右に説明、下にメッセージ、右下にパースペクティブ",
+  "style_note": "CAD や計測ソフトの濃い灰と橙。詰めた行で情報量を優先",
+  "tools": [
+   "better-design",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V021",
+  "layout": "L03",
+  "layout_name": "VS Code 型",
+  "style": "S01",
+  "style_name": "紺（Rumoca 風）",
+  "family": "Dark-first / Developer Tool",
+  "density": "regular",
+  "font_ui": "Inter",
+  "advice": [
+   "FD-1",
+   "LZ-5",
+   "LZ-8",
+   "SH-1",
+   "SH-2",
+   "UUX-2"
+  ],
+  "layout_note": "アクティビティバー＋サイドバー＋下パネル。VS Code の拡張と同じ動線",
+  "style_note": "Rumoca playground に近い暗い紺。明は同じ骨格の青白",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V022",
+  "layout": "L03",
+  "layout_name": "VS Code 型",
+  "style": "S02",
+  "style_name": "灰の古典（OMEdit 風）",
+  "family": "Classic desktop / Qt",
+  "density": "compact",
+  "font_ui": "Segoe UI",
+  "advice": [
+   "DM-5",
+   "LZ-1",
+   "LZ-8",
+   "SH-2",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "アクティビティバー＋サイドバー＋下パネル。VS Code の拡張と同じ動線",
+  "style_note": "OS 標準の灰のクロム、立体の枠、詰めた行。慣れた人がすぐ使える",
+  "tools": [
+   "design-mcp",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V023",
+  "layout": "L03",
+  "layout_name": "VS Code 型",
+  "style": "S03",
+  "style_name": "中立（今の配色の延長）",
+  "family": "Flat / Primer-like",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "FD-6",
+   "LZ-6",
+   "LZ-8",
+   "SH-2",
+   "UUX-1"
+  ],
+  "layout_note": "アクティビティバー＋サイドバー＋下パネル。VS Code の拡張と同じ動線",
+  "style_note": "今の theme.css の色をほぼ保ち、面を 2 段に分けただけ。移行の費用が最小",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V024",
+  "layout": "L03",
+  "layout_name": "VS Code 型",
+  "style": "S04",
+  "style_name": "紙（暖色の低刺激）",
+  "family": "E-Ink / Paper",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-2",
+   "FD-4",
+   "LZ-8",
+   "SH-2",
+   "UUX-6",
+   "WD-2"
+  ],
+  "layout_note": "アクティビティバー＋サイドバー＋下パネル。VS Code の拡張と同じ動線",
+  "style_note": "長時間の読み書き向け。見出しだけ明朝・セリフ、本文はサンセリフ",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V025",
+  "layout": "L03",
+  "layout_name": "VS Code 型",
+  "style": "S05",
+  "style_name": "霜（Nord 風）",
+  "family": "Dimensional layering / cool",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-3",
+   "LZ-5",
+   "LZ-8",
+   "SH-2",
+   "UUX-6",
+   "WD-3"
+  ],
+  "layout_note": "アクティビティバー＋サイドバー＋下パネル。VS Code の拡張と同じ動線",
+  "style_note": "青灰の面を段差で重ね、境界線を減らす",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V026",
+  "layout": "L03",
+  "layout_name": "VS Code 型",
+  "style": "S06",
+  "style_name": "高コントラスト",
+  "family": "Accessible & Ethical",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "DM-3",
+   "LZ-2",
+   "LZ-6",
+   "LZ-8",
+   "SH-2",
+   "UUX-1",
+   "UUX-5"
+  ],
+  "layout_note": "アクティビティバー＋サイドバー＋下パネル。VS Code の拡張と同じ動線",
+  "style_note": "黒白と太い枠。AAA 近く。暗は黄のアクセント",
+  "tools": [
+   "design-mcp",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V027",
+  "layout": "L03",
+  "layout_name": "VS Code 型",
+  "style": "S07",
+  "style_name": "柔らか（余白と角丸）",
+  "family": "Soft UI / modern SaaS",
+  "density": "comfortable",
+  "font_ui": "Plus Jakarta Sans",
+  "advice": [
+   "LZ-8",
+   "SH-2",
+   "TASTE-2",
+   "TASTE-4",
+   "UUX-4",
+   "WD-3"
+  ],
+  "layout_note": "アクティビティバー＋サイドバー＋下パネル。VS Code の拡張と同じ動線",
+  "style_note": "余白を広く、角丸を大きく、影は 1 段だけ。初学者向けの穏やかさ",
+  "tools": [
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V028",
+  "layout": "L03",
+  "layout_name": "VS Code 型",
+  "style": "S08",
+  "style_name": "青図（製図）",
+  "family": "Blueprint / Science-Tech",
+  "density": "regular",
+  "font_ui": "IBM Plex Mono",
+  "advice": [
+   "FD-2",
+   "FD-3",
+   "LZ-3",
+   "LZ-8",
+   "SH-2",
+   "UUX-5"
+  ],
+  "layout_note": "アクティビティバー＋サイドバー＋下パネル。VS Code の拡張と同じ動線",
+  "style_note": "方眼の背景、等幅の UI、角を立てる。数式とブロック図に寄せた技術者向け",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V029",
+  "layout": "L03",
+  "layout_name": "VS Code 型",
+  "style": "S09",
+  "style_name": "スイス（白黒と赤）",
+  "family": "Minimalism & Swiss Style",
+  "density": "comfortable",
+  "font_ui": "Helvetica Neue",
+  "advice": [
+   "DM-2",
+   "FD-2",
+   "FD-4",
+   "LZ-8",
+   "SH-2",
+   "WD-2"
+  ],
+  "layout_note": "アクティビティバー＋サイドバー＋下パネル。VS Code の拡張と同じ動線",
+  "style_note": "罫線と文字の大小だけで階層を作る。色は赤 1 つ",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V030",
+  "layout": "L03",
+  "layout_name": "VS Code 型",
+  "style": "S10",
+  "style_name": "黒鉛と橙（CAD 風）",
+  "family": "Data-Dense Dashboard / CAD",
+  "density": "compact",
+  "font_ui": "Segoe UI Variable",
+  "advice": [
+   "LZ-1",
+   "LZ-3",
+   "LZ-7",
+   "LZ-8",
+   "SH-2",
+   "UUX-5"
+  ],
+  "layout_note": "アクティビティバー＋サイドバー＋下パネル。VS Code の拡張と同じ動線",
+  "style_note": "CAD や計測ソフトの濃い灰と橙。詰めた行で情報量を優先",
+  "tools": [
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V031",
+  "layout": "L04",
+  "layout_name": "3 ペイン",
+  "style": "S01",
+  "style_name": "紺（Rumoca 風）",
+  "family": "Dark-first / Developer Tool",
+  "density": "regular",
+  "font_ui": "Inter",
+  "advice": [
+   "FD-1",
+   "LZ-1",
+   "LZ-5",
+   "SH-1",
+   "TASTE-2",
+   "UUX-2"
+  ],
+  "layout_note": "木・エディタ・結果を横に 3 列。下の領域が無く縦が広い",
+  "style_note": "Rumoca playground に近い暗い紺。明は同じ骨格の青白",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "taste-skill",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V032",
+  "layout": "L04",
+  "layout_name": "3 ペイン",
+  "style": "S02",
+  "style_name": "灰の古典（OMEdit 風）",
+  "family": "Classic desktop / Qt",
+  "density": "compact",
+  "font_ui": "Segoe UI",
+  "advice": [
+   "DM-5",
+   "LZ-1",
+   "TASTE-2",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "木・エディタ・結果を横に 3 列。下の領域が無く縦が広い",
+  "style_note": "OS 標準の灰のクロム、立体の枠、詰めた行。慣れた人がすぐ使える",
+  "tools": [
+   "design-mcp",
+   "layoza",
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V033",
+  "layout": "L04",
+  "layout_name": "3 ペイン",
+  "style": "S03",
+  "style_name": "中立（今の配色の延長）",
+  "family": "Flat / Primer-like",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "FD-6",
+   "LZ-1",
+   "LZ-6",
+   "TASTE-2",
+   "UUX-1"
+  ],
+  "layout_note": "木・エディタ・結果を横に 3 列。下の領域が無く縦が広い",
+  "style_note": "今の theme.css の色をほぼ保ち、面を 2 段に分けただけ。移行の費用が最小",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "taste-skill",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V034",
+  "layout": "L04",
+  "layout_name": "3 ペイン",
+  "style": "S04",
+  "style_name": "紙（暖色の低刺激）",
+  "family": "E-Ink / Paper",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-2",
+   "FD-4",
+   "LZ-1",
+   "TASTE-2",
+   "UUX-6",
+   "WD-2"
+  ],
+  "layout_note": "木・エディタ・結果を横に 3 列。下の領域が無く縦が広い",
+  "style_note": "長時間の読み書き向け。見出しだけ明朝・セリフ、本文はサンセリフ",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V035",
+  "layout": "L04",
+  "layout_name": "3 ペイン",
+  "style": "S05",
+  "style_name": "霜（Nord 風）",
+  "family": "Dimensional layering / cool",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-3",
+   "LZ-1",
+   "LZ-5",
+   "TASTE-2",
+   "UUX-6",
+   "WD-3"
+  ],
+  "layout_note": "木・エディタ・結果を横に 3 列。下の領域が無く縦が広い",
+  "style_note": "青灰の面を段差で重ね、境界線を減らす",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V036",
+  "layout": "L04",
+  "layout_name": "3 ペイン",
+  "style": "S06",
+  "style_name": "高コントラスト",
+  "family": "Accessible & Ethical",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "DM-3",
+   "LZ-1",
+   "LZ-2",
+   "LZ-6",
+   "TASTE-2",
+   "UUX-1",
+   "UUX-5"
+  ],
+  "layout_note": "木・エディタ・結果を横に 3 列。下の領域が無く縦が広い",
+  "style_note": "黒白と太い枠。AAA 近く。暗は黄のアクセント",
+  "tools": [
+   "design-mcp",
+   "layoza",
+   "taste-skill",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V037",
+  "layout": "L04",
+  "layout_name": "3 ペイン",
+  "style": "S07",
+  "style_name": "柔らか（余白と角丸）",
+  "family": "Soft UI / modern SaaS",
+  "density": "comfortable",
+  "font_ui": "Plus Jakarta Sans",
+  "advice": [
+   "LZ-1",
+   "TASTE-2",
+   "TASTE-4",
+   "UUX-4",
+   "WD-3"
+  ],
+  "layout_note": "木・エディタ・結果を横に 3 列。下の領域が無く縦が広い",
+  "style_note": "余白を広く、角丸を大きく、影は 1 段だけ。初学者向けの穏やかさ",
+  "tools": [
+   "layoza",
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V038",
+  "layout": "L04",
+  "layout_name": "3 ペイン",
+  "style": "S08",
+  "style_name": "青図（製図）",
+  "family": "Blueprint / Science-Tech",
+  "density": "regular",
+  "font_ui": "IBM Plex Mono",
+  "advice": [
+   "FD-2",
+   "FD-3",
+   "LZ-1",
+   "LZ-3",
+   "TASTE-2",
+   "UUX-5"
+  ],
+  "layout_note": "木・エディタ・結果を横に 3 列。下の領域が無く縦が広い",
+  "style_note": "方眼の背景、等幅の UI、角を立てる。数式とブロック図に寄せた技術者向け",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "taste-skill",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V039",
+  "layout": "L04",
+  "layout_name": "3 ペイン",
+  "style": "S09",
+  "style_name": "スイス（白黒と赤）",
+  "family": "Minimalism & Swiss Style",
+  "density": "comfortable",
+  "font_ui": "Helvetica Neue",
+  "advice": [
+   "DM-2",
+   "FD-2",
+   "FD-4",
+   "LZ-1",
+   "TASTE-2",
+   "WD-2"
+  ],
+  "layout_note": "木・エディタ・結果を横に 3 列。下の領域が無く縦が広い",
+  "style_note": "罫線と文字の大小だけで階層を作る。色は赤 1 つ",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "taste-skill",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V040",
+  "layout": "L04",
+  "layout_name": "3 ペイン",
+  "style": "S10",
+  "style_name": "黒鉛と橙（CAD 風）",
+  "family": "Data-Dense Dashboard / CAD",
+  "density": "compact",
+  "font_ui": "Segoe UI Variable",
+  "advice": [
+   "LZ-1",
+   "LZ-3",
+   "LZ-7",
+   "TASTE-2",
+   "UUX-5"
+  ],
+  "layout_note": "木・エディタ・結果を横に 3 列。下の領域が無く縦が広い",
+  "style_note": "CAD や計測ソフトの濃い灰と橙。詰めた行で情報量を優先",
+  "tools": [
+   "layoza",
+   "taste-skill",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V041",
+  "layout": "L05",
+  "layout_name": "下ドック",
+  "style": "S01",
+  "style_name": "紺（Rumoca 風）",
+  "family": "Dark-first / Developer Tool",
+  "density": "regular",
+  "font_ui": "Inter",
+  "advice": [
+   "FD-1",
+   "LZ-5",
+   "LZ-8",
+   "SH-1",
+   "UUX-2",
+   "UUX-5"
+  ],
+  "layout_note": "木は帯に畳み、エディタ全幅、下の大きなドックに結果のタブ",
+  "style_note": "Rumoca playground に近い暗い紺。明は同じ骨格の青白",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V042",
+  "layout": "L05",
+  "layout_name": "下ドック",
+  "style": "S02",
+  "style_name": "灰の古典（OMEdit 風）",
+  "family": "Classic desktop / Qt",
+  "density": "compact",
+  "font_ui": "Segoe UI",
+  "advice": [
+   "DM-5",
+   "LZ-1",
+   "LZ-8",
+   "UUX-5",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "木は帯に畳み、エディタ全幅、下の大きなドックに結果のタブ",
+  "style_note": "OS 標準の灰のクロム、立体の枠、詰めた行。慣れた人がすぐ使える",
+  "tools": [
+   "design-mcp",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V043",
+  "layout": "L05",
+  "layout_name": "下ドック",
+  "style": "S03",
+  "style_name": "中立（今の配色の延長）",
+  "family": "Flat / Primer-like",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "FD-6",
+   "LZ-6",
+   "LZ-8",
+   "UUX-1",
+   "UUX-5"
+  ],
+  "layout_note": "木は帯に畳み、エディタ全幅、下の大きなドックに結果のタブ",
+  "style_note": "今の theme.css の色をほぼ保ち、面を 2 段に分けただけ。移行の費用が最小",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V044",
+  "layout": "L05",
+  "layout_name": "下ドック",
+  "style": "S04",
+  "style_name": "紙（暖色の低刺激）",
+  "family": "E-Ink / Paper",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-2",
+   "FD-4",
+   "LZ-8",
+   "UUX-5",
+   "UUX-6",
+   "WD-2"
+  ],
+  "layout_note": "木は帯に畳み、エディタ全幅、下の大きなドックに結果のタブ",
+  "style_note": "長時間の読み書き向け。見出しだけ明朝・セリフ、本文はサンセリフ",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V045",
+  "layout": "L05",
+  "layout_name": "下ドック",
+  "style": "S05",
+  "style_name": "霜（Nord 風）",
+  "family": "Dimensional layering / cool",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-3",
+   "LZ-5",
+   "LZ-8",
+   "UUX-5",
+   "UUX-6",
+   "WD-3"
+  ],
+  "layout_note": "木は帯に畳み、エディタ全幅、下の大きなドックに結果のタブ",
+  "style_note": "青灰の面を段差で重ね、境界線を減らす",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V046",
+  "layout": "L05",
+  "layout_name": "下ドック",
+  "style": "S06",
+  "style_name": "高コントラスト",
+  "family": "Accessible & Ethical",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "DM-3",
+   "LZ-2",
+   "LZ-6",
+   "LZ-8",
+   "UUX-1",
+   "UUX-5"
+  ],
+  "layout_note": "木は帯に畳み、エディタ全幅、下の大きなドックに結果のタブ",
+  "style_note": "黒白と太い枠。AAA 近く。暗は黄のアクセント",
+  "tools": [
+   "design-mcp",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V047",
+  "layout": "L05",
+  "layout_name": "下ドック",
+  "style": "S07",
+  "style_name": "柔らか（余白と角丸）",
+  "family": "Soft UI / modern SaaS",
+  "density": "comfortable",
+  "font_ui": "Plus Jakarta Sans",
+  "advice": [
+   "LZ-8",
+   "TASTE-2",
+   "TASTE-4",
+   "UUX-4",
+   "UUX-5",
+   "WD-3"
+  ],
+  "layout_note": "木は帯に畳み、エディタ全幅、下の大きなドックに結果のタブ",
+  "style_note": "余白を広く、角丸を大きく、影は 1 段だけ。初学者向けの穏やかさ",
+  "tools": [
+   "layoza",
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V048",
+  "layout": "L05",
+  "layout_name": "下ドック",
+  "style": "S08",
+  "style_name": "青図（製図）",
+  "family": "Blueprint / Science-Tech",
+  "density": "regular",
+  "font_ui": "IBM Plex Mono",
+  "advice": [
+   "FD-2",
+   "FD-3",
+   "LZ-3",
+   "LZ-8",
+   "UUX-5"
+  ],
+  "layout_note": "木は帯に畳み、エディタ全幅、下の大きなドックに結果のタブ",
+  "style_note": "方眼の背景、等幅の UI、角を立てる。数式とブロック図に寄せた技術者向け",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V049",
+  "layout": "L05",
+  "layout_name": "下ドック",
+  "style": "S09",
+  "style_name": "スイス（白黒と赤）",
+  "family": "Minimalism & Swiss Style",
+  "density": "comfortable",
+  "font_ui": "Helvetica Neue",
+  "advice": [
+   "DM-2",
+   "FD-2",
+   "FD-4",
+   "LZ-8",
+   "UUX-5",
+   "WD-2"
+  ],
+  "layout_note": "木は帯に畳み、エディタ全幅、下の大きなドックに結果のタブ",
+  "style_note": "罫線と文字の大小だけで階層を作る。色は赤 1 つ",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V050",
+  "layout": "L05",
+  "layout_name": "下ドック",
+  "style": "S10",
+  "style_name": "黒鉛と橙（CAD 風）",
+  "family": "Data-Dense Dashboard / CAD",
+  "density": "compact",
+  "font_ui": "Segoe UI Variable",
+  "advice": [
+   "LZ-1",
+   "LZ-3",
+   "LZ-7",
+   "LZ-8",
+   "UUX-5"
+  ],
+  "layout_note": "木は帯に畳み、エディタ全幅、下の大きなドックに結果のタブ",
+  "style_note": "CAD や計測ソフトの濃い灰と橙。詰めた行で情報量を優先",
+  "tools": [
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V051",
+  "layout": "L06",
+  "layout_name": "右ドック（インスペクタ）",
+  "style": "S01",
+  "style_name": "紺（Rumoca 風）",
+  "family": "Dark-first / Developer Tool",
+  "density": "regular",
+  "font_ui": "Inter",
+  "advice": [
+   "FD-1",
+   "LZ-4",
+   "LZ-5",
+   "LZ-8",
+   "SH-1",
+   "UUX-2"
+  ],
+  "layout_note": "右に設定・プロット・説明・診断を積む。折りたたみで要素を隠せる",
+  "style_note": "Rumoca playground に近い暗い紺。明は同じ骨格の青白",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V052",
+  "layout": "L06",
+  "layout_name": "右ドック（インスペクタ）",
+  "style": "S02",
+  "style_name": "灰の古典（OMEdit 風）",
+  "family": "Classic desktop / Qt",
+  "density": "compact",
+  "font_ui": "Segoe UI",
+  "advice": [
+   "DM-5",
+   "LZ-1",
+   "LZ-4",
+   "LZ-8",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "右に設定・プロット・説明・診断を積む。折りたたみで要素を隠せる",
+  "style_note": "OS 標準の灰のクロム、立体の枠、詰めた行。慣れた人がすぐ使える",
+  "tools": [
+   "design-mcp",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V053",
+  "layout": "L06",
+  "layout_name": "右ドック（インスペクタ）",
+  "style": "S03",
+  "style_name": "中立（今の配色の延長）",
+  "family": "Flat / Primer-like",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "FD-6",
+   "LZ-4",
+   "LZ-6",
+   "LZ-8",
+   "UUX-1"
+  ],
+  "layout_note": "右に設定・プロット・説明・診断を積む。折りたたみで要素を隠せる",
+  "style_note": "今の theme.css の色をほぼ保ち、面を 2 段に分けただけ。移行の費用が最小",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V054",
+  "layout": "L06",
+  "layout_name": "右ドック（インスペクタ）",
+  "style": "S04",
+  "style_name": "紙（暖色の低刺激）",
+  "family": "E-Ink / Paper",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-2",
+   "FD-4",
+   "LZ-4",
+   "LZ-8",
+   "UUX-6",
+   "WD-2"
+  ],
+  "layout_note": "右に設定・プロット・説明・診断を積む。折りたたみで要素を隠せる",
+  "style_note": "長時間の読み書き向け。見出しだけ明朝・セリフ、本文はサンセリフ",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V055",
+  "layout": "L06",
+  "layout_name": "右ドック（インスペクタ）",
+  "style": "S05",
+  "style_name": "霜（Nord 風）",
+  "family": "Dimensional layering / cool",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-3",
+   "LZ-4",
+   "LZ-5",
+   "LZ-8",
+   "UUX-6",
+   "WD-3"
+  ],
+  "layout_note": "右に設定・プロット・説明・診断を積む。折りたたみで要素を隠せる",
+  "style_note": "青灰の面を段差で重ね、境界線を減らす",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V056",
+  "layout": "L06",
+  "layout_name": "右ドック（インスペクタ）",
+  "style": "S06",
+  "style_name": "高コントラスト",
+  "family": "Accessible & Ethical",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "DM-3",
+   "LZ-2",
+   "LZ-4",
+   "LZ-6",
+   "LZ-8",
+   "UUX-1",
+   "UUX-5"
+  ],
+  "layout_note": "右に設定・プロット・説明・診断を積む。折りたたみで要素を隠せる",
+  "style_note": "黒白と太い枠。AAA 近く。暗は黄のアクセント",
+  "tools": [
+   "design-mcp",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V057",
+  "layout": "L06",
+  "layout_name": "右ドック（インスペクタ）",
+  "style": "S07",
+  "style_name": "柔らか（余白と角丸）",
+  "family": "Soft UI / modern SaaS",
+  "density": "comfortable",
+  "font_ui": "Plus Jakarta Sans",
+  "advice": [
+   "LZ-4",
+   "LZ-8",
+   "TASTE-2",
+   "TASTE-4",
+   "UUX-4",
+   "WD-3"
+  ],
+  "layout_note": "右に設定・プロット・説明・診断を積む。折りたたみで要素を隠せる",
+  "style_note": "余白を広く、角丸を大きく、影は 1 段だけ。初学者向けの穏やかさ",
+  "tools": [
+   "layoza",
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V058",
+  "layout": "L06",
+  "layout_name": "右ドック（インスペクタ）",
+  "style": "S08",
+  "style_name": "青図（製図）",
+  "family": "Blueprint / Science-Tech",
+  "density": "regular",
+  "font_ui": "IBM Plex Mono",
+  "advice": [
+   "FD-2",
+   "FD-3",
+   "LZ-3",
+   "LZ-4",
+   "LZ-8",
+   "UUX-5"
+  ],
+  "layout_note": "右に設定・プロット・説明・診断を積む。折りたたみで要素を隠せる",
+  "style_note": "方眼の背景、等幅の UI、角を立てる。数式とブロック図に寄せた技術者向け",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V059",
+  "layout": "L06",
+  "layout_name": "右ドック（インスペクタ）",
+  "style": "S09",
+  "style_name": "スイス（白黒と赤）",
+  "family": "Minimalism & Swiss Style",
+  "density": "comfortable",
+  "font_ui": "Helvetica Neue",
+  "advice": [
+   "DM-2",
+   "FD-2",
+   "FD-4",
+   "LZ-4",
+   "LZ-8",
+   "WD-2"
+  ],
+  "layout_note": "右に設定・プロット・説明・診断を積む。折りたたみで要素を隠せる",
+  "style_note": "罫線と文字の大小だけで階層を作る。色は赤 1 つ",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V060",
+  "layout": "L06",
+  "layout_name": "右ドック（インスペクタ）",
+  "style": "S10",
+  "style_name": "黒鉛と橙（CAD 風）",
+  "family": "Data-Dense Dashboard / CAD",
+  "density": "compact",
+  "font_ui": "Segoe UI Variable",
+  "advice": [
+   "LZ-1",
+   "LZ-3",
+   "LZ-4",
+   "LZ-7",
+   "LZ-8",
+   "UUX-5"
+  ],
+  "layout_note": "右に設定・プロット・説明・診断を積む。折りたたみで要素を隠せる",
+  "style_note": "CAD や計測ソフトの濃い灰と橙。詰めた行で情報量を優先",
+  "tools": [
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V061",
+  "layout": "L07",
+  "layout_name": "タブ中心",
+  "style": "S01",
+  "style_name": "紺（Rumoca 風）",
+  "family": "Dark-first / Developer Tool",
+  "density": "regular",
+  "font_ui": "Inter",
+  "advice": [
+   "FD-1",
+   "FD-3",
+   "LZ-5",
+   "SH-1",
+   "UUX-2",
+   "WD-2"
+  ],
+  "layout_note": "図・プロット・BLT も文書のタブ。木はパンくずから",
+  "style_note": "Rumoca playground に近い暗い紺。明は同じ骨格の青白",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V062",
+  "layout": "L07",
+  "layout_name": "タブ中心",
+  "style": "S02",
+  "style_name": "灰の古典（OMEdit 風）",
+  "family": "Classic desktop / Qt",
+  "density": "compact",
+  "font_ui": "Segoe UI",
+  "advice": [
+   "DM-5",
+   "FD-3",
+   "LZ-1",
+   "UUX-6",
+   "WD-2",
+   "WD-4"
+  ],
+  "layout_note": "図・プロット・BLT も文書のタブ。木はパンくずから",
+  "style_note": "OS 標準の灰のクロム、立体の枠、詰めた行。慣れた人がすぐ使える",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V063",
+  "layout": "L07",
+  "layout_name": "タブ中心",
+  "style": "S03",
+  "style_name": "中立（今の配色の延長）",
+  "family": "Flat / Primer-like",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "FD-3",
+   "FD-6",
+   "LZ-6",
+   "UUX-1",
+   "WD-2"
+  ],
+  "layout_note": "図・プロット・BLT も文書のタブ。木はパンくずから",
+  "style_note": "今の theme.css の色をほぼ保ち、面を 2 段に分けただけ。移行の費用が最小",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V064",
+  "layout": "L07",
+  "layout_name": "タブ中心",
+  "style": "S04",
+  "style_name": "紙（暖色の低刺激）",
+  "family": "E-Ink / Paper",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-2",
+   "FD-3",
+   "FD-4",
+   "UUX-6",
+   "WD-2"
+  ],
+  "layout_note": "図・プロット・BLT も文書のタブ。木はパンくずから",
+  "style_note": "長時間の読み書き向け。見出しだけ明朝・セリフ、本文はサンセリフ",
+  "tools": [
+   "frontend-design",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V065",
+  "layout": "L07",
+  "layout_name": "タブ中心",
+  "style": "S05",
+  "style_name": "霜（Nord 風）",
+  "family": "Dimensional layering / cool",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-3",
+   "LZ-5",
+   "UUX-6",
+   "WD-2",
+   "WD-3"
+  ],
+  "layout_note": "図・プロット・BLT も文書のタブ。木はパンくずから",
+  "style_note": "青灰の面を段差で重ね、境界線を減らす",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V066",
+  "layout": "L07",
+  "layout_name": "タブ中心",
+  "style": "S06",
+  "style_name": "高コントラスト",
+  "family": "Accessible & Ethical",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "DM-3",
+   "FD-3",
+   "LZ-2",
+   "LZ-6",
+   "UUX-1",
+   "UUX-5",
+   "WD-2"
+  ],
+  "layout_note": "図・プロット・BLT も文書のタブ。木はパンくずから",
+  "style_note": "黒白と太い枠。AAA 近く。暗は黄のアクセント",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V067",
+  "layout": "L07",
+  "layout_name": "タブ中心",
+  "style": "S07",
+  "style_name": "柔らか（余白と角丸）",
+  "family": "Soft UI / modern SaaS",
+  "density": "comfortable",
+  "font_ui": "Plus Jakarta Sans",
+  "advice": [
+   "FD-3",
+   "TASTE-2",
+   "TASTE-4",
+   "UUX-4",
+   "WD-2",
+   "WD-3"
+  ],
+  "layout_note": "図・プロット・BLT も文書のタブ。木はパンくずから",
+  "style_note": "余白を広く、角丸を大きく、影は 1 段だけ。初学者向けの穏やかさ",
+  "tools": [
+   "frontend-design",
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V068",
+  "layout": "L07",
+  "layout_name": "タブ中心",
+  "style": "S08",
+  "style_name": "青図（製図）",
+  "family": "Blueprint / Science-Tech",
+  "density": "regular",
+  "font_ui": "IBM Plex Mono",
+  "advice": [
+   "FD-2",
+   "FD-3",
+   "LZ-3",
+   "UUX-5",
+   "WD-2"
+  ],
+  "layout_note": "図・プロット・BLT も文書のタブ。木はパンくずから",
+  "style_note": "方眼の背景、等幅の UI、角を立てる。数式とブロック図に寄せた技術者向け",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V069",
+  "layout": "L07",
+  "layout_name": "タブ中心",
+  "style": "S09",
+  "style_name": "スイス（白黒と赤）",
+  "family": "Minimalism & Swiss Style",
+  "density": "comfortable",
+  "font_ui": "Helvetica Neue",
+  "advice": [
+   "DM-2",
+   "FD-2",
+   "FD-3",
+   "FD-4",
+   "WD-2"
+  ],
+  "layout_note": "図・プロット・BLT も文書のタブ。木はパンくずから",
+  "style_note": "罫線と文字の大小だけで階層を作る。色は赤 1 つ",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V070",
+  "layout": "L07",
+  "layout_name": "タブ中心",
+  "style": "S10",
+  "style_name": "黒鉛と橙（CAD 風）",
+  "family": "Data-Dense Dashboard / CAD",
+  "density": "compact",
+  "font_ui": "Segoe UI Variable",
+  "advice": [
+   "FD-3",
+   "LZ-1",
+   "LZ-3",
+   "LZ-7",
+   "UUX-5",
+   "WD-2"
+  ],
+  "layout_note": "図・プロット・BLT も文書のタブ。木はパンくずから",
+  "style_note": "CAD や計測ソフトの濃い灰と橙。詰めた行で情報量を優先",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V071",
+  "layout": "L08",
+  "layout_name": "パースペクティブ切り替え",
+  "style": "S01",
+  "style_name": "紺（Rumoca 風）",
+  "family": "Dark-first / Developer Tool",
+  "density": "regular",
+  "font_ui": "Inter",
+  "advice": [
+   "DM-1",
+   "FD-1",
+   "FD-2",
+   "LZ-5",
+   "SH-1",
+   "UUX-2"
+  ],
+  "layout_note": "上の大きな切り替えで面（ようこそ・モデリング・プロット・デバッグ）ごとに並びが変わる",
+  "style_note": "Rumoca playground に近い暗い紺。明は同じ骨格の青白",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V072",
+  "layout": "L08",
+  "layout_name": "パースペクティブ切り替え",
+  "style": "S02",
+  "style_name": "灰の古典（OMEdit 風）",
+  "family": "Classic desktop / Qt",
+  "density": "compact",
+  "font_ui": "Segoe UI",
+  "advice": [
+   "DM-1",
+   "DM-5",
+   "FD-2",
+   "LZ-1",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "上の大きな切り替えで面（ようこそ・モデリング・プロット・デバッグ）ごとに並びが変わる",
+  "style_note": "OS 標準の灰のクロム、立体の枠、詰めた行。慣れた人がすぐ使える",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V073",
+  "layout": "L08",
+  "layout_name": "パースペクティブ切り替え",
+  "style": "S03",
+  "style_name": "中立（今の配色の延長）",
+  "family": "Flat / Primer-like",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "DM-1",
+   "FD-2",
+   "FD-6",
+   "LZ-6",
+   "UUX-1"
+  ],
+  "layout_note": "上の大きな切り替えで面（ようこそ・モデリング・プロット・デバッグ）ごとに並びが変わる",
+  "style_note": "今の theme.css の色をほぼ保ち、面を 2 段に分けただけ。移行の費用が最小",
+  "tools": [
+   "better-design",
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V074",
+  "layout": "L08",
+  "layout_name": "パースペクティブ切り替え",
+  "style": "S04",
+  "style_name": "紙（暖色の低刺激）",
+  "family": "E-Ink / Paper",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "DM-1",
+   "FD-2",
+   "FD-4",
+   "UUX-6",
+   "WD-2"
+  ],
+  "layout_note": "上の大きな切り替えで面（ようこそ・モデリング・プロット・デバッグ）ごとに並びが変わる",
+  "style_note": "長時間の読み書き向け。見出しだけ明朝・セリフ、本文はサンセリフ",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V075",
+  "layout": "L08",
+  "layout_name": "パースペクティブ切り替え",
+  "style": "S05",
+  "style_name": "霜（Nord 風）",
+  "family": "Dimensional layering / cool",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "DM-1",
+   "FD-2",
+   "FD-3",
+   "LZ-5",
+   "UUX-6",
+   "WD-3"
+  ],
+  "layout_note": "上の大きな切り替えで面（ようこそ・モデリング・プロット・デバッグ）ごとに並びが変わる",
+  "style_note": "青灰の面を段差で重ね、境界線を減らす",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V076",
+  "layout": "L08",
+  "layout_name": "パースペクティブ切り替え",
+  "style": "S06",
+  "style_name": "高コントラスト",
+  "family": "Accessible & Ethical",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "DM-1",
+   "DM-3",
+   "FD-2",
+   "LZ-2",
+   "LZ-6",
+   "UUX-1",
+   "UUX-5"
+  ],
+  "layout_note": "上の大きな切り替えで面（ようこそ・モデリング・プロット・デバッグ）ごとに並びが変わる",
+  "style_note": "黒白と太い枠。AAA 近く。暗は黄のアクセント",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V077",
+  "layout": "L08",
+  "layout_name": "パースペクティブ切り替え",
+  "style": "S07",
+  "style_name": "柔らか（余白と角丸）",
+  "family": "Soft UI / modern SaaS",
+  "density": "comfortable",
+  "font_ui": "Plus Jakarta Sans",
+  "advice": [
+   "DM-1",
+   "FD-2",
+   "TASTE-2",
+   "TASTE-4",
+   "UUX-4",
+   "WD-3"
+  ],
+  "layout_note": "上の大きな切り替えで面（ようこそ・モデリング・プロット・デバッグ）ごとに並びが変わる",
+  "style_note": "余白を広く、角丸を大きく、影は 1 段だけ。初学者向けの穏やかさ",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V078",
+  "layout": "L08",
+  "layout_name": "パースペクティブ切り替え",
+  "style": "S08",
+  "style_name": "青図（製図）",
+  "family": "Blueprint / Science-Tech",
+  "density": "regular",
+  "font_ui": "IBM Plex Mono",
+  "advice": [
+   "DM-1",
+   "FD-2",
+   "FD-3",
+   "LZ-3",
+   "UUX-5"
+  ],
+  "layout_note": "上の大きな切り替えで面（ようこそ・モデリング・プロット・デバッグ）ごとに並びが変わる",
+  "style_note": "方眼の背景、等幅の UI、角を立てる。数式とブロック図に寄せた技術者向け",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V079",
+  "layout": "L08",
+  "layout_name": "パースペクティブ切り替え",
+  "style": "S09",
+  "style_name": "スイス（白黒と赤）",
+  "family": "Minimalism & Swiss Style",
+  "density": "comfortable",
+  "font_ui": "Helvetica Neue",
+  "advice": [
+   "DM-1",
+   "DM-2",
+   "FD-2",
+   "FD-4",
+   "WD-2"
+  ],
+  "layout_note": "上の大きな切り替えで面（ようこそ・モデリング・プロット・デバッグ）ごとに並びが変わる",
+  "style_note": "罫線と文字の大小だけで階層を作る。色は赤 1 つ",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V080",
+  "layout": "L08",
+  "layout_name": "パースペクティブ切り替え",
+  "style": "S10",
+  "style_name": "黒鉛と橙（CAD 風）",
+  "family": "Data-Dense Dashboard / CAD",
+  "density": "compact",
+  "font_ui": "Segoe UI Variable",
+  "advice": [
+   "DM-1",
+   "FD-2",
+   "LZ-1",
+   "LZ-3",
+   "LZ-7",
+   "UUX-5"
+  ],
+  "layout_note": "上の大きな切り替えで面（ようこそ・モデリング・プロット・デバッグ）ごとに並びが変わる",
+  "style_note": "CAD や計測ソフトの濃い灰と橙。詰めた行で情報量を優先",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max"
+  ]
+ },
+ {
+  "id": "V081",
+  "layout": "L09",
+  "layout_name": "最小（禅）",
+  "style": "S01",
+  "style_name": "紺（Rumoca 風）",
+  "family": "Dark-first / Developer Tool",
+  "density": "regular",
+  "font_ui": "Inter",
+  "advice": [
+   "FD-1",
+   "FD-2",
+   "LZ-5",
+   "LZ-8",
+   "SH-1",
+   "UUX-2",
+   "WD-2"
+  ],
+  "layout_note": "エディタだけ。操作はコマンドパレット、結果は右から出る 1 枚",
+  "style_note": "Rumoca playground に近い暗い紺。明は同じ骨格の青白",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V082",
+  "layout": "L09",
+  "layout_name": "最小（禅）",
+  "style": "S02",
+  "style_name": "灰の古典（OMEdit 風）",
+  "family": "Classic desktop / Qt",
+  "density": "compact",
+  "font_ui": "Segoe UI",
+  "advice": [
+   "DM-5",
+   "FD-2",
+   "LZ-1",
+   "LZ-8",
+   "UUX-6",
+   "WD-2",
+   "WD-4"
+  ],
+  "layout_note": "エディタだけ。操作はコマンドパレット、結果は右から出る 1 枚",
+  "style_note": "OS 標準の灰のクロム、立体の枠、詰めた行。慣れた人がすぐ使える",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V083",
+  "layout": "L09",
+  "layout_name": "最小（禅）",
+  "style": "S03",
+  "style_name": "中立（今の配色の延長）",
+  "family": "Flat / Primer-like",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "FD-2",
+   "FD-6",
+   "LZ-6",
+   "LZ-8",
+   "UUX-1",
+   "WD-2"
+  ],
+  "layout_note": "エディタだけ。操作はコマンドパレット、結果は右から出る 1 枚",
+  "style_note": "今の theme.css の色をほぼ保ち、面を 2 段に分けただけ。移行の費用が最小",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V084",
+  "layout": "L09",
+  "layout_name": "最小（禅）",
+  "style": "S04",
+  "style_name": "紙（暖色の低刺激）",
+  "family": "E-Ink / Paper",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-2",
+   "FD-4",
+   "LZ-8",
+   "UUX-6",
+   "WD-2"
+  ],
+  "layout_note": "エディタだけ。操作はコマンドパレット、結果は右から出る 1 枚",
+  "style_note": "長時間の読み書き向け。見出しだけ明朝・セリフ、本文はサンセリフ",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V085",
+  "layout": "L09",
+  "layout_name": "最小（禅）",
+  "style": "S05",
+  "style_name": "霜（Nord 風）",
+  "family": "Dimensional layering / cool",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-2",
+   "FD-3",
+   "LZ-5",
+   "LZ-8",
+   "UUX-6",
+   "WD-2",
+   "WD-3"
+  ],
+  "layout_note": "エディタだけ。操作はコマンドパレット、結果は右から出る 1 枚",
+  "style_note": "青灰の面を段差で重ね、境界線を減らす",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V086",
+  "layout": "L09",
+  "layout_name": "最小（禅）",
+  "style": "S06",
+  "style_name": "高コントラスト",
+  "family": "Accessible & Ethical",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "DM-3",
+   "FD-2",
+   "LZ-2",
+   "LZ-6",
+   "LZ-8",
+   "UUX-1",
+   "UUX-5",
+   "WD-2"
+  ],
+  "layout_note": "エディタだけ。操作はコマンドパレット、結果は右から出る 1 枚",
+  "style_note": "黒白と太い枠。AAA 近く。暗は黄のアクセント",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V087",
+  "layout": "L09",
+  "layout_name": "最小（禅）",
+  "style": "S07",
+  "style_name": "柔らか（余白と角丸）",
+  "family": "Soft UI / modern SaaS",
+  "density": "comfortable",
+  "font_ui": "Plus Jakarta Sans",
+  "advice": [
+   "FD-2",
+   "LZ-8",
+   "TASTE-2",
+   "TASTE-4",
+   "UUX-4",
+   "WD-2",
+   "WD-3"
+  ],
+  "layout_note": "エディタだけ。操作はコマンドパレット、結果は右から出る 1 枚",
+  "style_note": "余白を広く、角丸を大きく、影は 1 段だけ。初学者向けの穏やかさ",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V088",
+  "layout": "L09",
+  "layout_name": "最小（禅）",
+  "style": "S08",
+  "style_name": "青図（製図）",
+  "family": "Blueprint / Science-Tech",
+  "density": "regular",
+  "font_ui": "IBM Plex Mono",
+  "advice": [
+   "FD-2",
+   "FD-3",
+   "LZ-3",
+   "LZ-8",
+   "UUX-5",
+   "WD-2"
+  ],
+  "layout_note": "エディタだけ。操作はコマンドパレット、結果は右から出る 1 枚",
+  "style_note": "方眼の背景、等幅の UI、角を立てる。数式とブロック図に寄せた技術者向け",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V089",
+  "layout": "L09",
+  "layout_name": "最小（禅）",
+  "style": "S09",
+  "style_name": "スイス（白黒と赤）",
+  "family": "Minimalism & Swiss Style",
+  "density": "comfortable",
+  "font_ui": "Helvetica Neue",
+  "advice": [
+   "DM-2",
+   "FD-2",
+   "FD-4",
+   "LZ-8",
+   "WD-2"
+  ],
+  "layout_note": "エディタだけ。操作はコマンドパレット、結果は右から出る 1 枚",
+  "style_note": "罫線と文字の大小だけで階層を作る。色は赤 1 つ",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "layoza",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V090",
+  "layout": "L09",
+  "layout_name": "最小（禅）",
+  "style": "S10",
+  "style_name": "黒鉛と橙（CAD 風）",
+  "family": "Data-Dense Dashboard / CAD",
+  "density": "compact",
+  "font_ui": "Segoe UI Variable",
+  "advice": [
+   "FD-2",
+   "LZ-1",
+   "LZ-3",
+   "LZ-7",
+   "LZ-8",
+   "UUX-5",
+   "WD-2"
+  ],
+  "layout_note": "エディタだけ。操作はコマンドパレット、結果は右から出る 1 枚",
+  "style_note": "CAD や計測ソフトの濃い灰と橙。詰めた行で情報量を優先",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V091",
+  "layout": "L10",
+  "layout_name": "ベントー（カード格子）",
+  "style": "S01",
+  "style_name": "紺（Rumoca 風）",
+  "family": "Dark-first / Developer Tool",
+  "density": "regular",
+  "font_ui": "Inter",
+  "advice": [
+   "FD-1",
+   "LZ-5",
+   "SH-1",
+   "UUX-2",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "大きさの違うカードを格子に置き、全部を一目で見る",
+  "style_note": "Rumoca playground に近い暗い紺。明は同じ骨格の青白",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "shadcn-ui-mcp-server",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V092",
+  "layout": "L10",
+  "layout_name": "ベントー（カード格子）",
+  "style": "S02",
+  "style_name": "灰の古典（OMEdit 風）",
+  "family": "Classic desktop / Qt",
+  "density": "compact",
+  "font_ui": "Segoe UI",
+  "advice": [
+   "DM-5",
+   "LZ-1",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "大きさの違うカードを格子に置き、全部を一目で見る",
+  "style_note": "OS 標準の灰のクロム、立体の枠、詰めた行。慣れた人がすぐ使える",
+  "tools": [
+   "design-mcp",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V093",
+  "layout": "L10",
+  "layout_name": "ベントー（カード格子）",
+  "style": "S03",
+  "style_name": "中立（今の配色の延長）",
+  "family": "Flat / Primer-like",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "BD-1",
+   "FD-6",
+   "LZ-6",
+   "UUX-1",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "大きさの違うカードを格子に置き、全部を一目で見る",
+  "style_note": "今の theme.css の色をほぼ保ち、面を 2 段に分けただけ。移行の費用が最小",
+  "tools": [
+   "better-design",
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V094",
+  "layout": "L10",
+  "layout_name": "ベントー（カード格子）",
+  "style": "S04",
+  "style_name": "紙（暖色の低刺激）",
+  "family": "E-Ink / Paper",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-2",
+   "FD-4",
+   "UUX-6",
+   "WD-2",
+   "WD-4"
+  ],
+  "layout_note": "大きさの違うカードを格子に置き、全部を一目で見る",
+  "style_note": "長時間の読み書き向け。見出しだけ明朝・セリフ、本文はサンセリフ",
+  "tools": [
+   "frontend-design",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V095",
+  "layout": "L10",
+  "layout_name": "ベントー（カード格子）",
+  "style": "S05",
+  "style_name": "霜（Nord 風）",
+  "family": "Dimensional layering / cool",
+  "density": "regular",
+  "font_ui": "system-ui",
+  "advice": [
+   "FD-3",
+   "LZ-5",
+   "UUX-6",
+   "WD-3",
+   "WD-4"
+  ],
+  "layout_note": "大きさの違うカードを格子に置き、全部を一目で見る",
+  "style_note": "青灰の面を段差で重ね、境界線を減らす",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V096",
+  "layout": "L10",
+  "layout_name": "ベントー（カード格子）",
+  "style": "S06",
+  "style_name": "高コントラスト",
+  "family": "Accessible & Ethical",
+  "density": "comfortable",
+  "font_ui": "system-ui",
+  "advice": [
+   "DM-3",
+   "LZ-2",
+   "LZ-6",
+   "UUX-1",
+   "UUX-5",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "大きさの違うカードを格子に置き、全部を一目で見る",
+  "style_note": "黒白と太い枠。AAA 近く。暗は黄のアクセント",
+  "tools": [
+   "design-mcp",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V097",
+  "layout": "L10",
+  "layout_name": "ベントー（カード格子）",
+  "style": "S07",
+  "style_name": "柔らか（余白と角丸）",
+  "family": "Soft UI / modern SaaS",
+  "density": "comfortable",
+  "font_ui": "Plus Jakarta Sans",
+  "advice": [
+   "TASTE-2",
+   "TASTE-4",
+   "UUX-4",
+   "UUX-6",
+   "WD-3",
+   "WD-4"
+  ],
+  "layout_note": "大きさの違うカードを格子に置き、全部を一目で見る",
+  "style_note": "余白を広く、角丸を大きく、影は 1 段だけ。初学者向けの穏やかさ",
+  "tools": [
+   "taste-skill",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V098",
+  "layout": "L10",
+  "layout_name": "ベントー（カード格子）",
+  "style": "S08",
+  "style_name": "青図（製図）",
+  "family": "Blueprint / Science-Tech",
+  "density": "regular",
+  "font_ui": "IBM Plex Mono",
+  "advice": [
+   "FD-2",
+   "FD-3",
+   "LZ-3",
+   "UUX-5",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "大きさの違うカードを格子に置き、全部を一目で見る",
+  "style_note": "方眼の背景、等幅の UI、角を立てる。数式とブロック図に寄せた技術者向け",
+  "tools": [
+   "frontend-design",
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V099",
+  "layout": "L10",
+  "layout_name": "ベントー（カード格子）",
+  "style": "S09",
+  "style_name": "スイス（白黒と赤）",
+  "family": "Minimalism & Swiss Style",
+  "density": "comfortable",
+  "font_ui": "Helvetica Neue",
+  "advice": [
+   "DM-2",
+   "FD-2",
+   "FD-4",
+   "UUX-6",
+   "WD-2",
+   "WD-4"
+  ],
+  "layout_note": "大きさの違うカードを格子に置き、全部を一目で見る",
+  "style_note": "罫線と文字の大小だけで階層を作る。色は赤 1 つ",
+  "tools": [
+   "design-mcp",
+   "frontend-design",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ },
+ {
+  "id": "V100",
+  "layout": "L10",
+  "layout_name": "ベントー（カード格子）",
+  "style": "S10",
+  "style_name": "黒鉛と橙（CAD 風）",
+  "family": "Data-Dense Dashboard / CAD",
+  "density": "compact",
+  "font_ui": "Segoe UI Variable",
+  "advice": [
+   "LZ-1",
+   "LZ-3",
+   "LZ-7",
+   "UUX-5",
+   "UUX-6",
+   "WD-4"
+  ],
+  "layout_note": "大きさの違うカードを格子に置き、全部を一目で見る",
+  "style_note": "CAD や計測ソフトの濃い灰と橙。詰めた行で情報量を優先",
+  "tools": [
+   "layoza",
+   "ui-ux-pro-max",
+   "web-designer-plugin"
+  ]
+ }
+]
