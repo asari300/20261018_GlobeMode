@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """save_session_log.py の伏せ字の規則の試験（S218）。トークンの種類ごとに redact と leftovers を確かめる。"""
 
+import gzip
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from save_session_log import leftovers, redact  # noqa: E402
+from save_session_log import leftovers, redact, save  # noqa: E402
 
 # 本物ではない並び（種類ごとの接頭辞と長さだけ合わせる）
 TOKENS = [f"{p}_{'a1B2' * 9}" for p in ("ghp", "gho", "ghu", "ghs", "ghr")]
@@ -49,6 +52,46 @@ class Redact(unittest.TestCase):
 
     def test_max_tokens_is_kept(self):
         self.assertEqual(redact("max_tokens=12345678"), "max_tokens=12345678")
+
+    def test_more_secret_shapes(self):
+        # 監査: 名前の後ろに _KEY が続く形、--password の空白区切り、短い引用符つきの値、接頭辞つきの素のトークン
+        for text, secret in (("AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", "wJalrXUtnFEMI"),
+                             ("SECRET_KEY=django-insecure-abcdefghijklmnop", "django-insecure"),
+                             ("curl --password hunter2hunter2 https://x.example", "hunter2"),
+                             ("password: 'hunter2'", "hunter2"),
+                             ("npm_" + "a1B2" * 9, "a1B2a1B2"),
+                             ("glpat-abcdefghij1234567890", "abcdefghij"),
+                             ("key AIza" + "SyA-b_c1" * 4 + "xyz", "SyA-b_c1"),
+                             ("jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dBjftJeZ4CVPmB92K27uhbUJU1p1r", "eyJzdWIi")):
+            self.assertNotIn(secret, redact(text), text)
+            self.assertTrue(leftovers(text), text)
+            self.assertFalse(leftovers(redact(text)), text)
+
+    def test_harmless_lookalikes_are_kept(self):
+        for text in ("max_tokens=4096", "token_count: 12345", "docker login --password-stdin", '{"password": null}',
+                     "{'time_to_first_token': 25.680112}"):
+            self.assertEqual(redact(text), text)
+            self.assertFalse(leftovers(text), text)
+
+
+class Save(unittest.TestCase):
+    def test_lone_surrogate_keeps_md_and_raw_copy(self):
+        # 単独のサロゲート（JSON としては正しい）で .md の書き込みが落ちて、前の .md が空にならない
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            src = d / "t.jsonl"
+            rec = {"type": "assistant", "timestamp": "2026-01-02T03:04:05Z", "message": {"role": "assistant", "content": [{"type": "text", "text": "cut here \ud83d"}]}}
+            src.write_text(json.dumps(rec) + "\n", encoding="utf-8")      # json.dumps は \ud83d のまま書く
+            out = d / "out"
+            out.mkdir()
+            old = out / "2026-01-02-sid.md"
+            old.write_text("previous good log", encoding="utf-8")
+            md = save({"session_id": "sid", "transcript_path": str(src)}, out)
+            self.assertEqual(md, old)
+            self.assertIn("cut here", md.read_text(encoding="utf-8"))
+            self.assertTrue((out / "raw" / "2026-01-02-sid.jsonl.gz").stat().st_size > 0)
+            with gzip.open(out / "raw" / "2026-01-02-sid.jsonl.gz") as f:
+                self.assertEqual(f.read(), src.read_bytes())
 
 
 if __name__ == "__main__":

@@ -51,7 +51,7 @@
 //! | `globe/diagram` | `globe/documentation` と同じ | `{class, extent, parts, connections, shapes}` か null（S245。クラスの部品〔`Placement(transformation)` のある宣言〕と `connect`、`Diagram(graphics)` を形のデータにしたもの。部品は `name`・`class`〔書いてある型〕・`line`〔宣言の行、0 始まり〕・`transform`〔アイコンの座標から Diagram の座標への `[a,b,c,d,e,f]`〕・`bbox`・`shapes`〔部品のクラスの Icon の図形。引けなければ空〕・`connectors`〔S261。`[{name, pos}]`、部品のクラスと `extends` の 2 段までの、`Placement` を持つ宣言〔型が connector でないと分かるものは除く〕の位置。図の座標〕、`connections` は `from`・`to`・`line`〔`Line(points)` か中心どうしを結ぶ図形〕。`globe/icon` と同じ図形の形。wasm の `diagram` と同じ） |
 //!
 //! 設定ファイル（S130。S313 で `[check] frontend = "native"` を足した。診断を自前の段で出す）: `initialize` の `rootUri`（無ければ `rootPath`）から上へたどって最初の `globe-mode.toml` を
-//! 読み、lint の診断と `textDocument/formatting` に使う（`workspace/didChangeConfiguration` で読み直す）。
+//! 読み、lint の診断と `textDocument/formatting` に使う（`workspace/didChangeConfiguration` と `workspace/didChangeWatchedFiles`〔VS Code の拡張が `globe-mode.toml` の変更で送る〕で読み直す）。
 //! `globe/format`・`globe/lint` も設定ファイルを土台にする（S143）。`globe/format` の params は設定に重ねる（indent は
 //! 設定ファイルがあれば設定が勝ち、無いときだけ params。S214）。設定ファイルが無ければ wasm と同じく params と既定で決まる。
 //!
@@ -102,6 +102,8 @@ pub struct Server {
     tree: Option<globe_mode_fmt::LibraryTree>,
     /// ライブラリの名前解決の木（S279。補完の `a.` が書きかけの文書で引くとき、最初に 1 回だけ作る。`tree` と同じく起動後のライブラリのディスクでの更新は見ない。開いているファイルの編集・閉じでは捨てる。#107）
     lib: Option<globe_mode_resolve::Library>,
+    /// 編集で `lib` を捨てさせたライブラリのファイル（そのファイルの inlayHint は `lib` を作り直さない。打鍵のたびに読み直さないため）
+    lib_dropped: Option<String>,
     /// ワークスペースの根（`initialize` の `rootUri`）
     root: Option<PathBuf>,
     /// 根の `globe-mode.toml`（S130）。無ければ None
@@ -123,6 +125,7 @@ impl Server {
             libraries: libraries.to_vec(),
             tree: None,
             lib: None,
+            lib_dropped: None,
             root: None,
             config: None,
             scratch: Workspace::new(),
@@ -267,7 +270,8 @@ impl Server {
                 out
             }
             // S130: 設定ファイルを読み直し、開いている文書の診断を出し直す
-            "workspace/didChangeConfiguration" => {
+            // VS Code の拡張は globe-mode.toml の変更を didChangeWatchedFiles で送る
+            "workspace/didChangeConfiguration" | "workspace/didChangeWatchedFiles" => {
                 let mut out = self.load_config();
                 let open: Vec<_> = self.texts.clone().into_iter().collect();
                 for (uri, text) in open {
@@ -320,6 +324,13 @@ impl Server {
                 reply(id, json!(ranges))
             }
             // S352: 関数の呼び出しの位置引数の名前。範囲の内側だけ（自前の構文と名前解決。書きかけの文書でも出る）
+            // 編集中のライブラリのファイルでは、捨てた `lib` を作り直さず空（ヒントは飾りで、打鍵のたびの全体の読み直しに見合わない。ほかの文書の要求は作り直す）
+            "textDocument/inlayHint"
+                if self.lib.is_none()
+                    && self.lib_dropped.as_deref() == Some(same_path_key(&uri_path(&uri)).as_str()) =>
+            {
+                reply(id, json!([]))
+            }
             "textDocument/inlayHint" => {
                 let hints = self.texts.get(&uri).cloned().map(|text| {
                     let at = |k: &str| offset(&text, lsp_position(&params["range"][k]));
@@ -1182,6 +1193,7 @@ impl Server {
                 .any(|(n, _)| tree.file(n).is_some_and(|f| same_path_key(f) == path))
         {
             self.lib = None;
+            self.lib_dropped = Some(path);
         }
     }
 
@@ -2772,6 +2784,85 @@ mod tests {
         assert_eq!(out[0]["method"], "window/showMessage");
         assert!(out[1].to_string().contains("GM-L0003"), "{}", out[1]);
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// `workspace/didChangeWatchedFiles`（VS Code の拡張が `globe-mode.toml` の変更で送る）でも設定を読み直す
+    #[test]
+    fn watched_config_file_change_reloads_the_config() {
+        let dir = std::env::temp_dir().join(format!("globe-lsp-watched-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let toml = dir.join("globe-mode.toml");
+        std::fs::write(&toml, "[fmt]\nindent = 4\n").unwrap();
+        let mut s = Server::new(&[]).unwrap();
+        s.handle(json!({"id": 0, "method": "initialize", "params": {"rootPath": dir}}));
+        let uri = "file:///tmp/W.mo";
+        let text = "model W\nReal x;\nend W;\n";
+        s.handle(json!({"method": "textDocument/didOpen", "params": {"textDocument": {"uri": uri, "text": text}}}));
+        let fmt = |s: &mut Server| {
+            s.handle(json!({"id": 1, "method": "textDocument/formatting", "params": {"textDocument": {"uri": uri}, "options": {"tabSize": 8}}}))
+                [0]["result"][0]["newText"]
+                .as_str()
+                .unwrap()
+                .to_string()
+        };
+        assert!(fmt(&mut s).contains("\n    Real x;"));
+        std::fs::write(&toml, "[fmt]\nindent = 2\n").unwrap();
+        s.handle(
+            json!({"method": "workspace/didChangeWatchedFiles", "params": {"changes": [
+            {"uri": format!("file://{}", toml.display()), "type": 2}]}}),
+        );
+        let after = fmt(&mut s);
+        assert!(
+            after.contains("\n  Real x;") && !after.contains("\n    Real x;"),
+            "{after}"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// ライブラリのファイルの編集で捨てたライブラリの木を、そのファイルの inlayHint のためだけには作り直さない
+    /// （打鍵のたびに MSL 全体の読み直しで単一のスレッドが止まる）。ほかの文書の inlayHint は今までどおり作って出す
+    #[test]
+    fn inlay_hints_do_not_rebuild_a_library_dropped_by_an_edit() {
+        let dir = scratch_dir("inlay-dropped");
+        let lib = dir.join("Lib");
+        std::fs::create_dir_all(&lib).unwrap();
+        let file = lib.join("package.mo");
+        let src = "package Lib\n  function f\n    input Real a;\n    output Real y = a;\n  end f;\nend Lib;\n";
+        std::fs::write(&file, src).unwrap();
+        let fp = file.display().to_string();
+        let mut s = Server::new(std::slice::from_ref(&dir)).unwrap();
+        let send = |s: &mut Server, method: &str, uri: &str, text: &str| {
+            s.handle(json!({"method": method, "params": {"textDocument": {
+                "uri": uri, "languageId": "modelica", "version": 1, "text": text},
+                "contentChanges": [{"text": text}]}}))
+        };
+        send(&mut s, "textDocument/didOpen", &fp, src);
+        send(
+            &mut s,
+            "textDocument/didOpen",
+            "T.mo",
+            "model T\n  Real x = Lib.f(1);\n  Real = ;\nend T;\n",
+        );
+        let hints_of = |s: &mut Server, uri: &str| {
+            s.handle(json!({"id": 1, "method": "textDocument/inlayHint", "params": {
+                "textDocument": {"uri": uri},
+                "range": {"start": {"line": 0, "character": 0}, "end": {"line": 3, "character": 0}}}}))
+                .remove(0)["result"]
+                .clone()
+        };
+        // まだ作っていない: 作って出す
+        assert!(s.lib.is_none());
+        assert_eq!(hints_of(&mut s, "T.mo").as_array().unwrap().len(), 1);
+        assert!(s.lib.is_some());
+        // ライブラリのファイルの編集で捨てる。そのファイルの inlayHint は作り直さず空
+        send(&mut s, "textDocument/didChange", &fp, src);
+        assert!(s.lib.is_none());
+        assert_eq!(hints_of(&mut s, &fp), json!([]));
+        assert!(s.lib.is_none());
+        // ほかの文書の inlayHint は作り直して出す
+        assert_eq!(hints_of(&mut s, "T.mo").as_array().unwrap().len(), 1);
+        assert!(s.lib.is_some());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// S313: `[check] frontend = "native"` なら診断を自前の段で出す（断る形は `GM-U0006`）。無ければ Rumoca のまま。

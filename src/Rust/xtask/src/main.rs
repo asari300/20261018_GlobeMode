@@ -600,6 +600,10 @@ fn download(url: &str, sha256: &str, path: &Path) -> Result<()> {
             "--location",
             "--silent",
             "--show-error",
+            "--retry",
+            "3",
+            "--retry-delay",
+            "2",
             "--output",
         ])
         .arg(path)

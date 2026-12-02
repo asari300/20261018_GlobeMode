@@ -164,6 +164,15 @@ impl<'a> Parser<'a> {
         self.nth_idx(n).map(|i| self.toks[i].kind)
     }
 
+    /// 先頭から `pred` を満たすトークン（trivia を除く）が何個続くか。`nth(n)` を増やしながら呼ぶと O(n²) になる（S385）
+    fn run_len(&self, pred: impl Fn(SyntaxKind) -> bool) -> usize {
+        self.toks[self.pos..]
+            .iter()
+            .filter(|t| !t.kind.is_trivia())
+            .take_while(|t| pred(t.kind))
+            .count()
+    }
+
     fn cur(&self) -> Option<SyntaxKind> {
         self.nth(0)
     }
@@ -638,10 +647,7 @@ impl<'a> Parser<'a> {
         self.bump();
         while !self.at(RParen) {
             let before = self.pos;
-            let mut n = 0;
-            while matches!(self.nth(n), Some(KwEach | KwFinal)) {
-                n += 1;
-            }
+            let n = self.run_len(|k| matches!(k, KwEach | KwFinal));
             if self.at(KwBreak) {
                 // Modelica 3.6: `extends B(break x, break connect(a, b))`
                 self.start(BreakModification);
@@ -710,10 +716,7 @@ impl<'a> Parser<'a> {
         }
         while !self.eof() {
             let before = self.pos;
-            let mut n = 0;
-            while self.nth(n) == Some(KwFinal) {
-                n += 1;
-            }
+            let n = self.run_len(|k| k == KwFinal);
             if self.nth(n).is_some_and(is_class_prefix) {
                 self.class_def();
             } else {
@@ -906,10 +909,7 @@ impl<'a> Parser<'a> {
                 Some(KwImport) => self.import_clause(),
                 Some(Semi) => self.bump_error("stray `;`"),
                 _ => {
-                    let mut n = 0;
-                    while self.nth(n).is_some_and(is_element_prefix) {
-                        n += 1;
-                    }
+                    let n = self.run_len(is_element_prefix);
                     if self.nth(n).is_some_and(is_class_prefix) {
                         self.class_def();
                     } else {

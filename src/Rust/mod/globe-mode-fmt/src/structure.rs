@@ -42,6 +42,7 @@ const CLASS_KEYWORD: &[&str] = &[
     "class",
     "operator",
 ];
+const MAX_DEPTH: usize = 256;
 const BLOCK_END: &[&str] = &["if", "for", "while", "when"];
 
 /// `blank_sections`: `equation` / `algorithm` の前後に空行を置く（S061、`Options::blank_around_sections`）。
@@ -57,6 +58,13 @@ pub fn split<'t, 'a>(
     let at = |i: usize| tokens.get(i).map_or(usize::MAX, |t| t.start);
     while i < n {
         let t = &tokens[i];
+        // ブロックとクラスの入れ子の上限。字下げが段数に比例して出力が 2 乗に膨らむのを防ぐ
+        if stack.len() > MAX_DEPTH {
+            return Err(err(
+                format!("入れ子が深すぎる（{MAX_DEPTH} 段まで）"),
+                t.start,
+            ));
+        }
         let mut blank = force_blank || (t.newlines_before >= 2 && !out.is_empty());
         force_blank = false;
         if t.is_comment() {

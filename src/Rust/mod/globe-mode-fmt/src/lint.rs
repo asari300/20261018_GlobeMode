@@ -56,7 +56,14 @@ const CLASS_KEYWORD: &[&str] = &[
 ];
 
 pub fn lint(src: &str, options: &LintOptions) -> Vec<LintMessage> {
+    // 規則ごとに 1 度だけ引く（クラスごとに引くと、クラス数 × disabled の長さになる）
     let on = |rule: &str| !options.disabled.iter().any(|d| d == rule);
+    let (pascal, described, annotation_order, line_too_long) = (
+        on("class-name-pascal-case"),
+        on("missing-description"),
+        on("annotation-order"),
+        on("line-too-long"),
+    );
     let mut out = Vec::new();
     // S211: BOM は字句ではない。行・桁は BOM を除いた本文で数える（エディタの見え方）
     let src = src.strip_prefix('\u{feff}').unwrap_or(src);
@@ -86,7 +93,7 @@ pub fn lint(src: &str, options: &LintOptions) -> Vec<LintMessage> {
         };
         let (line, column) = line_col(name.start);
         // function は Modelica の慣習で小文字から始める（MSL の指摘 1,873 件のうち 1,749 件が function。#62）
-        if on("class-name-pascal-case")
+        if pascal
             && t.text != "function"
             && !name.text.starts_with(|c: char| c.is_ascii_uppercase())
             && !name.text.starts_with('\'')
@@ -105,10 +112,7 @@ pub fn lint(src: &str, options: &LintOptions) -> Vec<LintMessage> {
         } else {
             name_i + 1
         };
-        if on("missing-description")
-            && !short
-            && !tokens.get(after_name).is_some_and(|s| s.kind == Kind::Str)
-        {
+        if described && !short && !tokens.get(after_name).is_some_and(|s| s.kind == Kind::Str) {
             out.push(LintMessage {
                 rule: "missing-description",
                 line,
@@ -117,9 +121,7 @@ pub fn lint(src: &str, options: &LintOptions) -> Vec<LintMessage> {
             });
         }
     }
-    if on("annotation-order")
-        && let Ok(elements) = structure::split(&tokens, false)
-    {
+    if annotation_order && let Ok(elements) = structure::split(&tokens, false) {
         let mut found = Vec::new();
         for e in &elements {
             if let Ok(tree) = layout::build(e.tokens) {
@@ -141,7 +143,7 @@ pub fn lint(src: &str, options: &LintOptions) -> Vec<LintMessage> {
             });
         }
     }
-    if on("line-too-long") {
+    if line_too_long {
         let width = options.format.width;
         let formatted = format(src, &options.format).unwrap_or_else(|_| src.to_string());
         // 最初に現れる行（trim して比べる）。長い行ごとに全行を探すと 2 乗になる

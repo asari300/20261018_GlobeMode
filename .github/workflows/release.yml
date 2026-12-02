@@ -350,10 +350,6 @@ jobs:
         with:
           name: sbom
           path: dist
-      - name: SHA256SUMS
-        working-directory: dist
-        shell: bash   # 既定は bash -e だけ（pipefail なし）。bash だと -e -o pipefail
-        run: sha256sum globe-* globe_mode-*.whl GlobeMode_* THIRD-PARTY*.md sbom-*.cdx.json | tee SHA256SUMS
       # updater の endpoints（tauri.conf.json）が読む。キーは <os>-<arch>-<installer>（tauri-plugin-updater の get_urls）、
       # signature は .sig の中身、url は Release の資産。.sig が無ければ（鍵なし）作らない
       - name: latest.json（署名があるときだけ）
@@ -376,6 +372,10 @@ jobs:
               json.dump(doc, open("latest.json", "w"), indent=2)
               print(open("latest.json").read())
           PY
+      - name: SHA256SUMS
+        working-directory: dist
+        shell: bash   # 既定は bash -e だけ（pipefail なし）。bash だと -e -o pipefail
+        run: sha256sum globe-* globe_mode-*.whl GlobeMode_* THIRD-PARTY*.md sbom-*.cdx.json $(ls latest.json 2>/dev/null) | tee SHA256SUMS   # latest.json は署名があるときだけ（先に作る）
       - uses: actions/upload-artifact@v4
         with:
           name: SHA256SUMS

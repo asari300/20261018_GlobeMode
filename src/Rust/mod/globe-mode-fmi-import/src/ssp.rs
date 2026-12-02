@@ -207,11 +207,10 @@ impl Ssp {
                 } else {
                     format!("{scope}.{}{n}", b.prefix)
                 };
-                for (f, d) in &descs {
-                    let Some(d) = d else { continue };
-                    if let Some(var) = full
-                        .strip_prefix(f.as_str())
-                        .and_then(|r| r.strip_prefix('.'))
+                // Component 名は `.` を含みうるので、`.` ごとの接頭辞を引く（全 Component を舐めない）
+                for (i, _) in full.match_indices('.') {
+                    let (f, var) = (&full[..i], &full[i + 1..]);
+                    if let Some(Some(d)) = descs.get(&f.to_string())
                         && d.variables.iter().any(|x| x.name == var)
                     {
                         spec.start.insert(format!("{f}.{var}"), v);
@@ -674,6 +673,73 @@ mod tests {
                 .to_string()
                 .contains("型が違う")
         );
+    }
+
+    /// value reference は型ごとの番号なので、同じ番号でも型が違う入力は別の入力（Real u と Int n が両方 0）
+    #[test]
+    fn inputs_of_different_kinds_sharing_a_vr_are_not_duplicates() {
+        let dir = tempfile::tempdir().unwrap();
+        let var = |n: &str, c: &str, ty: &str| {
+            format!(
+                r#"<ScalarVariable name="{n}" valueReference="0" causality="{c}" variability="continuous"><{ty}/></ScalarVariable>"#
+            )
+        };
+        let a = fake_fmu(
+            dir.path(),
+            "a",
+            &(var("y", "output", "Real") + &var("k", "output", "Integer")),
+        );
+        let b = fake_fmu(
+            dir.path(),
+            "b",
+            &(var("u", "input", "Real") + &var("n", "input", "Integer")),
+        );
+        let spec = CosimSpec {
+            fmus: [("a".to_owned(), a), ("b".to_owned(), b)].into(),
+            connections: vec![("a.y".into(), "b.u".into()), ("a.k".into(), "b.n".into())],
+            stop_time: 1.0,
+            step: 0.5,
+            ..Default::default()
+        };
+        // 結線の検査は通り、実体の無い fake の instantiate で別の誤りになる
+        let e = crate::cosim::run_cosim_with(&spec, None, &mut |_| {}).unwrap_err();
+        assert!(!e.to_string().contains("別の結線がもうある"), "{e}");
+    }
+
+    /// ParameterBinding の適用は Component の数 × パラメータの数に比例させない（階層名の接頭辞を引く）
+    #[test]
+    fn many_bindings_are_applied_by_prefix_lookup() {
+        let dir = tempfile::tempdir().unwrap();
+        let fmu = fake_fmu(
+            dir.path(),
+            "m",
+            r#"<ScalarVariable name="x0" valueReference="0" causality="parameter" variability="fixed"><Real start="0"/></ScalarVariable>"#,
+        );
+        let fmu = std::fs::read(fmu).unwrap();
+        let out = dir.path().join("many.ssp");
+        let mut z = zip::ZipWriter::new(std::fs::File::create(&out).unwrap());
+        let o = zip::write::SimpleFileOptions::default();
+        z.start_file("resources/m.fmu", o).unwrap();
+        z.write_all(&fmu).unwrap();
+        z.start_file("resources/p.ssv", o).unwrap();
+        let params: String = (0..200)
+            .map(|j| format!(r#"<ssv:Parameter name="x{j}"><ssv:Real value="2"/></ssv:Parameter>"#))
+            .collect();
+        write!(z, r#"<ssv:ParameterSet xmlns:ssv="http://ssp-standard.org/SSP1/SystemStructureParameterValues" version="2.0" name="p"><ssv:Parameters>{params}</ssv:Parameters></ssv:ParameterSet>"#).unwrap();
+        z.start_file("SystemStructure.ssd", o).unwrap();
+        let comps: String = (0..2000)
+            .map(|i| format!(r#"<ssd:Component name="c{i}" type="application/x-fmu-sharedlibrary" source="resources/m.fmu"><ssd:ParameterBindings><ssd:ParameterBinding source="resources/p.ssv"/></ssd:ParameterBindings></ssd:Component>"#))
+            .collect();
+        write!(z, r#"<ssd:SystemStructureDescription xmlns:ssd="http://ssp-standard.org/SSP1/SystemStructureDescription" name="s" version="2.0"><ssd:System name="s"><ssd:Elements>{comps}</ssd:Elements></ssd:System><ssd:DefaultExperiment startTime="0" stopTime="1"/></ssd:SystemStructureDescription>"#).unwrap();
+        z.finish().unwrap();
+        let t = std::time::Instant::now();
+        let ssp = Ssp::open(&out, None, None).unwrap();
+        let took = t.elapsed();
+        eprintln!("many bindings: {took:?}");
+        // FMU に変数があるのは x0 だけ。全 Component に入る
+        assert_eq!(ssp.spec.start.len(), 2000);
+        assert_eq!(ssp.spec.start["c1999.x0"], 2.0);
+        assert!(took < std::time::Duration::from_secs(20), "{took:?}");
     }
 
     /// S288 (#102): 同名の Component・同じ入力への複数の結線は黙って最後を採らず断る
