@@ -51,7 +51,7 @@ cargo fmt --check
 
 | 名前 | 版 | ライセンス | 出典 URL | 確認日 |
 | --- | --- | --- | --- | --- |
-| actix-web | 4.18.1 | MIT OR Apache-2.0 | <https://crates.io/crates/actix-web> | 2026-10-31 |
+| actix-web | 4.18.2 | MIT OR Apache-2.0 | <https://crates.io/crates/actix-web> | 2026-12-03 |
 | serde | 1.0.229 | MIT OR Apache-2.0 | <https://crates.io/crates/serde> | 2026-10-31 |
 | serde_json | 1.0.154 | MIT OR Apache-2.0 | <https://crates.io/crates/serde_json> | 2026-10-31 |
 
