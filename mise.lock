@@ -393,7 +393,7 @@ specifiers = ["stable"]
 [tools.rust.options]
 components = "rust-analyzer"
 profile = "default"
-targets = "aarch64-linux-android,wasm32-unknown-unknown,wasm32-wasip2"
+targets = "aarch64-linux-android,wasm32-unknown-unknown"
 
 [[tools.uv]]
 version = "0.13.1"

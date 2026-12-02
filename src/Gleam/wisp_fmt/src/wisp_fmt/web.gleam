@@ -90,7 +90,8 @@ fn lint_api(req: Request, ctx: Context) -> Response {
     Error(_) -> error_out("リクエストの JSON が不正", 400)
     Ok(LintRequest(text:, disable:)) ->
       case engine.lint(ctx.globe_bin, text, disable) {
-        Error(reason) -> error_out(reason, 500)
+        Error(engine.Usage(reason)) -> error_out(reason, 400)
+        Error(engine.Failed(reason)) -> error_out(reason, 500)
         Ok(messages) ->
           json_out(
             json.object([

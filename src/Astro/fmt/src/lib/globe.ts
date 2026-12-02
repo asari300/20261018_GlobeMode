@@ -20,6 +20,9 @@ export async function readBody(request: Request): Promise<string | null> {
   return Buffer.byteLength(raw) > MAX_BODY ? null : raw;
 }
 
+// 終了コード 2（知らない規則名など、使い方の誤り）。呼び出し側が 400 にする
+export class UsageError extends Error {}
+
 // 環境変数は呼ぶたびに読む（テストで GLOBE_BIN を変えられるように）
 const bin = (): string => process.env.GLOBE_BIN ?? 'globe';
 
@@ -48,6 +51,7 @@ function run(args: string[], input: string): Promise<string> {
     p.on('error', (e) => end(() => reject(new Error(`globe を起動できない（${bin()}）: ${e.message}`))));
     p.on('close', (code) => end(() => {
       if (code === 0 || code === 1) resolve(out);
+      else if (code === 2) reject(new UsageError(err.trim()));
       else reject(new Error(`globe が異常終了した（終了コード ${code}）: ${err}`));
     }));
     p.stdin.on('error', () => {}); // 子が先に終わったときの EPIPE は close で拾う

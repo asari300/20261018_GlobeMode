@@ -268,6 +268,18 @@ fn fmt_writes_through_a_temp_file_and_keeps_mode_and_symlink() {
             assert_eq!(globe(&d, &["fmt", "ro.mo"]).status.code(), Some(2));
             assert_eq!(fs::read_to_string(d.join("ro.mo")).unwrap(), MESSY);
         }
+        // #179: ファイルは書けてもフォルダに書けないとき（一時ファイルを作れない）は、直接は書かず、理由を出して断る（本文は変えない）
+        fs::create_dir(d.join("rodir")).unwrap();
+        fs::write(d.join("rodir/m.mo"), MESSY).unwrap();
+        fs::set_permissions(d.join("rodir"), fs::Permissions::from_mode(0o555)).unwrap();
+        if fs::File::create(d.join("rodir/probe")).is_err() {
+            // root ではフォルダが 0o555 でも作れるので、作れないときだけ確かめる
+            let out = globe(&d, &["fmt", "rodir/m.mo"]);
+            assert_eq!(out.status.code(), Some(2));
+            assert!(String::from_utf8_lossy(&out.stderr).contains("一時ファイルを作れない"));
+            assert_eq!(fs::read_to_string(d.join("rodir/m.mo")).unwrap(), MESSY);
+        }
+        fs::set_permissions(d.join("rodir"), fs::Permissions::from_mode(0o755)).unwrap();
     }
     fs::remove_dir_all(&d).unwrap();
 }

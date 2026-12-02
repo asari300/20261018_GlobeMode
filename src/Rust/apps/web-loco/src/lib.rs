@@ -4,6 +4,8 @@
 use async_trait::async_trait;
 use axum::{
     Json,
+    extract::DefaultBodyLimit,
+    http::StatusCode,
     response::Html,
     routing::{get, post},
 };
@@ -27,6 +29,8 @@ const INDEX_HTML: &str = include_str!("index.html");
 const MAX_INDENT: usize = 16;
 /// 幅の範囲。0 や巨大な値は整形器の計算を壊す（Phoenix・Gleam 版と同じ 1〜1000）
 const WIDTH_RANGE: std::ops::RangeInclusive<usize> = 1..=1000;
+/// 本文の上限（doc/web-apps.md §3.1。超えたら 413）。loco の `limit_payload` の既定は 2 MB
+const MAX_BODY: usize = 1 << 20;
 
 pub struct App;
 
@@ -50,7 +54,8 @@ impl Hooks for App {
                 .add("/", get(index))
                 .add("/healthz", get(healthz))
                 .add("/api/format", post(format))
-                .add("/api/lint", post(lint)),
+                .add("/api/lint", post(lint))
+                .layer(DefaultBodyLimit::max(MAX_BODY)),
         )
     }
 
@@ -138,7 +143,16 @@ pub struct LintReply {
     messages: Vec<LintItem>,
 }
 
-async fn lint(Json(req): Json<LintRequest>) -> Json<LintReply> {
+async fn lint(Json(req): Json<LintRequest>) -> Result<Json<LintReply>, (StatusCode, Json<Value>)> {
+    // 知らない規則名は 400（CLI の終了コード 2 と同じ。doc/web-apps.md §3.1）
+    if let Some(r) = req
+        .disable
+        .iter()
+        .find(|r| globe_mode_fmt::rule_name(r) != Some(r))
+    {
+        let error = format!("disable の {r} は知らない規則");
+        return Err((StatusCode::BAD_REQUEST, Json(json!({ "error": error }))));
+    }
     let options = LintOptions {
         disabled: req.disable,
         ..LintOptions::default()
@@ -152,7 +166,7 @@ async fn lint(Json(req): Json<LintRequest>) -> Json<LintReply> {
             message: m.message,
         })
         .collect();
-    Json(LintReply { messages })
+    Ok(Json(LintReply { messages }))
 }
 
 #[cfg(test)]

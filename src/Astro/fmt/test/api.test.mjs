@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { MAX_BODY, format, intIn, lint, readBody } from '../src/lib/globe.ts';
+import { MAX_BODY, UsageError, format, intIn, lint, readBody } from '../src/lib/globe.ts';
 
 const sample = readFileSync(
   fileURLToPath(new URL('../../../Rust/mod/globe-mode-fmt/tests/data/objects_before.mo', import.meta.url)),
@@ -32,6 +32,10 @@ test('lint は messages の配列を返す', async () => {
   for (const m of r.messages) {
     assert.deepEqual(Object.keys(m).sort(), ['column', 'line', 'message', 'rule']);
   }
+});
+
+test('lint は知らない規則名を UsageError で断る（API は 400。#172）', async () => {
+  await assert.rejects(lint(sample, ['no-such-rule']), UsageError);
 });
 
 test('readBody は 1 MiB を超える本文を null にする', async () => {

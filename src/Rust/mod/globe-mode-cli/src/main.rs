@@ -1114,6 +1114,9 @@ fn lint(files: &[PathBuf], disable: &[String], json: bool) -> ExitCode {
 /// リンクは指す先を書き換え、権限は元のまま。読み取り専用なら今までどおり書かない。
 /// Windows の `rename` は既存のファイルを置き換える（`MoveFileExW` の `MOVEFILE_REPLACE_EXISTING`）。
 /// shortcut: ハードリンクと所有者は引き継がない（rename で新しい inode になる）。必要になったら一時ファイルをやめて `File::create` に戻す。
+/// 限界（#179）: ファイルは書けてもフォルダに書けない（`chmod 555` のフォルダ、フォルダだけ読み取り専用の共有、ファイル 1 つの bind mount）と
+/// 一時ファイルを作れず整形できない。直接 `File::create`（切り詰めて書く）に退避すると、ディスクが満杯・クォータ・途中のクラッシュで
+/// 元の本文を失う（#27 の元の不具合）ので、データを失わない側に倒して断り、理由を出す。直接書く道が要るなら `--in-place-unsafe` のような明示にする。
 fn write_atomically(path: &Path, text: &str) -> std::io::Result<()> {
     let target = std::fs::canonicalize(path)?;
     let meta = std::fs::metadata(&target)?;
@@ -1124,7 +1127,14 @@ fn write_atomically(path: &Path, text: &str) -> std::io::Result<()> {
     tmp_name.push(format!(".globe-tmp-{}", std::process::id()));
     let tmp = target.with_file_name(tmp_name);
     let result = (|| {
-        let mut f = std::fs::File::create(&tmp)?;
+        let mut f = std::fs::File::create(&tmp).map_err(|e| match e.kind() {
+            std::io::ErrorKind::PermissionDenied | std::io::ErrorKind::ReadOnlyFilesystem => {
+                std::io::Error::other(
+                    "同じフォルダに一時ファイルを作れない（フォルダに書けない）。途中で失敗しても本文を失わないよう、直接は書かない",
+                )
+            }
+            _ => e,
+        })?;
         std::io::Write::write_all(&mut f, text.as_bytes())?;
         f.set_permissions(meta.permissions())?;
         f.sync_all()?;

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S394 3 回目の監査の issue 8 件 — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S394 3 回目の監査の issue 8 件">
+
+<section class="slide" id="S01">
+  <span class="tag">S394 · 2026-12-02 · P8</span>
+  <h1>3 回目の監査の issue 8 件</h1>
+  <p class="lead">ウェブアプリ・Desktop・xtask・Astro・Lean</p>
+  <div class="big">1 件ずつ<b>再現してから</b>直し、直す前なら落ちる試験を足した（依存の追加なし）</div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">#172</span>
+  <h1>8 実装の応答をそろえた</h1>
+  <table>
+    <tr><th>入力</th><th>前</th><th>後</th></tr>
+    <tr><td>知らない規則名の <code>disable</code></td><td>Rust 4 種 200 / FastAPI 500</td><td>8 実装とも 400</td></tr>
+    <tr><td>1 MiB を超える本文</td><td>axum・actix・loco だけ 2 MiB 前後</td><td>8 実装とも 413</td></tr>
+  </table>
+  <p>CLI 経由の 4 種は終了コード 2 を 400 にする。契約は <code>web-apps.md</code> §3.1。</p>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">#179 · #181</span>
+  <h1>書き込みは一時ファイル → rename</h1>
+  <ul>
+    <li>Desktop の <code>write_mo</code> は切り詰めてから書いていた。<b>一時ファイル + rename</b> に</li>
+    <li>フォルダに書けないとき、直接書く道は作らない（途中の失敗で本文を失う）。理由を出して断る</li>
+    <li><code>read_mo</code> のリンクは<b>見送り</b>: リンクを仕込める人は先を直接読める</li>
+  </ul>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">#180 · #183 · #184</span>
+  <h1>小さな直し</h1>
+  <ul>
+    <li>名前を付けて保存で <code>.mo</code> を補う（次の Ctrl+S が通る）</li>
+    <li><code>diff-frontend</code>: 全体を回して <code>gone</code> があれば回帰（<code>--accept-gone</code> で外せる）</li>
+    <li>review: 平均の割る数をマニフェストの軸だけに。メモの <code>&lt;br&gt;</code> を往復で保つ</li>
+  </ul>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">#178 · #185</span>
+  <h1>速さと Lean</h1>
+  <ul>
+    <li><code>line-too-long</code>: 語 → 位置の表を 1 回だけ作る（2 乗をやめた）</li>
+    <li>marimo・plotly・httpx は dev グループへ。<code>wasm32-wasip2</code> と <code>globe-mode-py</code> の workspace 依存は削除</li>
+    <li>使っているものは grep で確かめてから動かした（<a href="解説書.md">解説書</a>）</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

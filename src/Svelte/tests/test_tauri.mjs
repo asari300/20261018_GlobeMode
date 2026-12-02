@@ -1,6 +1,6 @@
 // tauri-backend.ts の純粋な部分（S196）。node の型の除去で .ts を直接読む。実機（Tauri）は要らない。
 import assert from "node:assert/strict";
-import { TauriBackend, dirOf, tabKey } from "../src/lib/tauri-backend.ts";
+import { TauriBackend, dirOf, tabKey, withMoExtension } from "../src/lib/tauri-backend.ts";
 import { acrossDocs } from "../src/lib/cross-file.ts";
 
 // Windows でドライブの根に書いても outDir は "C:\"（"C:" はドライブ相対）
@@ -29,6 +29,13 @@ assert.equal(await b.saveFile("package.mo", "C", true, "/d1/package.mo"), "/pick
 saveTo = null;
 assert.equal(await b.saveFile("package.mo", "D"), null);
 assert.deepEqual(writes, [["/d1/package.mo", "A"], ["/picked/x.mo", "B"], ["/picked/x.mo", "C"]]);
+// #180: 拡張子を付けずに名前を付けて保存したら .mo を足し、足した path は Rust の write_recent で書く（次の Ctrl+S が通る）
+writes.length = 0;
+saveTo = "/picked/foo";
+assert.equal(await b.saveFile("package.mo", "E", true), "/picked/foo.mo");
+assert.deepEqual(writes, [["/picked/foo.mo", "E"]]);
+assert.equal(withMoExtension("/p/a.mo", "M.mo"), "/p/a.mo");
+assert.equal(withMoExtension("/p/a", "out.csv"), "/p/a"); // .mo 以外の書き出し（csv・json）は足さない
 // 結果のファイルを開く（S222）: .csv は sidecar の globe/readResults に path を渡し、列は simulateColumns と同じ形（time を除いた names）で返る
 const calls = [];
 globalThis.window.__TAURI__.dialog.open = async () => "/r/out.csv";

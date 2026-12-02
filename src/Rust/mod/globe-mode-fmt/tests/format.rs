@@ -318,6 +318,40 @@ fn lint_time_grows_linearly() {
     assert!(ratio < 8.0, "本文を 4 倍にして時間が {ratio:.2} 倍");
 }
 
+/// #178: 整形で書き換わる長い行（空白を詰めた行）ごとに本文を頭から探して 2 乗になっていた。行番号は正しく、時間は線形。
+#[test]
+fn lint_time_grows_linearly_with_rewritten_long_lines() {
+    let body = |n: usize| {
+        let mut s = String::from("package P \"p\"\n");
+        for i in 0..n {
+            s += &format!(
+                "  parameter Real   p{i}  =  1   \"{}{i}\";\n",
+                "w".repeat(60)
+            );
+        }
+        s + "end P;\n"
+    };
+    let time = |src: &str| {
+        best_of_5(|| {
+            std::hint::black_box(lint(src, &LintOptions::default()));
+        })
+    };
+    let (small, large) = (body(1500), body(6000));
+    let long: Vec<usize> = lint(&large, &LintOptions::default())
+        .into_iter()
+        .filter(|m| m.rule == "line-too-long")
+        .map(|m| m.line)
+        .collect();
+    assert_eq!(
+        long,
+        (2..2 + 6000).collect::<Vec<_>>(),
+        "各行を元の行番号で指す"
+    );
+    let ratio = time(&large) / time(&small);
+    eprintln!("lint 比 {ratio:.2}");
+    assert!(ratio < 8.0, "本文を 4 倍にして時間が {ratio:.2} 倍");
+}
+
 #[test]
 fn documentation_html_is_indented_and_can_be_turned_off() {
     let src = "model M \"m\"\n  annotation(Documentation(info = \"<html><head></head><body><h1>The Infomation</h1><ul>List<li>One</li><li>Two</li><li>Tree.js</li></ul></body></html>\"));\nend M;\n";

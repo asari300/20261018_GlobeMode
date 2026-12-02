@@ -11,10 +11,14 @@ export function total(entry: Entry | undefined, m: Pick<Manifest, 'axes'>): numb
   return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
 }
 
+/** 点を付けた軸の数（manifest に無い軸は数えない。total と同じ範囲） */
+export const scoredAxes = (entry: Entry | undefined, m: Pick<Manifest, 'axes'>) => m.axes.filter((a) => entry?.scores[a.id] !== undefined).length;
+
 export const isScored = (entry: Entry | undefined) => !!entry && Object.keys(entry.scores).length > 0;
 
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
-const unesc = (s: string) => s.replace(/<br>/g, '\n').replace(/\\([\\|])/g, '$1');
+// 改行は `<br>`。メモに元からある `<br>` は `\<br>` に逃がし、往復で改行にしない（#184）。unesc は 1 回の走査で `\x` と `<br>` を戻す
+const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/<br>/g, '\\<br>').replace(/\r?\n/g, '<br>');
+const unesc = (s: string) => s.replace(/\\([\\|<])|<br>/g, (_, c: string | undefined) => c ?? '\n');
 
 // `\|` を区切りと取り違えない分割（行は ` |` で終わるので、最後の | だけ落とす）
 function cells(line: string): string[] {

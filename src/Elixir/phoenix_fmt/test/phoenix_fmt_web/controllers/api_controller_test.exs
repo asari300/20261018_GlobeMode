@@ -71,5 +71,11 @@ defmodule PhoenixFmtWeb.ApiControllerTest do
 
       assert %{"error" => _} = json_response(conn, 400)
     end
+
+    test "形は正しいが知らない規則名なら 400（#172。CLI の終了コード 2 を 500 にしない）", %{conn: conn} do
+      conn = post(conn, "/api/lint", %{text: "model A end A;", disable: ["no-such-rule"]})
+
+      assert %{"error" => _} = json_response(conn, 400)
+    end
   end
 end

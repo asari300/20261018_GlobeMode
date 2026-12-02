@@ -217,6 +217,9 @@ enum Cmd {
         /// 自前の flat（変数と方程式）を印字する
         #[arg(long)]
         dump: bool,
+        /// 前回にあって今回に無いモデルを回帰に数えない（例題を意図して消したとき。#183）
+        #[arg(long)]
+        accept_gone: bool,
     },
     /// msl-funnel の結果（--json）を omc（OpenModelica のコンパイラ、別プロセス）と突き合わせ、報告を書く（S008）
     OmcCompare {
@@ -436,6 +439,7 @@ fn main() -> ExitCode {
             reset_every,
             class,
             dump,
+            accept_gone,
         } => diff_frontend::diff_frontend(&diff_frontend::Options {
             msl: &msl,
             validation: &validation,
@@ -451,6 +455,7 @@ fn main() -> ExitCode {
             json: json.as_deref(),
             baseline: baseline_json.as_deref().or(json.as_deref()),
             reset_every,
+            accept_gone,
         }),
         Cmd::OmcCompare {
             msl,

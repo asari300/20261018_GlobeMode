@@ -115,6 +115,15 @@ async def test_disable_must_be_a_rule_name(client):
 
 
 @pytest.mark.anyio
+async def test_unknown_rule_is_400(client):
+    # #172: 形は正しいが知らない規則名。CLI は終了コード 2 で終わる。クライアントの誤りなので 500 にしない
+    async with client as c:
+        r = await c.post("/api/lint", json={"text": "model A end A;", "disable": ["no-such-rule"]})
+    assert r.status_code == 400
+    assert "no-such-rule" in r.json()["detail"]
+
+
+@pytest.mark.anyio
 async def test_lint_always_disables_the_connect_type_check(client, monkeypatch, tmp_path):
     # #73: 1 MiB の lint が 11.8 s・RSS 2.6 GB になるのを避けるため、型検査は常に止める（引数を JSON で返す偽の globe）
     fake = tmp_path / "globe"
