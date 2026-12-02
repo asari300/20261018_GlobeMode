@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S388 全 UI のテーマとフレームワークの表示 — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S388 全 UI のテーマとフレームワークの表示">
+
+<section class="slide" id="S01">
+  <span class="tag">S388 · 2026-12-02 · UI</span>
+  <h1>全 UI のテーマとフレームワークの表示</h1>
+  <p class="lead">明 / 暗 / OS に合わせる を全 UI で選べ、右下にフレームワークの名前を出す</p>
+  <div class="big">足した画面は <b>10</b>（ウェブアプリ 8・Leptos・Dioxus）。配色の値は<b>変えていない</b></div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">目的</span>
+  <h1>棚卸し</h1>
+  <table>
+    <tr><th>UI</th><th>前</th><th>S388</th></tr>
+    <tr><td>Svelte</td><td>3 択・保存あり</td><td>右下に名前と版</td></tr>
+    <tr><td>Leptos・Dioxus</td><td>3 択・保存なし</td><td>保存・配色を揃える・右下</td></tr>
+    <tr><td>Rust の 4 種・FastAPI・Gleam・Astro</td><td>なし</td><td>右下の帯に切り替えと名前</td></tr>
+    <tr><td>Phoenix</td><td>OS に追従だけ</td><td>同上</td></tr>
+    <tr><td>Streamlit</td><td>メニューの Theme</td><td>右下に名前と版</td></tr>
+    <tr><td>marimo</td><td>light 固定</td><td><code>theme = "system"</code>・右下</td></tr>
+    <tr><td>VS Code のパネル</td><td>VS Code のテーマ</td><td>変更なし</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">決定と理由</span>
+  <h1>配色の変数の正は 1 か所</h1>
+  <ul>
+    <li>正は <code>src/Svelte/src/theme.css</code>。各アプリは同じ名前・値を写して持つ</li>
+    <li>アプリは独立したプロジェクトなので、共有のビルドの仕組みは足さない</li>
+    <li>写しの場所は <a href="../../web-apps.md">web-apps.md</a> の 2.1 に列挙した</li>
+    <li>選択は <code>localStorage</code> の <code>globe-mode.theme</code>。壊れた値は OS に合わせる</li>
+  </ul>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">決定と理由</span>
+  <h1>ロゴは同梱しない</h1>
+  <ul>
+    <li>アイコンは頭文字か四角の自作の inline SVG。名前は文字でも出す</li>
+    <li>条件が書いてあるのは Svelte・Astro（条件付き）と Tauri（許諾が要る）だけ</li>
+    <li>残り 11 件は【未確認】。<a href="../../research/framework-logos-2026-12-02.md">調査の記録</a></li>
+  </ul>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">図</span>
+  <h1>テーマが決まる順</h1>
+  <svg class="fig" viewBox="0 0 800 200" role="img" aria-label="localStorage、data-theme、CSS の変数の順にテーマが決まる">
+    <rect class="svg-box" x="10" y="70" width="200" height="60" rx="10"/>
+    <text class="svg-text-b" x="110" y="106" text-anchor="middle">localStorage</text>
+    <line class="svg-line" x1="210" y1="100" x2="290" y2="100"/>
+    <rect class="svg-box-accent" x="290" y="70" width="220" height="60" rx="10"/>
+    <text class="svg-text-b" x="400" y="106" text-anchor="middle">html の data-theme</text>
+    <line class="svg-line" x1="510" y1="100" x2="590" y2="100"/>
+    <rect class="svg-box" x="590" y="70" width="200" height="60" rx="10"/>
+    <text class="svg-text-b" x="690" y="106" text-anchor="middle">CSS の変数</text>
+  </svg>
+  <p>data-theme が無ければ <code>prefers-color-scheme</code>（OS）に従う</p>
+</section>
+
+<section class="slide" id="S06">
+  <span class="tag">再現手順</span>
+  <h1>確かめ方</h1>
+  <ul>
+    <li>ウェブアプリ: 各アプリの既存の試験に、画面に <code>gm-theme</code> と <code>gm-fw</code> がある 1 本</li>
+    <li>Leptos・Dioxus: <code>mise run leptos:check</code>・<code>dioxus:check</code>（再読み込みで残る・壊れた値は OS・右下の名前）</li>
+    <li>Svelte: <code>mise run ui:check</code>（右下の名前・版・暗のコントラスト）</li>
+  </ul>
+</section>
+
+<section class="slide" id="S07">
+  <span class="tag">次回</span>
+  <h1>持ち越し</h1>
+  <ul>
+    <li>公式のロゴを使うかはユーザーの判断</li>
+    <li>S387 の採点のあと配色の値が変わったら、2.1 の写しを全部揃える</li>
+    <li>Rust のアプリの crate の版、marimo の残りのノートブックの右下</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

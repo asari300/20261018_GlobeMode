@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import Summary from '../../components/Summary.svelte';
+import { manifest } from '../../lib/site.ts';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="集計">
+  <h1>集計</h1>
+  <Summary client:load manifest={manifest} pageBase={`${base}v/`} />
+</Base>

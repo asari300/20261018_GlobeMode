@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S387 UI デザインの案 100 種 — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S387 UI デザインの案 100 種">
+
+<section class="slide" id="S01">
+  <span class="tag">S387 · 2026-12-02 · P7</span>
+  <h1>UI デザインの案 100 種と採点表</h1>
+  <p class="lead">配置 10 種 × スタイル 10 種を作り、ユーザーが採点できる表と、反映の準備を置いた</p>
+  <div class="big">アプリのコードは<b>変えていない</b>。成果物は doc/design/ と doc/research/ だけ</div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">目的</span>
+  <h1>このセッションでやること</h1>
+  <ul>
+    <li>今の UI の要素を棚卸しし、Rumoca playground と OMEdit と比べて「必要最小限の要素」を決める</li>
+    <li>見た目の案を約 100 種作る（明・暗の切り替えと、右下のフレームワークのアイコンつき）</li>
+    <li>評価の軸を決め、ユーザーが採点する表を作る</li>
+    <li>選んだ案を Svelte・Leptos・Dioxus・整形のウェブアプリ・VS Code へ写す準備をする</li>
+  </ul>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">決定と理由</span>
+  <h1>今の UI で目立つ問題</h1>
+  <table class="compact">
+    <tr><th>見たこと</th><th>案での扱い</th></tr>
+    <tr><td>上の帯にボタンと選択が約 20 個並び、検査・実行が埋もれる</td><td>主ボタンを分け、二次の操作はアイコンかパレットへ畳む</td></tr>
+    <tr><td>はじめに・実行の設定・MSL の状態がエディタの上に積まれる</td><td>ようこその面と右・下の帯へ移す</td></tr>
+    <tr><td>結果がページの下に縦に足され、スクロールしないと見えない</td><td>下のドック・右の帯・プロットとデバッグの面へ</td></tr>
+    <tr><td>OMEdit にあるパースペクティブの切り替えが無い</td><td>全案の右下に置く（L08 は上に大きく）</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">決定と理由</span>
+  <h1>作り方</h1>
+  <table class="compact">
+    <tr><th>項目</th><th>決定</th><th>理由</th></tr>
+    <tr><td>生成</td><td>gen.py（標準ライブラリだけ）と tokens.json</td><td>直すときは型とトークンを直して作り直す</td></tr>
+    <tr><td>配置</td><td>10 種がそれぞれ別の DOM</td><td>色を流し込んだだけの水増しにしない</td></tr>
+    <tr><td>色の名前</td><td>theme.css の変数名に合わせた</td><td>採点のあと、そのまま写せる</td></tr>
+    <tr><td>検査</td><td>文字 4.5・線 3 を全案の明暗で</td><td>NG 0 件（S05 の暗を直した）</td></tr>
+    <tr><td>外部の道具</td><td>clone して読むだけ。何も入れない</td><td>第三者のコードは信頼しない</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">図</span>
+  <h1>トークンから各アプリへ</h1>
+  <svg class="fig" viewBox="0 0 800 260" role="img" aria-label="tokens.json から gen.py で案を作り、採点と rank.py を経て export_css.py で各アプリへ写す流れ">
+    <rect class="svg-box-accent" x="20" y="100" width="150" height="60" rx="8"/>
+    <text class="svg-text-b" x="95" y="135" text-anchor="middle">tokens.json</text>
+    <line class="svg-line" x1="170" y1="130" x2="220" y2="130"/>
+    <rect class="svg-box" x="220" y="100" width="150" height="60" rx="8"/>
+    <text class="svg-text-b" x="295" y="128" text-anchor="middle">gen.py</text>
+    <text class="svg-text" x="295" y="148" text-anchor="middle">100 案</text>
+    <line class="svg-line" x1="370" y1="130" x2="420" y2="130"/>
+    <rect class="svg-box" x="420" y="100" width="150" height="60" rx="8"/>
+    <text class="svg-text-b" x="495" y="128" text-anchor="middle">scoring.md</text>
+    <text class="svg-text" x="495" y="148" text-anchor="middle">rank.py</text>
+    <line class="svg-line" x1="570" y1="130" x2="620" y2="130"/>
+    <rect class="svg-box-accent" x="620" y="100" width="160" height="60" rx="8"/>
+    <text class="svg-text-b" x="700" y="128" text-anchor="middle">export_css.py</text>
+    <text class="svg-text" x="700" y="148" text-anchor="middle">各アプリ</text>
+  </svg>
+</section>
+
+<section class="slide" id="S06">
+  <span class="tag">図</span>
+  <h1>配置 10 種</h1>
+  <div class="cols-2">
+    <table class="compact">
+      <tr><th>id</th><th>配置</th></tr>
+      <tr><td>L01</td><td>Rumoca 型</td></tr>
+      <tr><td>L02</td><td>OMEdit 型</td></tr>
+      <tr><td>L03</td><td>VS Code 型</td></tr>
+      <tr><td>L04</td><td>3 ペイン</td></tr>
+      <tr><td>L05</td><td>下ドック</td></tr>
+    </table>
+    <table class="compact">
+      <tr><th>id</th><th>配置</th></tr>
+      <tr><td>L06</td><td>右ドック</td></tr>
+      <tr><td>L07</td><td>タブ中心</td></tr>
+      <tr><td>L08</td><td>パースペクティブ</td></tr>
+      <tr><td>L09</td><td>最小</td></tr>
+      <tr><td>L10</td><td>ベントー</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" id="S07">
+  <span class="tag">決定と理由</span>
+  <h1>採点の進め方</h1>
+  <ol>
+    <li>各配置の S03（今の配色の延長）だけを開いて見比べ、配置を 3 つ選ぶ（選ぶ: ■）</li>
+    <li>選んだ配置の中で、スタイル 10 種を 10 軸で 1〜5 点にする</li>
+    <li>rank.py で順位を出す（軸の重みも変えられる）</li>
+  </ol>
+  <p>軸: 情報の見つけやすさ・作業領域の広さ・密度・読みやすさ・明暗の両立・モデリングの流れ・要素の少なさ・独自性・実装のしやすさ・小さい画面</p>
+</section>
+
+<section class="slide" id="S08">
+  <span class="tag">再現手順</span>
+  <h1>再現と検証</h1>
+  <pre><code>python3 -I doc/design/tools/gen.py
+uv run --no-sync python doc/design/tools/shoot.py --mobile
+python3 -I doc/design/tools/rank.py --test</code></pre>
+  <div class="kpis">
+    <div class="kpi"><span class="n">100</span><span class="l">案</span></div>
+    <div class="kpi"><span class="n ok">0</span><span class="l">コントラストの NG</span></div>
+    <div class="kpi"><span class="n ok">0</span><span class="l">誤り・はみ出し</span></div>
+    <div class="kpi"><span class="n">15+3</span><span class="l">調べた道具</span></div>
+  </div>
+</section>
+
+<section class="slide" id="S09">
+  <span class="tag">次回</span>
+  <h1>次のセッション</h1>
+  <ul>
+    <li>ユーザーが scoring.md を埋める（S389 の採点の画面でもよい）</li>
+    <li>決まった案のトークンを apply.md の手順で theme.css などへ写す</li>
+    <li>配置を変えるなら、先に App.svelte を 6 つの部品に分ける（2 セッションほど）</li>
+    <li>フレームワークのアイコンの実装は S388</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

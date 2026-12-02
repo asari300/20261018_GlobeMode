@@ -15,6 +15,27 @@ const DECAY: &str =
     "model Decay\n  Real x(start = 1, fixed = true);\nequation\n  der(x) = -x;\nend Decay;\n";
 const CHUA: &str = "Modelica.Electrical.Analog.Examples.ChuaCircuit";
 
+/// テーマの選択を残す localStorage の鍵（Svelte 版と同じ名前。S388）
+const THEME_KEY: &str = "globe-mode.theme";
+
+/// 保存したテーマ。読めない・壊れているときは "auto"（OS に合わせる）
+fn saved_theme() -> &'static str {
+    match window()
+        .local_storage()
+        .ok()
+        .flatten()
+        .and_then(|s| s.get_item(THEME_KEY).ok().flatten())
+        .as_deref()
+    {
+        Some("light") => "light",
+        Some("dark") => "dark",
+        _ => "auto",
+    }
+}
+
+/// 右下の表示（S388）。公式のロゴは使わず、頭文字の自作の図
+const FRAMEWORK: &str = "Dioxus";
+
 thread_local! {
     // wasm32 のスレッドは 1 本。MSL を読むと中身を差し替える
     static WS: RefCell<Workspace> = RefCell::new(Workspace::new());
@@ -194,12 +215,15 @@ fn App() -> Element {
         finals: use_signal(Vec::new),
         status: use_signal(String::new),
         msl: use_signal(|| false),
-        theme: use_signal(|| "auto"),
+        theme: use_signal(saved_theme),
     };
     // ダークモード: "auto" は OS の設定（CSS の prefers-color-scheme）に任せ、"light" / "dark" は data-theme で固定する
     use_effect(move || {
         if let Some(root) = window().document().and_then(|d| d.document_element()) {
             let _ = root.set_attribute("data-theme", (ui.theme)());
+        }
+        if let Ok(Some(s)) = window().local_storage() {
+            let _ = s.set_item(THEME_KEY, (ui.theme)());
         }
     });
     use_hook(|| {
@@ -214,7 +238,7 @@ fn App() -> Element {
     rsx! {
         header {
             h1 { "GlobeMode (Dioxus)" }
-            button { id: "theme",
+            button { id: "theme", "aria-label": "テーマ: {ui.theme}（押すと auto → light → dark と切り替わる）",
                 onclick: move |_| ui.theme.set(match (ui.theme)() { "auto" => "light", "light" => "dark", _ => "auto" }),
                 "テーマ: {ui.theme}"
             }
@@ -246,6 +270,13 @@ fn App() -> Element {
                     }
                 }
             }
+        }
+        footer { class: "gm-bar", title: "フレームワーク: {FRAMEWORK}（wasm）",
+            svg { width: "16", height: "16", view_box: "0 0 16 16", "aria-hidden": "true",
+                rect { width: "16", height: "16", rx: "3", fill: "currentColor" }
+                text { x: "8", y: "12", text_anchor: "middle", font_size: "9", font_weight: "700", font_family: "sans-serif", "D" }
+            }
+            "{FRAMEWORK} · wasm"
         }
     }
 }

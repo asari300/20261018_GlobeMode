@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>V002</title>
+<style>:root{--bg:#fff;--fg:#222}:root[data-theme=dark]{--bg:#111;--fg:#eee}body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font:16px system-ui}</style>
+</head><body><h1>V002 左にツリー / ガラス</h1><p>fixture（試験用の仮の案）</p>
+<script>
+var q=new URLSearchParams(location.search).get("theme");
+function set(t){document.documentElement.dataset.theme=t==="dark"?"dark":"light"}
+set(q);
+addEventListener("message",function(e){if(e.data&&e.data.type==="gm-theme")set(e.data.theme)});
+</script></body></html>

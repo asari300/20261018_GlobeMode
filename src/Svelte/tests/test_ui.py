@@ -22,7 +22,7 @@ FMU を開く（S229）: 「開く」で .fmu を選ぶと、ブラウザは「D
 キーボードだけ（S175）: マウスを使わず Tab・Enter・Space とショートカットで、検査、診断と参照の行からエディタへ、実行（プロットの canvas の `aria-label` に信号名と時間の範囲）、止める（Ctrl+.）、保存（Ctrl+S）まで通る。フォーカスの輪郭が見える。
 エディタの Tab（S188）: Tab は空白 2 つの字下げ（選んだ行も）・Shift+Tab で戻る。補完の一覧が開いているときだけ Tab は候補の確定（S196）。出る手は Esc のあと Tab / Shift+Tab と Ctrl+M。説明は aria-describedby と画面。
 初回の案内（S179）: 保存したタブが無い初回だけ「はじめに」の 3 手順（検査・実行のショートカットつき）が出て、閉じると再読み込みでも出ない（smoke では出ない）。スキップリンクは Tab 1 回でエディタへ・2 回で結果へ。タブは矢印・Home・End で移り（roving tabindex）、未保存の印（●）は編集で付いて再読み込みをまたぎ保存で消え、未保存のとき beforeunload が出る。
-ダークモード（S152）: `color_scheme="dark"` で開くと背景が暗く文字が明るい（body・エディタ・診断・プロット・graph。プロットの軸の文字は canvas に描くので明るい画素を数える）。テーマの select で「明」にすると戻り、再読み込みで選択が残り、「OS に合わせる」で暗に戻る。
+ダークモード（S152）: `color_scheme="dark"` で開くと背景が暗く文字が明るい（body・エディタ・診断・プロット・graph。プロットの軸の文字は canvas に描くので明るい画素を数える）。テーマの select で「明」にすると戻り、再読み込みで選択が残り、「OS に合わせる」で暗に戻る。右下にフレームワークの名前と版（S388）。
 FMU を書き出す（S144）: ブラウザの wasm が作ったソースの FMU がダウンロードされ、modelDescription.xml と sources/ がある。S154 から FMI の版（2.0 / 3.0）を select で選ぶ。
 線形化（S260）: ツールバーの「線形化」で A・B・C・D の表（行・列の見出しは変数名）が出る。S291: 固有値の表と安定性の文字、「段」のパネル（変換の段）。
 パラメータのダイアログ（S248）: 図の部品のダブルクリックで `c.*` の一覧、Boolean はチェック・Enumeration は選択、値が実行の設定に乗って結果が変わり、「既定に戻す」で消える。GM-E10006 は欄の近くに出る。
@@ -3258,6 +3258,15 @@ def main() -> int:
         bg, fg = light_os.evaluate(look, "body")
         assert lum(bg) > 0.8 and lum(fg) < 0.3, (bg, fg)
         light_os.close()
+        # S388: 右下にフレームワークの名前と版（ブラウザは wasm）。暗でも 4.5 以上で読め、クリックを奪わない
+        fw = dark.locator("[data-framework]")
+        expect(fw).to_contain_text("Svelte · wasm")
+        assert re.search(r"\d+\.\d+\.\d+", fw.inner_text()), fw.inner_text()
+        assert "Svelte" in (fw.get_attribute("title") or "")
+        box, vp = fw.bounding_box(), dark.viewport_size
+        assert box["x"] + box["width"] > vp["width"] - 40 and box["y"] + box["height"] > vp["height"] - 40, (box, vp)
+        assert contrast(*dark.evaluate("(s) => { const c = getComputedStyle(document.querySelector(s)); return [c.color, c.backgroundColor]; }", "[data-framework]")) >= 4.5
+        print("フレームワークの表示: 右下に Svelte · wasm と版、暗でも読める")
         dark.close()
         print("ダークモード: OS が暗いと body・エディタ・診断・プロット・graph が暗く、軸の文字が明るく、系列の線とノードが描かれている。明に切り替え（作り直し）ても線とノードが残り、戻り、再読み込みで残り、「OS に合わせる」で暗に戻る")
         # ?smoke=1 で起動すると Decay を検査・実行して GM-SMOKE の 1 行を console に出す（S100。android.yml が logcat で待つ行）

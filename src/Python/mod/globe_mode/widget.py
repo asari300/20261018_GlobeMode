@@ -52,7 +52,7 @@ function render({ model, el }) {
     const t0 = t[0], t1 = t[t.length - 1];
     const x = (v) => P + ((v - t0) / (t1 - t0 || 1)) * (W - P - 8);
     const y = (v) => H - P - ((v - lo) / (hi - lo)) * (H - P - 16);
-    ctx.fillStyle = "#666";
+    ctx.fillStyle = getComputedStyle(el).color || "#666"; // S388: 軸の文字はノートブックの文字色（暗いテーマでも読める）
     ctx.font = "11px sans-serif";
     ctx.fillText(hi.toPrecision(4), 2, 16);
     ctx.fillText(lo.toPrecision(4), 2, H - P);

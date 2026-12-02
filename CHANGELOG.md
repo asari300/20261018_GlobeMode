@@ -4,9 +4,18 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-### 追加
+### UI
 
-- 実行の結果のアニメーション（S386、[ADR-0043](doc/adr/0043-sim-animation.md)）。ブラウザ・Desktop の UI で、実行のあと図・アイコンの `DynamicSelect`（液面の高さ・色・数値の文字など）を、時刻のスライダーと再生・一時停止・速さで結果の値に合わせて描き直す。本文を変えると静的な表示に戻る。MultiBody の 3D の描画はまだ無い（描画の手段はユーザーの判断待ち。[プラン](doc/plan/2026-12-02-sim-animation.md)）。
+- S388: 全 UI で明 / 暗 / OS に合わせる の切り替え。整形・lint のウェブアプリの 8 画面（axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam wisp・Astro）に右下の切り替えを足し（既定は OS に合わせる、選択は localStorage）、配色を Svelte の `theme.css` に揃えた。Leptos・Dioxus は選択を再読み込みで残す。marimo は OS に合わせる（`[tool.marimo.display] theme = "system"`）。anywidget のプロットの軸の文字はノートブックの文字色。各 UI の右下にフレームワークの名前（と分かれば版）を出す。アイコンは公式のロゴでなく自作の頭文字（[web-apps.md](doc/web-apps.md) の 2.1）。
+- S386: 実行の結果のアニメーション（[ADR-0043](doc/adr/0043-sim-animation.md)）。ブラウザ・Desktop の UI で、実行のあと図・アイコンの `DynamicSelect`（液面の高さ・色・数値の文字など）を、時刻のスライダーと再生・一時停止・速さで結果の値に合わせて描き直す。本文を変えると静的な表示に戻る。MultiBody の 3D の描画はまだ無い（描画の手段はユーザーの判断待ち。[プラン](doc/plan/2026-12-02-sim-animation.md)）。
+
+### 文書・設計
+
+- S387: UI デザインの案 100 種（配置 10 × スタイル 10。静的な HTML で明暗の切り替えつき）と、評価の軸 10 本の採点表、各アプリへ写す準備を `doc/design/` に置いた。アプリの見た目はまだ変えていない（採点のあとに写す）。
+
+### UI のレビュー画面
+
+- S389: UI の見た目のレビュー画面 `src/Astro/review` を足した（Astro の静的サイト。操作のある部品だけ Svelte の島）。見た目の案（`doc/design/variants/`）の一覧・1 案（明暗・画面幅・←→・数字キーで採点）・見比べ・2 段の採点（配置 3 つ → スタイル）・集計と、各 UI（Svelte・Leptos・Dioxus・整形のウェブアプリ群）の起動のコマンドと URL。採点は localStorage に持ち、`scoring.md`・JSON で書き出し・読み込み。案の iframe は `sandbox="allow-scripts"` だけ。`mise run review:dev|build|test`、CI のジョブ `review`。依存は `@astrojs/svelte`・`svelte`・`typescript`（dev）。[ADR-0042](doc/adr/0042-review-ui-astro-islands.md)。
 
 ## [0.2.0] - 2026-11-17
 

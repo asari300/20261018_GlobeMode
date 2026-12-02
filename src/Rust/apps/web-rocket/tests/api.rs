@@ -26,7 +26,10 @@ fn index_serves_the_page() {
     let client = client();
     let res = client.get("/").dispatch();
     assert_eq!(res.status(), Status::Ok);
-    assert!(res.into_string().unwrap().contains("整形"));
+    let page = res.into_string().unwrap();
+    assert!(page.contains("整形"));
+    // S388: テーマの切り替え（明・暗・OS）とフレームワークの表示
+    assert!(page.contains("id='gm-theme'") && page.contains("class='gm-fw'"));
 }
 
 #[test]
