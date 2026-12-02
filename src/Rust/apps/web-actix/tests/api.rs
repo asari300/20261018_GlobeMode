@@ -87,3 +87,27 @@ async fn lint_reports_and_disables_rules() {
     let v: Value = test::read_body_json(res).await;
     assert_eq!(v["messages"], json!([]));
 }
+
+// #172: 知らない規則名は 400、本文は 1 MiB まで（超えたら 413）。ほかの 7 実装と同じ応答にそろえる
+#[actix_web::test]
+async fn rejects_unknown_rule_and_oversized_body() {
+    let app = test::init_service(App::new().configure(configure)).await;
+    for rule in ["no-such-rule", "GM-L0001", "Bad Name"] {
+        let req = test::TestRequest::post()
+            .uri("/api/lint")
+            .set_json(json!({"text": "model M\nend M;\n", "disable": [rule]}))
+            .to_request();
+        let res = test::call_service(&app, req).await;
+        assert_eq!(res.status(), StatusCode::BAD_REQUEST, "{rule}");
+        let v: Value = test::read_body_json(res).await;
+        assert!(v["error"].is_string());
+    }
+    for path in ["/api/format", "/api/lint"] {
+        let req = test::TestRequest::post()
+            .uri(path)
+            .set_json(json!({"text": "a".repeat(1 << 20)}))
+            .to_request();
+        let res = test::call_service(&app, req).await;
+        assert_eq!(res.status(), StatusCode::PAYLOAD_TOO_LARGE, "{path}");
+    }
+}

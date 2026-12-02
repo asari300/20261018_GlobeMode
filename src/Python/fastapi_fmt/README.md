@@ -51,7 +51,7 @@ GLOBE_BIN=/path/to/target/debug/globe uv run pytest
 | --- | --- | --- | --- | --- |
 | fastapi | 0.162.0 | MIT | https://pypi.org/project/fastapi/0.162.0/ | 2026-10-31 |
 | uvicorn | 0.54.0 | BSD-3-Clause | https://pypi.org/project/uvicorn/0.54.0/ | 2026-10-31 |
-| httpx | 0.28.1 | BSD-3-Clause（テストでも使う。METADATA は classifier のみ、LICENSE の文面で確認） | https://pypi.org/project/httpx/0.28.1/ | 2026-10-31 |
+| httpx | 0.28.1 | BSD-3-Clause（dev グループ。試験の `ASGITransport` だけが使う。#185 で実行時の依存から外した。METADATA は classifier のみ、LICENSE の文面で確認） | https://pypi.org/project/httpx/0.28.1/ | 2026-10-31 |
 | pytest | 9.2.0 | MIT（dev グループ） | https://pypi.org/project/pytest/9.2.0/ | 2026-10-31 |
 
 推移的依存（uv.lock に入る残り。dev のテストを含む）は次のとおり。
@@ -61,7 +61,7 @@ GLOBE_BIN=/path/to/target/debug/globe uv run pytest
 | annotated-doc | 0.0.5 | MIT | https://pypi.org/project/annotated-doc/0.0.5/ | 2026-10-31 |
 | annotated-types | 0.8.0 | MIT | https://pypi.org/project/annotated-types/0.8.0/ | 2026-10-31 |
 | anyio | 4.15.1 | MIT | https://pypi.org/project/anyio/4.15.1/ | 2026-10-31 |
-| certifi | 2026.10.23 | MPL-2.0。**MPL-2.0 は条件付き**（httpx の推移的依存。改変せず使う） | https://pypi.org/project/certifi/2026.10.23/ | 2026-10-31 |
+| certifi | 2026.10.23 | MPL-2.0。**MPL-2.0 は条件付き**（httpx の推移的依存。dev グループだけで、実行時には入らない。改変せず使う） | https://pypi.org/project/certifi/2026.10.23/ | 2026-10-31 |
 | click | 8.5.0 | BSD-3-Clause | https://pypi.org/project/click/8.5.0/ | 2026-10-31 |
 | h11 | 0.16.0 | MIT | https://pypi.org/project/h11/0.16.0/ | 2026-10-31 |
 | httpcore | 1.0.9 | BSD-3-Clause | https://pypi.org/project/httpcore/1.0.9/ | 2026-10-31 |
@@ -79,6 +79,6 @@ GLOBE_BIN=/path/to/target/debug/globe uv run pytest
 
 ### 要判断（ライセンス）
 
-- **certifi（MPL-2.0）**: httpx が必ず引く。[doc/licenses.md](../../../doc/licenses.md) は MPL-2.0 を「改変しないで使う場合に限る」条件付きとしている。このアプリは改変せず使うが、表には未登録。
+- **certifi（MPL-2.0）**: httpx（dev グループ）が引く。実行時の依存には入らない。[doc/licenses.md](../../../doc/licenses.md) は MPL-2.0 を「改変しないで使う場合に限る」条件付きとしている。このアプリは改変せず使うが、表には未登録。
 - **typing-extensions（PSF-2.0）**: fastapi・pydantic などが引く。doc/licenses.md の許可の一覧に PSF-2.0 が無い。
 - 依存を足したら、同じコミットで doc/licenses.md の表を更新する規則（CLAUDE.md §3）に従い、この 2 件を表に写すかどうかを決める。

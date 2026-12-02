@@ -151,12 +151,27 @@ pub fn lint(src: &str, options: &LintOptions) -> Vec<LintMessage> {
         for (i, l) in src.lines().enumerate() {
             first_line.entry(l.trim()).or_insert(i + 1);
         }
+        // 語 → 本文で最初に現れる位置。書き換わった長い行ごとに `src.find` で頭から探すと 2 乗になる（#178）ので、最初に要るときに 1 度だけ作る
+        let mut first_word: Option<HashMap<&str, usize>> = None;
         for long in formatted.lines().filter(|l| l.chars().count() > width) {
             // 整形で書き換わった行（HTML の字下げなど）は元の本文に無いので、最長の語を本文から探す（#58）
             let line = first_line.get(long.trim()).copied().unwrap_or_else(|| {
-                long.split_whitespace()
-                    .max_by_key(|w| w.len())
-                    .and_then(|w| src.find(w))
+                let Some(w) = long.split_whitespace().max_by_key(|w| w.len()) else {
+                    return 1;
+                };
+                let words = first_word.get_or_insert_with(|| {
+                    let mut m = HashMap::new();
+                    for w in src.split_whitespace() {
+                        m.entry(w)
+                            .or_insert(w.as_ptr() as usize - src.as_ptr() as usize);
+                    }
+                    m
+                });
+                // shortcut: 空白区切りの語に当たらない語（整形が空白を足した `f(x,` など）は `find` に戻り、そういう行が多いと 2 乗に戻る, 要るなら語を字句で切って索引にする
+                words
+                    .get(w)
+                    .copied()
+                    .or_else(|| src.find(w))
                     .map_or(1, |at| line_col(at).0)
             });
             out.push(LintMessage {

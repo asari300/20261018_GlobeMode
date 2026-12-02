@@ -98,3 +98,26 @@ async fn lint_reports_and_honours_disable() {
     })
     .await;
 }
+
+// #172: 知らない規則名は 400、本文は 1 MiB まで（超えたら 413）。ほかの 7 実装と同じ応答にそろえる
+#[tokio::test]
+async fn rejects_unknown_rule_and_oversized_body() {
+    request::<App, _, _>(|server, _ctx| async move {
+        for rule in ["no-such-rule", "GM-L0001", "Bad Name"] {
+            let res = server
+                .post("/api/lint")
+                .json(&json!({"text": "model M\nend M;\n", "disable": [rule]}))
+                .await;
+            res.assert_status_bad_request();
+            assert!(res.json::<Value>()["error"].is_string(), "{rule}");
+        }
+        for path in ["/api/format", "/api/lint"] {
+            let res = server
+                .post(path)
+                .json(&json!({"text": "a".repeat(1 << 20)}))
+                .await;
+            res.assert_status(axum::http::StatusCode::PAYLOAD_TOO_LARGE);
+        }
+    })
+    .await;
+}

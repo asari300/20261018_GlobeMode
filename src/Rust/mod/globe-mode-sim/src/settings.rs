@@ -41,6 +41,12 @@ pub const MIN_TOLERANCE: f64 = 1e-10;
 /// 出力の点数（区間 / Interval、固定刻みでは区間 / 刻み幅）の上限。超える設定は GM-E10004（#34）。
 /// `globe-mode-fmi-import` の格子点の上限（`MAX_GRID_POINTS`）と同じ値・同じ根拠（1 行 8 バイト × 変数の数でも収まる桁）。
 pub const MAX_OUTPUT_POINTS: f64 = 1e7;
+/// 出力の点数 × 列（変数）の数の上限。結果は 1 セル 8 バイトで持つので、この値で約 1.6 GB（#174。点数だけの
+/// [`MAX_OUTPUT_POINTS`] は変数の数を掛けていなかった）。超える設定は実行の前に GM-E10004。
+/// 根拠: MSL 4.1.0 の例題でいちばん大きいのは `Electrical.Machines.Examples.InductionMachines.IMC_Conveyor`
+/// （20 万点 × 490 列 = 9.8e7 セル。S393 で点数の多い上位 40 本を測った）で、その約 2 倍。
+/// `globe-mode-fmi-import` の同じ上限（`MAX_GRID_CELLS`）と同じ値。
+pub const MAX_OUTPUT_CELLS: f64 = 2e8;
 /// SUNDIALS の BDF（cvode・ida）の最大次数。
 pub const MAX_BDF_ORDER: u32 = 5;
 /// 既定のソルバ。
@@ -59,6 +65,46 @@ fn grid_problem(start: f64, stop: f64, dt: f64) -> Option<String> {
     let top = start.abs().max(stop.abs());
     (dt < f64::from_bits(top.to_bits() + 1) - top)
         .then(|| "が時刻の刻み（浮動小数点の精度）より細かく、時刻が進まない".to_string())
+}
+
+/// 設定が決まったあと、列（変数）の数が分かった所で、出力の点数 × 列が [`MAX_OUTPUT_CELLS`] を超えないか確かめる（#174）。
+/// 超えるなら GM-E10004 の診断を返す（Interval が experiment annotation から来たなら注釈の位置を付ける）。
+pub fn output_cells_problem(
+    settings: &ResolvedSettings,
+    columns: usize,
+    experiment: Option<&Experiment>,
+) -> Option<Diagnostic> {
+    let points = ((settings.stop_time - settings.start_time) / settings.interval).floor() + 1.0;
+    let cells = points * columns as f64;
+    if cells <= MAX_OUTPUT_CELLS {
+        return None;
+    }
+    let origin = settings.origins.interval;
+    let label = Value {
+        key: "Interval",
+        value: settings.interval,
+        origin,
+        rule: "",
+    }
+    .label();
+    let mut out = Diagnostics {
+        list: Vec::new(),
+        experiment,
+    };
+    out.push(
+        origin,
+        Diagnostic::error(
+            codes::EXPERIMENT_INVALID,
+            Stage::S10,
+            format!(
+                "{label}（{}）が細かすぎる（出力が {points:.3e} 点 × {columns} 列 = {cells:.3e} セル。上限 {}）",
+                format_number(settings.interval),
+                format_number(MAX_OUTPUT_CELLS)
+            ),
+        )
+        .note("Interval を大きくするか、区間を短くする"),
+    );
+    out.list.pop()
 }
 
 /// 設定を決める。成功なら設定と、止めない診断（GM-I10003 の別名など）を返す。
@@ -980,6 +1026,24 @@ mod tests {
             ..SimSettings::default()
         };
         assert!(resolve(&requested, None).is_ok());
+    }
+
+    /// #174: 点数だけなら通る設定でも、点数 × 列（変数の数）が上限を超えたら GM-E10004
+    #[test]
+    fn points_times_columns_are_capped() {
+        let requested = SimSettings {
+            stop_time: Some(1000.0),
+            interval: Some(1e-3), // 1e6 点
+            ..SimSettings::default()
+        };
+        let (settings, _) = resolve(&requested, None).unwrap();
+        assert!(output_cells_problem(&settings, 10, None).is_none());
+        let d = output_cells_problem(&settings, 300, None).unwrap();
+        assert_eq!(
+            (d.code, d.severity),
+            (codes::EXPERIMENT_INVALID, Severity::Error)
+        );
+        assert!(d.message.contains("300 列"), "{}", d.message);
     }
 
     #[test]

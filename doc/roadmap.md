@@ -1264,6 +1264,15 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
 - **現状のまとめと今後の WP の順を書いた**（[プラン](plan/2026-11-26-status-and-next-plan.md)）。
   - 持ち越し: 保留の 9 件（WP-A1 ウェブアプリ 8 実装の食い違いほか、WP-A2 出力の上限を「点数 × 列」にほか）、`omc-compare` の `--library`・`--package`（WP-B1）、全体検査の取り直し（WP-C）。
 
+### S394（3 回目の監査の issue 8 件、2026-12-02）で済んだこと
+
+- **#172・#178・#179・#180・#181・#183・#184・#185 を、再現してから直した**（[解説書](sessions/S394-audit3-web-desktop/解説書.md)、[web-apps.md](web-apps.md) の 3.1）。整形・lint のウェブアプリ 8 実装は、知らない規則名の `disable` を 400、本文を 1 MiB で 413 にそろえた。`line-too-long` の 2 乗、`globe fmt` と Desktop の書き込み（一時ファイル + rename。フォルダに書けないときは直接書かず断る。名前を付けて保存は `.mo` を補う）、`xtask diff-frontend` の `gone`（全体を回して消えたら回帰、`--accept-gone`）、review の平均とメモの `<br>`、Lean（marimo・plotly・httpx を dev グループへ、`wasm32-wasip2` と `globe-mode-py` の workspace 依存を削除）。
+  - 見送り: Desktop の `read_mo` がリンクを辿ること（リンクを仕込める人は先を直接読めるので守るものが無く、リンクで置いた `.mo` を開けなくなる害のほうが大きい）。
+
+### S391（CI の不安定 2 件、2026-12-02）で済んだこと
+
+- **vscode.yml の macOS の「時間切れ: パネルの描画」と、ci.yml の `review` の `ERR_CONNECTION_REFUSED` を直した**（[解説書](sessions/S391-ci-flakes/解説書.md)）。側のパネルの webview が `ready` を送り、拡張が `show` を送り直す。review の試験は、配った origin の外の localhost への読み込みの失敗を数えない。
+
 ### S389（UI の見た目のレビュー、2026-12-02）で済んだこと
 
 - **見た目の案と各 UI を 1 画面で見比べて採点する `src/Astro/review` を作った**（[解説書](sessions/S389-astro-review/解説書.md)、[ADR-0042](adr/0042-review-ui-astro-islands.md)）。Astro の静的サイトで、島は Svelte だけ。一覧（`client:visible` のサムネイル、絞り込み・並べ替え）、1 案（明暗・幅 3 種・←→・数字キー）、見比べ（2〜4 案）、2 段の採点、集計、各アプリ。採点は localStorage と `scoring.md`・JSON の往復。見本の 6 案（`tests/fixtures`）で Node の試験 8 本と Playwright 1 本が通る。CI はジョブ `review`、`ci_plan.py` の出力 `review`（ASTRO_FILES は `src/Astro/fmt/*` に狭めた）。

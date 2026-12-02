@@ -58,3 +58,10 @@ test("パネルは innerHTML を使わず、CSP は script を nonce だけに�
   const panel = readFileSync(new URL("../panel.js", import.meta.url), "utf8");
   assert.ok(panel.includes("default-src 'none'; style-src ${web.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'"));
 });
+
+test("webview は受け口ができたら ready を送り、パネルは受けて引き直す（S391。早すぎた show は失われうる）", () => {
+  const web = readFileSync(new URL("../webview.js", import.meta.url), "utf8");
+  const panel = readFileSync(new URL("../panel.js", import.meta.url), "utf8");
+  assert.ok(web.indexOf('addEventListener("message"') < web.indexOf('type: "ready"'), "受け口を作ってから ready を送る");
+  assert.ok(/m\?\.type === "ready"[^\n]*this\.refresh\(\)/.test(panel));
+});

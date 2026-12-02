@@ -23,7 +23,7 @@
 - **`rust-toolchain.toml` は作らない。** Rust の版は `mise.toml` に一本化する。
   - mise が設定する `RUSTUP_TOOLCHAIN` が優先され、`rust-toolchain.toml` は無視されるため。
 - wasm と Android の target は、mise の rust の `targets` で宣言する（P1）。
-  - 対象は wasm32-unknown-unknown、wasm32-wasip2、aarch64-linux-android。
+  - 対象は wasm32-unknown-unknown、aarch64-linux-android（wasm32-wasip2 は、どの workflow・タスクも使わないので #185 で外した）。
 - スレッドを使う wasm だけを nightly でビルドする。
   - `xtask wasm --threads` が `cargo +nightly-2026-02-27` を呼ぶ。rustup は mise の下でも使える。
 - 新しい worktree では `mise trust` と `mise install --locked` を実行してから `uv sync` する（start-session スキル）。

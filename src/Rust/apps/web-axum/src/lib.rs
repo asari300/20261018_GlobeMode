@@ -3,6 +3,8 @@
 
 use axum::{
     Json, Router,
+    extract::DefaultBodyLimit,
+    http::StatusCode,
     response::Html,
     routing::{get, post},
 };
@@ -14,6 +16,8 @@ const PAGE: &str = include_str!("index.html");
 const MAX_INDENT: usize = 16;
 /// 幅の範囲。0 や巨大な値は整形器の計算を壊す（Phoenix・Gleam 版と同じ 1〜1000）
 const WIDTH_RANGE: std::ops::RangeInclusive<usize> = 1..=1000;
+/// 本文の上限（doc/web-apps.md §3.1。超えたら 413）。axum の既定は 2 MiB
+const MAX_BODY: usize = 1 << 20;
 
 /// `POST /api/format` の要求。`text` 以外は省略できる（省略時は `Options::default()`）
 #[derive(Deserialize)]
@@ -59,6 +63,7 @@ pub fn app() -> Router {
         .route("/healthz", get(healthz))
         .route("/api/format", post(format))
         .route("/api/lint", post(lint))
+        .layer(DefaultBodyLimit::max(MAX_BODY))
 }
 
 async fn index() -> Html<&'static str> {
@@ -101,7 +106,21 @@ async fn format(Json(req): Json<FormatRequest>) -> Json<FormatResponse> {
     })
 }
 
-async fn lint(Json(req): Json<LintRequest>) -> Json<LintResponse> {
+async fn lint(
+    Json(req): Json<LintRequest>,
+) -> Result<Json<LintResponse>, (StatusCode, Json<serde_json::Value>)> {
+    // 知らない規則名は 400（CLI の終了コード 2 と同じ。doc/web-apps.md §3.1）
+    if let Some(r) = req
+        .disable
+        .iter()
+        .find(|r| globe_mode_fmt::rule_name(r) != Some(r))
+    {
+        let error = format!("disable の {r} は知らない規則");
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "error": error })),
+        ));
+    }
     let options = LintOptions {
         disabled: req.disable,
         ..LintOptions::default()
@@ -115,7 +134,7 @@ async fn lint(Json(req): Json<LintRequest>) -> Json<LintResponse> {
             message: m.message,
         })
         .collect();
-    Json(LintResponse { messages })
+    Ok(Json(LintResponse { messages }))
 }
 
 #[cfg(test)]

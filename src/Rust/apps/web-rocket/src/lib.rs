@@ -4,7 +4,8 @@
 use globe_mode_fmt::{LintOptions, Options};
 use rocket::config::Config;
 use rocket::response::content::RawHtml;
-use rocket::serde::json::Json;
+use rocket::response::status::BadRequest;
+use rocket::serde::json::{Json, Value, json};
 use rocket::{Build, Rocket, get, post, routes};
 use serde::{Deserialize, Serialize};
 
@@ -108,8 +109,17 @@ fn api_format(req: Json<FormatRequest>) -> Json<FormatResponse> {
 }
 
 #[post("/api/lint", data = "<req>")]
-fn api_lint(req: Json<LintRequest>) -> Json<LintResponse> {
+fn api_lint(req: Json<LintRequest>) -> Result<Json<LintResponse>, BadRequest<Json<Value>>> {
     let req = req.into_inner();
+    // 知らない規則名は 400（CLI の終了コード 2 と同じ。doc/web-apps.md §3.1）
+    if let Some(r) = req
+        .disable
+        .iter()
+        .find(|r| globe_mode_fmt::rule_name(r) != Some(r))
+    {
+        let error = format!("disable の {r} は知らない規則");
+        return Err(BadRequest(Json(json!({ "error": error }))));
+    }
     let options = LintOptions {
         disabled: req.disable,
         ..LintOptions::default()
@@ -123,5 +133,5 @@ fn api_lint(req: Json<LintRequest>) -> Json<LintResponse> {
             message: m.message,
         })
         .collect();
-    Json(LintResponse { messages })
+    Ok(Json(LintResponse { messages }))
 }

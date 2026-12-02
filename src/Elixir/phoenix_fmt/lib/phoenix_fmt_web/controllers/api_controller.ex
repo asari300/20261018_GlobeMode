@@ -24,6 +24,7 @@ defmodule PhoenixFmtWeb.ApiController do
     if is_list(disable) and Enum.all?(disable, &(is_binary(&1) and &1 =~ ~r/\A[a-z][a-z-]*\z/)) do
       case Globe.lint(text, disable) do
         {:ok, result} -> json(conn, result)
+        {:usage, msg} -> bad_request(conn, msg)
         {:error, msg} -> conn |> put_status(500) |> json(%{error: msg})
       end
     else

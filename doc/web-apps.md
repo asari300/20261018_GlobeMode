@@ -73,6 +73,11 @@ Streamlit・marimo のようにサーバの API を持たないものは、画�
 
 `indent` は 0〜16、`width` は 1〜1000（S383。Phoenix・Gleam は前から）、`disable` の規則名は `^[a-z][a-z-]*$`（外れたら 4xx。Gleam の整形だけは §3 のとおり HTTP 200 の `ok: false`）。Rust の 4 種（`globe-mode-fmt` を直接呼ぶ）は `indent` と同じく HTTP 200 の `ok: false`。`Content-Length` が整数でなければ 400（FastAPI。S383）。
 
+S394（#172）で 8 実装をそろえた細部（契約に書いていなかった点。多数派と安全な側に決めた）。
+
+- **`disable` に形は正しいが知らない規則名**（`no-such-rule`、コード `GM-L0001` も）は HTTP 400 と `{"error": "…"}`。Rust の 4 種は `globe_mode_fmt::rule_name` が名前そのものに一致しなければ断る。CLI 経由の 4 種（FastAPI・Astro・Phoenix・Gleam）は `globe lint` の終了コード 2（`--disable の … は知らない規則`）を 400 にする（500 にしない。規則を足しても各アプリの一覧を直さなくてよい）。以前は Rust の 4 種が黙って無視して 200、FastAPI は 500 だった。
+- **本文の上限は 8 実装とも 1 MiB で 413**。axum・loco は `DefaultBodyLimit::max(1 << 20)`（loco の `limit_payload` の既定は 2 MB）、actix は `JsonConfig::limit(1 << 20)`（既定は 2 MiB）、Rocket は JSON の既定が 1 MiB。試験は 4 種とも `text` が 1 MiB の本文で `/api/format`・`/api/lint` が 413 になることを確かめる。
+
 ## 4. 置き場と約束
 
 | 言語 | フレームワーク | 場所 | エンジン |

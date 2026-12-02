@@ -102,6 +102,9 @@ def lint_text(req: LintRequest) -> dict:
     args = ["lint", "--json", "-", "--disable", "connect-type-mismatch"]  # #73: 型検査は 1 MiB で 2.6 GB になる
     for rule in req.disable:
         args += ["--disable", rule]
-    data = parse_json(run_globe(args, req.text))
+    proc = run_globe(args, req.text)
+    if proc.returncode == 2:  # 知らない規則名など、使い方の誤り（クライアントの入力）。500 にしない
+        raise HTTPException(400, proc.stderr.strip() or "disable に知らない規則がある")
+    data = parse_json(proc)
     keys = ("rule", "line", "column", "message")
     return {"messages": [{k: m[k] for k in keys} for m in data["messages"]]}

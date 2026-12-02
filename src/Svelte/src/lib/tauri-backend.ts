@@ -10,6 +10,8 @@ type Dialog = { open(o: object): Promise<string | null>; save(o: object): Promis
 type Fs = { readTextFile(p: string): Promise<string>; writeTextFile(p: string, t: string): Promise<void>; writeFile(p: string, b: Uint8Array): Promise<void> };
 const tauriGlobal = () => (window as unknown as { __TAURI__: { core: { invoke: Invoke }; event: { listen: Listen }; dialog: Dialog; fs: Fs } }).__TAURI__;
 const OPEN = [{ name: "Modelica・結果・FMU・コシミュレーション", extensions: ["mo", "mat", "csv", "fmu", "ssp", "json"] }]; // S222: 結果のファイルも開く。S229: FMU も（確認のあと回して結果のタブに出す）
+/** #180: Linux のダイアログは拡張子を足さない。`.mo` の名前で保存して拡張子が `.mo` でなければ足す（無いと次の Ctrl+S が write_recent の「.mo でない」で必ず失敗する） */
+export const withMoExtension = (to: string, name: string) => (name.endsWith(".mo") && !to.endsWith(".mo") ? `${to}.mo` : to);
 const extFilter = (name: string) => [{ name: "File", extensions: [name.split(".").pop() ?? ""] }]; // 保存ダイアログの拡張子の絞り込み
 const baseName = (p: string) => p.split(/[\\/]/).pop() ?? p;
 /** 保存ダイアログで選んだファイルのフォルダ（Windows のドライブの根は `C:\`。`C:` だとドライブ相対になる。S196）。 */
@@ -251,8 +253,11 @@ export class TauriBackend implements Backend {
     }
     const to = await tauriGlobal().dialog.save({ defaultPath: name, filters: extFilter(name) });
     if (!to) return null;
-    await tauriGlobal().fs.writeTextFile(to, text);
-    return to;
+    const mo = withMoExtension(to, name);
+    // 足した path はダイアログが fs の許可に入れたものと別なので、Rust の write_recent が書く（.mo だけ）
+    if (mo !== to) await invoke("write_recent", { path: mo, text });
+    else await tauriGlobal().fs.writeTextFile(to, text);
+    return mo;
   }
   async saveBinary(name: string, bytes: Uint8Array): Promise<string | null> {
     const t = tauriGlobal();

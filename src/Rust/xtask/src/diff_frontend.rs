@@ -54,6 +54,8 @@ pub(crate) struct Options<'a> {
     pub baseline: Option<&'a Path>,
     /// N 本ごとに Rumoca の Session を戻す（0 なら戻さない）
     pub reset_every: usize,
+    /// 前回にあって今回に無いモデルを回帰に数えない（例題を意図して消したとき。#183）
+    pub accept_gone: bool,
 }
 
 /// 旗の一覧（段、キー、表の見出し）。順序は表の順。
@@ -558,7 +560,14 @@ pub(crate) fn diff_frontend(opts: &Options<'_>) -> Result<ExitCode> {
         fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))?;
         println!("報告: {}", path.display());
     }
-    let regressed = delta.as_ref().is_some_and(|d| !d.regressions.is_empty());
+    let gone = delta.as_ref().map_or(0, |d| d.gone);
+    let lost = gone_is_regression(opts, gone);
+    if lost {
+        println!(
+            "回帰: 前回にあったモデルが {gone} 本、今回の結果に無い（列挙の不具合か。例題を意図して消したなら --accept-gone）"
+        );
+    }
+    let regressed = delta.as_ref().is_some_and(|d| !d.regressions.is_empty()) || lost;
     if let Some(path) = opts.json {
         // JSON は次の回の基準。回帰した結果・一部だけの結果で上書きすると、次の実行が回帰を見なくなる（#108）
         if let Some(why) = skip_json_reason(opts, regressed) {
@@ -597,6 +606,18 @@ fn skip_json_reason(opts: &Options<'_>, regressed: bool) -> Option<&'static str>
     } else {
         None
     }
+}
+
+/// #183: 前回にあって今回に無いモデルは、全体を回したとき（対象を絞らない）だけ回帰に数える。
+/// 列挙の不具合で例題が消えても、緑のまま基準を上書きしてしまうため。`--filter`・`--limit`・`--class`・`--shard`・`--library` は
+/// 対象を絞るので、基準にあって今回に無いのは当然（数えない）。
+fn gone_is_regression(opts: &Options<'_>, gone: usize) -> bool {
+    let narrowed = opts.filter.is_some()
+        || opts.limit.is_some()
+        || opts.classes.is_some()
+        || opts.shard.is_some()
+        || !opts.libraries.is_empty();
+    gone > 0 && !narrowed && !opts.accept_gone
 }
 
 type Baseline = BTreeMap<String, BTreeMap<String, bool>>;
@@ -991,6 +1012,7 @@ mod tests {
             json: None,
             baseline: None,
             reset_every: 0,
+            accept_gone: false,
         };
         assert!(skip_json_reason(&o(None, None), false).is_none());
         assert!(skip_json_reason(&o(None, None), true).is_some());
@@ -1002,6 +1024,60 @@ mod tests {
         let mut sharded = o(None, None);
         sharded.shard = Some("1/2");
         assert!(skip_json_reason(&sharded, false).is_none());
+    }
+
+    /// #183: 前回にあって今回に無いモデルは、全体を回したときだけ回帰（終了コード 1・基準を書かない）。絞ったとき・`--accept-gone` は数えない
+    #[test]
+    fn gone_models_are_a_regression_only_for_a_full_run() {
+        let base = || Options {
+            msl: Path::new("m"),
+            validation: Path::new("v"),
+            libraries: &[],
+            package: "Modelica",
+            example_segments: &[],
+            shard: None,
+            filter: None,
+            classes: None,
+            dump: false,
+            limit: None,
+            report: None,
+            json: None,
+            baseline: None,
+            reset_every: 0,
+            accept_gone: false,
+        };
+        assert!(gone_is_regression(&base(), 75));
+        assert!(!gone_is_regression(&base(), 0));
+        let libs = [PathBuf::from("data/libs/X")];
+        let narrowed: [Options<'_>; 6] = [
+            Options {
+                filter: Some("A"),
+                ..base()
+            },
+            Options {
+                limit: Some(3),
+                ..base()
+            },
+            Options {
+                classes: Some("A.B"),
+                ..base()
+            },
+            Options {
+                shard: Some("1/2"),
+                ..base()
+            },
+            Options {
+                libraries: &libs,
+                ..base()
+            },
+            Options {
+                accept_gone: true,
+                ..base()
+            },
+        ];
+        for o in &narrowed {
+            assert!(!gone_is_regression(o, 75));
+        }
     }
 
     /// S369: 上限で断った例題は報告に名前と理由が出る。ほかの理由・通ったものは出ない

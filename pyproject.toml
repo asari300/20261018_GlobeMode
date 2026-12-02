@@ -10,8 +10,6 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "marimo>=0.25.1",
-    "plotly>=7.1.0",
     "polars>=2.0.0",
 ]
 
@@ -28,6 +26,9 @@ build-backend = "maturin"
 
 [dependency-groups]
 dev = [
+    # #185: wheel（src/Python/mod）は import しない。リポジトリのノートブック（src/Python/marimo）と marimo の試験だけが使う
+    "marimo>=0.25.1",
+    "plotly>=7.1.0",
     "playwright>=1.64.0",
     "pytest>=8",
 ]

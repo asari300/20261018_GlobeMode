@@ -1,5 +1,5 @@
 import type { Manifest, Variant } from './manifest.ts';
-import { isScored, total, type Scores } from './scoring.ts';
+import { isScored, scoredAxes, total, type Scores } from './scoring.ts';
 
 export type Filter = { layout: string; style: string; tool: string; scored: 'all' | 'yes' | 'no'; sort: 'id' | 'total' };
 export const NO_FILTER: Filter = { layout: '', style: '', tool: '', scored: 'all', sort: 'id' };
@@ -24,7 +24,7 @@ export function ranking(m: Manifest, scores: Scores): Ranked[] {
   return m.variants
     .flatMap((variant) => {
       const t = total(scores[variant.id], m);
-      return t === null ? [] : [{ variant, total: t, mean: t / Object.keys(scores[variant.id].scores).length }];
+      return t === null ? [] : [{ variant, total: t, mean: t / scoredAxes(scores[variant.id], m) }];
     })
     .sort((a, b) => b.mean - a.mean || b.total - a.total || a.variant.id.localeCompare(b.variant.id));
 }

@@ -139,6 +139,20 @@ pub fn disable_must_be_a_rule_name_test() {
   assert res.status == 400
 }
 
+// #172: 形は正しいが知らない規則名（CLI の終了コード 2）は 400。500 にしない
+pub fn unknown_rule_is_400_test() {
+  let res =
+    simulate.request(http.Post, "/api/lint")
+    |> simulate.json_body(
+      json.object([
+        #("text", json.string("model A end A;")),
+        #("disable", json.array(["no-such-rule"], json.string)),
+      ]),
+    )
+    |> web.handle(ctx())
+  assert res.status == 400
+}
+
 pub fn slow_globe_times_out_test() {
   let slow = "/tmp/wisp_fmt_slow_" <> string.inspect(erlang_unique()) <> ".sh"
   let assert Ok(_) = simplifile.write(slow, "#!/bin/sh\nexec sleep 30\n")

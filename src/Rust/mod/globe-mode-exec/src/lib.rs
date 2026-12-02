@@ -268,6 +268,14 @@ pub fn run_observed(
             return report;
         }
     };
+    if let Some(d) = globe_mode_sim::settings::output_cells_problem(
+        &settings,
+        model.output_column_count(),
+        model.experiment.as_ref(),
+    ) {
+        report.diagnostics.push(d);
+        return report;
+    }
     let (checked, simulated) = checked_simulate(model, &settings, observer);
     let not_finite_at_t0 = checked
         .iter()

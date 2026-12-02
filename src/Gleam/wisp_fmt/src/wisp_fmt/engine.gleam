@@ -58,12 +58,18 @@ pub fn format(
   }
 }
 
+/// lint の失敗。`Usage` は CLI の終了コード 2（知らない規則名など、クライアントの入力の誤り。API は 400）。
+pub type LintError {
+  Usage(String)
+  Failed(String)
+}
+
 /// lint の指摘（0 件なら空のリスト）。disable は止める規則の名前。
 pub fn lint(
   bin: String,
   text: String,
   disable: List(String),
-) -> Result(List(Message), String) {
+) -> Result(List(Message), LintError) {
   let args =
     list.flatten([
       ["lint", "--json", "-", "--disable", "connect-type-mismatch"],
@@ -73,12 +79,15 @@ pub fn lint(
     use messages <- decode.field("messages", decode.list(message_decoder()))
     decode.success(messages)
   }
-  use #(status, out) <- result.try(run(bin, args, text))
+  use #(status, out) <- result.try(
+    run(bin, args, text) |> result.map_error(Failed),
+  )
   case status {
     0 | 1 ->
       json.parse(out, decoder)
-      |> result.replace_error("globe の出力を読めない")
-    _ -> Error(exit_error(status))
+      |> result.replace_error(Failed("globe の出力を読めない"))
+    2 -> Error(Usage("disable に知らない規則がある"))
+    _ -> Error(Failed(exit_error(status)))
   }
 }
 

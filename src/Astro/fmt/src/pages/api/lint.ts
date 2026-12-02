@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { lint, readBody } from '../../lib/globe';
+import { UsageError, lint, readBody } from '../../lib/globe';
 
 const bad = (error: string) => Response.json({ error }, { status: 400 });
 
@@ -18,5 +18,10 @@ export const POST: APIRoute = async ({ request }) => {
   if (!Array.isArray(disable) || !disable.every((r) => typeof r === 'string' && /^[a-z][a-z-]*$/.test(r))) {
     return bad('disable が規則名の配列ではない');
   }
-  return Response.json(await lint(body.text, disable));
+  try {
+    return Response.json(await lint(body.text, disable));
+  } catch (e) {
+    if (e instanceof UsageError) return bad(e.message || 'disable に知らない規則がある'); // 形は正しいが知らない規則名
+    throw e;
+  }
 };
