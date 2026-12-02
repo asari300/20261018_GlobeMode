@@ -204,6 +204,11 @@ class Plan(unittest.TestCase):
         self.assertTrue(plan(["src/Astro/fmt/src/lib/globe.ts"])["astro"])
         self.assertFalse(plan(["src/Astro/fmt/src/lib/globe.ts"])["python"])
         self.assertFalse(plan(["src/Rust/mod/globe-mode-wasm/src/lib.rs"])["astro"])
+        # S389: レビュー画面は別のジョブ（CLI は要らない）。fmt のジョブは立てない
+        p = plan(["src/Astro/review/src/lib/scoring.ts"])
+        self.assertTrue(p["review"] and not p["astro"] and not p["rust"])
+        self.assertTrue(plan(["doc/design/variants/manifest.json"])["review"])
+        self.assertFalse(plan(["src/Astro/fmt/src/lib/globe.ts"])["review"])
 
     def test_web_apps(self):
         # S215（#22）: Rust のウェブアプリは別の workspace なので、自分のディレクトリか globe-mode-fmt を変えたときに回す
@@ -255,7 +260,7 @@ class Plan(unittest.TestCase):
 
     def test_nothing_relevant(self):
         p = plan(["data/.gitkeep"])
-        self.assertFalse(any(p[k] for k in ["full", "rust", "wasm", "wasm_node", "ui", "deny", "python", "lang", "web", "astro", "ui_exp", "desktop", "docs", "slides", "msl"]))
+        self.assertFalse(any(p[k] for k in ["full", "rust", "wasm", "wasm_node", "ui", "deny", "python", "lang", "web", "astro", "review", "ui_exp", "desktop", "docs", "slides", "msl"]))
 
 
 if __name__ == "__main__":

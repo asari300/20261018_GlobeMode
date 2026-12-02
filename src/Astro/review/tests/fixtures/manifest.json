@@ -1,0 +1,119 @@
+{
+  "axes": [
+    {
+      "id": "A1",
+      "name": "見やすさ",
+      "criteria": "情報が一目で読めるか"
+    },
+    {
+      "id": "A2",
+      "name": "操作の速さ",
+      "criteria": "よく使う操作が 2 手以内か"
+    },
+    {
+      "id": "A3",
+      "name": "密度",
+      "criteria": "画面の面積を無駄にしていないか"
+    },
+    {
+      "id": "A4",
+      "name": "好み",
+      "criteria": "自分が使いたいか"
+    }
+  ],
+  "layouts": [
+    {
+      "id": "L01",
+      "name": "左にツリー",
+      "note": "エディタが中央、左に木、右に結果"
+    },
+    {
+      "id": "L02",
+      "name": "上下 2 段",
+      "note": "上にエディタ、下に結果"
+    },
+    {
+      "id": "L03",
+      "name": "タブ",
+      "note": "全部タブで切り替え"
+    }
+  ],
+  "styles": [
+    {
+      "id": "S01",
+      "name": "フラット"
+    },
+    {
+      "id": "S02",
+      "name": "ガラス"
+    }
+  ],
+  "variants": [
+    {
+      "id": "V001",
+      "layout": "L01",
+      "style": "S01",
+      "file": "V001.html",
+      "title": "左にツリー / フラット",
+      "tools": [
+        "editor",
+        "plot"
+      ]
+    },
+    {
+      "id": "V002",
+      "layout": "L01",
+      "style": "S02",
+      "file": "V002.html",
+      "title": "左にツリー / ガラス",
+      "tools": [
+        "editor",
+        "graph"
+      ]
+    },
+    {
+      "id": "V003",
+      "layout": "L02",
+      "style": "S01",
+      "file": "V003.html",
+      "title": "上下 2 段 / フラット",
+      "tools": [
+        "editor",
+        "plot"
+      ]
+    },
+    {
+      "id": "V004",
+      "layout": "L02",
+      "style": "S02",
+      "file": "V004.html",
+      "title": "上下 2 段 / ガラス",
+      "tools": [
+        "editor",
+        "graph"
+      ]
+    },
+    {
+      "id": "V005",
+      "layout": "L03",
+      "style": "S01",
+      "file": "V005.html",
+      "title": "タブ / フラット",
+      "tools": [
+        "editor",
+        "plot"
+      ]
+    },
+    {
+      "id": "V006",
+      "layout": "L03",
+      "style": "S02",
+      "file": "V006.html",
+      "title": "タブ / ガラス",
+      "tools": [
+        "editor",
+        "graph"
+      ]
+    }
+  ]
+}

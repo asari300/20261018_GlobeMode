@@ -132,3 +132,7 @@ curl -s localhost:8080/healthz
 curl -s -H 'content-type: application/json' \
   -d '{"text":"model A Real x(start=1); end A;"}' localhost:8080/api/format
 ```
+
+## 6. 統合のレビュー画面（S389）
+
+この 10 実装と Svelte・Leptos・Dioxus の起動のコマンドと既定の URL は、`src/Astro/review` の「各アプリ」の画面（`src/lib/apps.ts`）にも並べてある（localhost が応答していれば iframe で開く）。同じ画面で UI の見た目の案（`doc/design/variants/`）を見比べて採点する。起動と使い方は [src/Astro/review/README.md](../src/Astro/review/README.md)、決めた理由は [ADR-0042](adr/0042-review-ui-astro-islands.md)。
