@@ -59,7 +59,7 @@ Of the 566 MSL 4.1.0 examples, 369 pass all checks, 13 fail them (model errors o
 
 ## License
 
-Licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) at your option. Unless you explicitly state otherwise, any contribution you intentionally submit for inclusion in the work, as defined in the Apache-2.0 license, will be dual licensed as above, without any additional terms or conditions. How dependencies, Rumoca and the Modelica Standard Library are treated: [doc/licenses.md](doc/licenses.md).
+Licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) at your option. Unless you explicitly state otherwise, any contribution you intentionally submit for inclusion in the work, as defined in the Apache-2.0 license, will be dual licensed as above, without any additional terms or conditions. How dependencies, Rumoca and the Modelica Standard Library are treated: [doc/licenses.md](doc/licenses.md). The framework logos in the footers of the UIs (Svelte, Astro, Streamlit, WebAssembly) are trademarks of their respective projects; GlobeMode is not affiliated with, sponsored by, or endorsed by any of them, and the logos only say what a UI was built with ([doc/licenses.md](doc/licenses.md), section 5). TAURI is a trademark of The Tauri Programme within the Commons Conservancy (https://tauri.app/).
 
 ---
 
@@ -352,4 +352,4 @@ flowchart LR
 | [doc/sessions/](doc/sessions/) | セッションごとの HTML スライドと解説書 |
 | [CLAUDE.md](CLAUDE.md) | このリポジトリでの作業ルール |
 
-ライセンスは MIT OR Apache-2.0。依存を足すときは [doc/licenses.md](doc/licenses.md) の区分に従う。Rumoca（Apache-2.0）は `globe-mode-frontend` と `globe-mode-exec` からだけ使い、OpenModelica は読むだけ（`omc` を別プロセスで呼ぶ照合を除く）。MSL 4.1.0 は取得するだけでコミットしない。
+ライセンスは MIT OR Apache-2.0。依存を足すときは [doc/licenses.md](doc/licenses.md) の区分に従う。Rumoca（Apache-2.0）は `globe-mode-frontend` と `globe-mode-exec` からだけ使い、OpenModelica は読むだけ（`omc` を別プロセスで呼ぶ照合を除く）。MSL 4.1.0 は取得するだけでコミットしない。 各 UI の右下のフレームワークのロゴ（Svelte・Astro・Streamlit・WebAssembly）は各プロジェクトの商標で、GlobeMode は各プロジェクトと提携・後援の関係になく、ロゴは「これで作った」ことを示すだけ（[doc/licenses.md](doc/licenses.md) の 5）。TAURI は The Tauri Programme within the Commons Conservancy の商標（https://tauri.app/）。

@@ -3319,10 +3319,13 @@ def main() -> int:
         expect(fw).to_contain_text("Svelte · wasm")
         assert re.search(r"\d+\.\d+\.\d+", fw.inner_text()), fw.inner_text()
         assert "Svelte" in (fw.get_attribute("title") or "")
+        # S398: 公式のロゴ（Svelte と wasm）が読み込まれ、名前が title・aria-label で読める（Built with。Powered by・公式とは書かない）
+        assert fw.get_attribute("aria-label") == fw.get_attribute("title") and fw.get_attribute("title").startswith("Built with Svelte"), fw.get_attribute("title")
+        assert fw.locator("img").count() == 2 and all(fw.locator("img").nth(i).evaluate("e => e.complete && e.naturalWidth > 0") for i in range(2))
         box, vp = fw.bounding_box(), dark.viewport_size
         assert box["x"] + box["width"] > vp["width"] - 40 and box["y"] + box["height"] > vp["height"] - 40, (box, vp)
         assert contrast(*dark.evaluate("(s) => { const c = getComputedStyle(document.querySelector(s)); return [c.color, c.backgroundColor]; }", "[data-framework]")) >= 4.5
-        print("フレームワークの表示: 右下に Svelte · wasm と版、暗でも読める")
+        print("フレームワークの表示: 右下に Svelte のロゴ・wasm のアイコンと Svelte · wasm と版、暗でも読める")
         dark.close()
         print("ダークモード: OS が暗いと body・エディタ・診断・プロット・graph が暗く、軸の文字が明るく、系列の線とノードが描かれている。明に切り替え（作り直し）ても線とノードが残り、戻り、再読み込みで残り、「OS に合わせる」で暗に戻る")
         # ?smoke=1 で起動すると Decay を検査・実行して GM-SMOKE の 1 行を console に出す（S100。android.yml が logcat で待つ行）
