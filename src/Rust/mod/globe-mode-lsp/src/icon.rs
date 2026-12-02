@@ -111,7 +111,7 @@ mod tests {
             )
         };
         assert_eq!(dynamic(200_000), (json!({}), json!(1)));
-        let (d, dropped) = dynamic(900);
+        let (d, dropped) = dynamic(200);
         assert_eq!((d["fill"].is_array(), dropped), (true, json!(0)));
     }
 }

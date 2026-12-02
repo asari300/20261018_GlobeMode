@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### 修正（監査の issue）
+
+- S392: 3 回目の監査の issue 5 件を 1 件ずつ再現して直した。#169 `DynamicSelect` の式に 500 トークンの上限（`1+1+…` の長い鎖で `globe lsp` がスタックあふれで落ちていた。超えたら静的な値で、MSL の 106 個は全部読める）。#171 `dynamic.ts` の `String(…)` の桁数・長さを丸め、評価の例外は静的な値に戻す。#170 補完の `word_before` を文字の境界で切る（全角空白・絵文字の直後の panic）。#173 相対の `--library` を絶対パスにして持ち、references が同じ場所を 2 回返さない。#182 閉じた文書の salsa の入力を使い回す。
+
 ### UI
 
 - S388: 全 UI で明 / 暗 / OS に合わせる の切り替え。整形・lint のウェブアプリの 8 画面（axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam wisp・Astro）に右下の切り替えを足し（既定は OS に合わせる、選択は localStorage）、配色を Svelte の `theme.css` に揃えた。Leptos・Dioxus は選択を再読み込みで残す。marimo は利用者の設定画面の明・暗に任せる（既定は marimo の light。S390 で `pyproject.toml` の `theme = "system"` を外した。プロジェクトの設定は利用者の設定より強く、選んだ明・暗が効かなくなるため）。anywidget のプロットの軸の文字はノートブックの文字色。各 UI の右下にフレームワークの名前（と分かれば版）を出す。アイコンは公式のロゴでなく自作の頭文字（[web-apps.md](doc/web-apps.md) の 2.1）。
