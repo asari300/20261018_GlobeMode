@@ -171,7 +171,7 @@ fn unpack(file: std::fs::File, root: &Path, budget: &mut u64) -> Result<()> {
 impl Fmu {
     /// 一時ディレクトリに展開する。まだ何も実行しない。
     pub fn open(path: &Path) -> Result<Fmu> {
-        Fmu::open_budgeted(path, &mut MAX_UNPACKED)
+        Fmu::open_budgeted(path, &mut { MAX_UNPACKED })
     }
 
     /// [`Fmu::open`]。展開してよい残りの量 `budget` を共有する（#175）。
@@ -188,7 +188,7 @@ impl Fmu {
     /// 渡された（空の）ディレクトリに展開する。drop しても消さない。ワーカーが kill・クラッシュで終わっても残らないよう、
     /// 親が作って後始末する展開先を子に渡すための入口（#49。[`WorkerRequest::work_dir`]）。
     pub fn open_in(path: &Path, root: &Path) -> Result<Fmu> {
-        Fmu::open_in_budgeted(path, root, &mut MAX_UNPACKED)
+        Fmu::open_in_budgeted(path, root, &mut { MAX_UNPACKED })
     }
 
     /// [`Fmu::open_in`]。展開してよい残りの量 `budget` を共有する（#175）。
