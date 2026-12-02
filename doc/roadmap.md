@@ -1264,6 +1264,10 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
 - **現状のまとめと今後の WP の順を書いた**（[プラン](plan/2026-11-26-status-and-next-plan.md)）。
   - 持ち越し: 保留の 9 件（WP-A1 ウェブアプリ 8 実装の食い違いほか、WP-A2 出力の上限を「点数 × 列」にほか）、`omc-compare` の `--library`・`--package`（WP-B1）、全体検査の取り直し（WP-C）。
 
+### S391（CI の不安定 2 件、2026-12-02）で済んだこと
+
+- **vscode.yml の macOS の「時間切れ: パネルの描画」と、ci.yml の `review` の `ERR_CONNECTION_REFUSED` を直した**（[解説書](sessions/S391-ci-flakes/解説書.md)）。側のパネルの webview が `ready` を送り、拡張が `show` を送り直す。review の試験は、配った origin の外の localhost への読み込みの失敗を数えない。
+
 ### S389（UI の見た目のレビュー、2026-12-02）で済んだこと
 
 - **見た目の案と各 UI を 1 画面で見比べて採点する `src/Astro/review` を作った**（[解説書](sessions/S389-astro-review/解説書.md)、[ADR-0042](adr/0042-review-ui-astro-islands.md)）。Astro の静的サイトで、島は Svelte だけ。一覧（`client:visible` のサムネイル、絞り込み・並べ替え）、1 案（明暗・幅 3 種・←→・数字キー）、見比べ（2〜4 案）、2 段の採点、集計、各アプリ。採点は localStorage と `scoring.md`・JSON の往復。見本の 6 案（`tests/fixtures`）で Node の試験 8 本と Playwright 1 本が通る。CI はジョブ `review`、`ci_plan.py` の出力 `review`（ASTRO_FILES は `src/Astro/fmt/*` に狭めた）。
