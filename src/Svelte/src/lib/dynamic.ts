@@ -18,14 +18,15 @@ const MATH: Record<string, (x: number) => number> = { abs: Math.abs, sign: Math.
 
 /** Modelica の `String(x, significantDigits = d, minimumLength = m, leftJustified = l)`（d の既定 6。%g と同じく末尾の 0 を落とす。d = 0 は整数） */
 export function modelicaString(x: number, named: Record<string, V> = {}): string {
-  const d = named.significantDigits === undefined ? 6 : n(named.significantDigits);
+  // toFixed・toExponential は 0〜100 桁までなので桁数を丸める（S392）
+  const d = named.significantDigits === undefined ? 6 : Math.min(n(named.significantDigits), 90);
   let s: string;
   if (d <= 0 || Number.isInteger(x) && Math.abs(x) < 1e15) s = String(Math.round(x));
   else {
     const e = x === 0 ? 0 : Math.floor(Math.log10(Math.abs(x)));
     s = e < -4 || e >= d ? x.toExponential(Math.max(0, d - 1)).replace(/\.?0+e/, "e") : x.toFixed(Math.max(0, d - 1 - e)).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
   }
-  const m = named.minimumLength === undefined ? 0 : n(named.minimumLength);
+  const m = named.minimumLength === undefined ? 0 : Math.min(n(named.minimumLength), 200); // padEnd に 1e9 を渡さない
   return named.leftJustified === false ? s.padStart(m) : s.padEnd(m);
 }
 
@@ -72,13 +73,12 @@ function ev(e: unknown, get: Lookup): V {
   return miss();
 }
 
-/** 式を評価する。結果に無い変数・型の合わない値なら undefined（静的な値のまま） */
+/** 式を評価する。結果に無い変数・型の合わない値・評価の例外（深すぎる木の RangeError など）は undefined（静的な値のまま。S392） */
 export function evaluate(e: DynExpr, get: Lookup): V | undefined {
   try {
     return ev(e, get);
-  } catch (x) {
-    if (x instanceof Miss) return undefined;
-    throw x;
+  } catch {
+    return undefined;
   }
 }
 
