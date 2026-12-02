@@ -118,13 +118,32 @@ pub fn solvers() -> &'static [SolverEntry] {
     SOLVERS
 }
 
+/// 整形の `indent`（1 段の空白の数）の上限。ウェブアプリの 8 実装と同じ 0〜16（#177）。
+pub const MAX_FORMAT_INDENT: usize = 16;
+/// 整形の `width`（行幅）の範囲。ウェブアプリの 8 実装と同じ 1〜1000（#177）。
+pub const FORMAT_WIDTH: std::ops::RangeInclusive<usize> = 1..=1000;
+
+/// 整形の `indent`・`width` が範囲内か確かめる。範囲外は理由の文言（`" ".repeat(巨大な数)` で abort しない。#177）。
+pub fn check_format_range(indent: usize, width: usize) -> Result<(), String> {
+    if indent > MAX_FORMAT_INDENT || !FORMAT_WIDTH.contains(&width) {
+        return Err(format!(
+            "indent は 0〜{MAX_FORMAT_INDENT}、width は {}〜{} の整数で指定する（indent = {indent}、width = {width}）",
+            FORMAT_WIDTH.start(),
+            FORMAT_WIDTH.end()
+        ));
+    }
+    Ok(())
+}
+
 /// 本文を整形する（S111。wasm の `format` と同じ形）。文法が壊れていれば `Err`（理由）で、本文は変えない。
+/// `indent` が 0〜16 の外でも `Err`（#177）。
 pub fn format(text: &str, indent: usize, insert_origin: bool) -> Result<String, String> {
     let options = globe_mode_fmt::Options {
         indent,
         insert_origin,
         ..globe_mode_fmt::Options::default()
     };
+    check_format_range(options.indent, options.width)?;
     globe_mode_fmt::format(text, &options).map_err(|e| e.to_string())
 }
 
@@ -1618,6 +1637,20 @@ fn library_error(path: &Path, why: &str) -> Diagnostic {
 mod tests {
     use super::*;
     use globe_mode_ir::{Trajectory, TrajectoryVariable, VariableRole};
+
+    /// #177: `indent` が 0〜16 の外なら、`" ".repeat(巨大な数)` で abort せず誤りにする
+    #[test]
+    fn format_refuses_an_out_of_range_indent() {
+        let src = "model A Real x; end A;";
+        assert!(format(src, 16, false).is_ok());
+        for indent in [17, usize::MAX, 1 << 40] {
+            let e = format(src, indent, false).unwrap_err();
+            assert!(e.contains("indent は 0〜16"), "{e}");
+        }
+        assert!(check_format_range(2, 0).is_err());
+        assert!(check_format_range(2, 1001).is_err());
+        assert!(check_format_range(0, 1).is_ok());
+    }
 
     /// #13: 変数の長さが時刻と違う時系列は、CSV にできない理由を返す（黙って捨てない）
     #[test]

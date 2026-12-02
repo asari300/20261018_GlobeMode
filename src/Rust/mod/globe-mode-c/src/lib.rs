@@ -604,6 +604,9 @@ mod tests {
                 "{f}"
             );
             assert!(take(gm_format(c"model Decay".as_ptr(), 2, 0))["error"].is_string());
+            // #177: 巨大な indent は abort せず誤りにする
+            let big = take(gm_format(c"model A Real x; end A;".as_ptr(), u32::MAX, 0));
+            assert!(big["error"].as_str().unwrap().contains("indent"), "{big}");
             assert!(take(gm_lint(c"model Decay Real x; end Decay;".as_ptr())).is_array());
             // S191: 読み取りの口と summary
             assert_eq!(

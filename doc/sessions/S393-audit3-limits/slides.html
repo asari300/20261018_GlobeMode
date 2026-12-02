@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S393 3 回目の監査の上限の修正 — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S393 3 回目の監査の上限の修正">
+
+<section class="slide" id="S01">
+  <span class="tag">S393 · 2026-12-02 · P8</span>
+  <h1>3 回目の監査: 上限の 4 件</h1>
+  <p class="lead">issue #174〜#177 を 1 件ずつ再現して直した</p>
+  <div class="big">上限が<b>掛け算</b>になっていなかった</div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">決定と理由</span>
+  <h1>#174 出力は点数 × 列で数える</h1>
+  <ul>
+    <li>点数だけ（1e7）を見ていたので、変数 300 個で 24 GB を確保しようとした</li>
+    <li>上限は <b>2e8 セル</b>（約 1.6 GB）。実行の前に GM-E10004</li>
+    <li>根拠: MSL の最大は IMC_Conveyor の 9.8e7 セル（20 万点 × 490 列）。その約 2 倍</li>
+    <li>FMI Import も同じ値（出力の数を掛ける）</li>
+  </ul>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">決定と理由</span>
+  <h1>#175 展開の上限は全部品で 1 つ</h1>
+  <ul>
+    <li>2 GiB が FMU ごとだったので、同じ FMU を 10 部品が指すと 20 GiB を書いた</li>
+    <li>残りの量を 1 つ持ち、部品ごとに減らす（使い回しは危ない: 同じライブラリの二重読み込み）</li>
+  </ul>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">決定と理由</span>
+  <h1>#177 整形の範囲と #176 Python</h1>
+  <table>
+    <tr><th>項目</th><th>直し</th></tr>
+    <tr><td>indent</td><td>0〜16（facade・CLI）</td></tr>
+    <tr><td>width</td><td>1〜1000（CLI）</td></tr>
+    <tr><td>max_order の型違い</td><td>SettingsError</td></tr>
+    <tr><td>solvers の文字列 1 つ</td><td>1 要素のリスト</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">次回</span>
+  <h1>持ち越し</h1>
+  <ul>
+    <li><code>.ssp</code> 自体の展開（2 GiB）と部品の展開は別の枠のまま</li>
+    <li>列の数は DAE の見積もり（パラメータ・定数を除く）。実際の列と少し違いうる</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

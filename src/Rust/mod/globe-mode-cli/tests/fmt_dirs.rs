@@ -283,3 +283,25 @@ fn fmt_writes_through_a_temp_file_and_keeps_mode_and_symlink() {
     }
     fs::remove_dir_all(&d).unwrap();
 }
+
+/// #177: `--indent`・`--width` が範囲（0〜16、1〜1000）の外なら、巨大な確保で abort せず終了コード 2
+#[test]
+fn fmt_refuses_an_out_of_range_indent_or_width() {
+    let d = tree("range");
+    for args in [
+        ["fmt", "--indent", "17", "a.mo"],
+        ["fmt", "--indent", "1000000000000", "a.mo"],
+        ["fmt", "--width", "0", "a.mo"],
+        ["fmt", "--width", "1001", "a.mo"],
+    ] {
+        let o = globe(&d, &args);
+        assert_eq!(o.status.code(), Some(2), "{args:?}");
+        assert!(String::from_utf8_lossy(&o.stderr).contains("indent は 0〜16"));
+    }
+    assert_eq!(fs::read_to_string(d.join("a.mo")).unwrap(), MESSY);
+    assert!(
+        globe(&d, &["fmt", "--indent", "16", "--width", "1000", "a.mo"])
+            .status
+            .success()
+    );
+}

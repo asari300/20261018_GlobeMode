@@ -1177,3 +1177,33 @@ fn external_builtin_math_functions_run() {
         assert_close(last(&run, "w"), 1.0f64.atan2(2.0), 1e-9, "w(1)");
     }
 }
+
+/// #174: 点数だけなら上限（1e7）の内側でも、点数 × 列（変数の数）が上限を超える設定は、実行の前に GM-E10004 で断る
+#[test]
+fn points_times_columns_over_the_cap_are_refused_before_running() {
+    let text = "model Wide\n  Real x[100](each start = 1);\nequation\n  der(x) = -x;\nend Wide;\n";
+    let model = Checker::new(&[])
+        .unwrap()
+        .compile_retaining(
+            &[Source {
+                name: "wide.mo",
+                text,
+            }],
+            "Wide",
+        )
+        .unwrap();
+    assert!(model.output_column_count() >= 100);
+    let requested = SimSettings {
+        stop_time: Some(5e6),
+        interval: Some(1.0), // 5e6 点 × 100 列以上
+        ..SimSettings::default()
+    };
+    let report = run(&model, &requested);
+    assert!(report.run.is_none());
+    let d = report
+        .diagnostics
+        .iter()
+        .find(|d| d.code == codes::EXPERIMENT_INVALID)
+        .unwrap_or_else(|| panic!("{:#?}", report.diagnostics));
+    assert!(d.message.contains("セル"), "{}", d.message);
+}

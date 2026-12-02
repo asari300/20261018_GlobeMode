@@ -17,6 +17,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - S387: UI デザインの案 100 種（配置 10 × スタイル 10。静的な HTML で明暗の切り替えつき）と、評価の軸 10 本の採点表、各アプリへ写す準備を `doc/design/` に置いた。アプリの見た目はまだ変えていない（採点のあとに写す）。
 
+### 3 回目の監査の修正（上限）
+
+- S393: 3 回目の監査の issue #174〜#177 を 1 件ずつ直した（各修正に直す前なら落ちる試験を足し、依存の追加なし）。**挙動が変わる点**: (1) 出力の点数 × 列（変数の数）が 2e8 セル（約 1.6 GB）を超える設定は、実行の前に GM-E10004 で断る（これまでは点数 1e7 だけを見ていて、変数 300 個 × 1e7 点で 24 GB を確保しようとした。#174）。上限は MSL 4.1.0 でいちばん大きい例題 `Electrical.Machines.Examples.InductionMachines.IMC_Conveyor`（20 万点 × 490 列 = 9.8e7 セル）の約 2 倍で、MSL の例題は今までどおり通る。FMI Import（`globe fmu run`・`spec.json`・`.ssp`）も同じ値で、出力の数を掛けて断る。実行系に `CompiledModel::output_column_count`、設定に `globe_mode_sim::settings::output_cells_problem` を足した。(2) `spec.json`・`.ssp` のコシミュレーションで、展開してよい量（2 GiB）は FMU ごとでなく全部品で 1 つ。同じ FMU を 10 部品が指しても書くのは 2 GiB まで（#175。`.ssp` 自体の展開は別に 2 GiB）。(3) 整形の `indent` が 0〜16、`width` が 1〜1000 の外なら、C の `gm_format`・Elixir の NIF・Python の `format` は各言語の誤り（`Err`・`SourceError`）にし、`globe fmt` は `--indent`・`--width`・`globe-mode.toml` のどれでも終了コード 2 で断る（これまでは巨大な値で abort し、NIF は BEAM ごと落ちた。#177）。(4) Python の `simulate` の `max_order` の型違い（文字列・小数・bool）は `KeyError` でなく `SettingsError`、`simulate_many` の `solvers` は文字列 1 つなら 1 要素のリスト（`list("bdf")` で 1 文字ずつに割れていた。#176）。
+
 ### UI のレビュー画面
 
 - S389: UI の見た目のレビュー画面 `src/Astro/review` を足した（Astro の静的サイト。操作のある部品だけ Svelte の島）。見た目の案（`doc/design/variants/`）の一覧・1 案（明暗・画面幅・←→・数字キーで採点）・見比べ・2 段の採点（配置 3 つ → スタイル）・集計と、各 UI（Svelte・Leptos・Dioxus・整形のウェブアプリ群）の起動のコマンドと URL。採点は localStorage に持ち、`scoring.md`・JSON で書き出し・読み込み。案の iframe は `sandbox="allow-scripts"` だけ。`mise run review:dev|build|test`、CI のジョブ `review`。依存は `@astrojs/svelte`・`svelte`・`typescript`（dev）。[ADR-0042](doc/adr/0042-review-ui-astro-islands.md)。

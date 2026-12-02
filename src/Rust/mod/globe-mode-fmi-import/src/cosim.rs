@@ -84,6 +84,16 @@ pub fn run_cosim_with(
     work_dir: Option<&Path>,
     progress: &mut dyn FnMut(f64),
 ) -> Result<CsRun> {
+    run_cosim_budgeted(spec, work_dir, progress, crate::MAX_UNPACKED)
+}
+
+/// [`run_cosim_with`]。展開してよい量の合計 `unpack_budget` を引数にしたもの（試験が小さい値で試す）。
+fn run_cosim_budgeted(
+    spec: &CosimSpec,
+    work_dir: Option<&Path>,
+    progress: &mut dyn FnMut(f64),
+    unpack_budget: u64,
+) -> Result<CsRun> {
     let start = spec.start_time.unwrap_or(0.0);
     let (stop, step) = (spec.stop_time, spec.step);
     if stop.partial_cmp(&start) != Some(std::cmp::Ordering::Greater) {
@@ -98,6 +108,8 @@ pub fn run_cosim_with(
         return Err(Error::Fmu("`fmus` が空".into()));
     }
     let mut fmus = Vec::new();
+    // 展開してよい量は全部品で 1 つ（同じ FMU を何部品が指しても、書く量が部品の数倍にならない。#175）
+    let mut budget = unpack_budget;
     for (name, path) in &spec.fmus {
         if !valid_fmu_path(name) {
             return Err(Error::Fmu(format!(
@@ -108,9 +120,9 @@ pub fn run_cosim_with(
             Some(dir) => {
                 let d = dir.join(name);
                 std::fs::create_dir_all(&d).map_err(crate::io)?;
-                Fmu::open_in(path, &d)?
+                Fmu::open_in_budgeted(path, &d, &mut budget)?
             }
-            None => Fmu::open(path)?,
+            None => Fmu::open_budgeted(path, &mut budget)?,
         });
     }
     // 集める列（各 FMU の Float64 の出力）と結線の解決。実行の前に型・向きを断る
@@ -163,6 +175,9 @@ pub fn run_cosim_with(
             kind: sk,
         });
     }
+    let columns =
+        outs.iter().map(Vec::len).sum::<usize>() + extra.iter().map(Vec::len).sum::<usize>();
+    crate::check_grid_cells(n, columns)?;
     // 初期値（初期化の前に設定する。実行の前に型と値を断る）
     let mut starts = Vec::new(); // (FMU, value reference, 型, 値)
     for (key, &value) in &spec.start {
@@ -329,5 +344,48 @@ fn put(inst: &mut dyn FmuCs, kind: Kind, vr: u32, v: f64) -> Result<()> {
         Kind::Real => inst.set_real(&[vr], &[v]),
         Kind::Int => inst.set_int(&[vr], &[v as i32]),
         Kind::Bool => inst.set_bool(&[vr], &[v != 0.0]),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+
+    /// #175: 展開してよい量は全部品で 1 つ。同じ FMU を 3 部品が指すと、1 つずつなら収まる量でも 2 つ目で断る
+    #[test]
+    fn the_unpack_budget_is_shared_by_all_parts() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.fmu");
+        let mut w = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+        let o = zip::write::SimpleFileOptions::default();
+        w.start_file("modelDescription.xml", o).unwrap();
+        w.write_all(
+            br#"<fmiModelDescription fmiVersion="2.0" modelName="M" guid="{1}"><CoSimulation modelIdentifier="M"/><ModelVariables/></fmiModelDescription>"#,
+        )
+        .unwrap();
+        w.start_file("pad.bin", o).unwrap();
+        w.write_all(&[0u8; 6000]).unwrap();
+        w.finish().unwrap();
+        let spec = |n: usize| CosimSpec {
+            fmus: (0..n).map(|i| (format!("p{i}"), path.clone())).collect(),
+            stop_time: 1.0,
+            step: 0.1,
+            ..Default::default()
+        };
+        // 1 部品なら 10 KB に収まるので、展開は通り、FMU のライブラリが無いことで止まる
+        let e = run_cosim_budgeted(&spec(1), None, &mut |_| {}, 10_000).unwrap_err();
+        assert!(!matches!(e, Error::Zip(_)), "{e}");
+        let e = run_cosim_budgeted(&spec(3), None, &mut |_| {}, 10_000).unwrap_err();
+        assert!(matches!(e, Error::Zip(_)), "{e}");
+    }
+
+    /// #174: 点数 × 列が上限を超えたら、点数だけなら通る刻みでも断る
+    #[test]
+    fn points_times_columns_are_capped() {
+        let n = crate::grid_points(0.0, 1.0, 1e-6).unwrap();
+        assert!(crate::check_grid_cells(n, 10).is_ok());
+        let e = crate::check_grid_cells(n, 300).unwrap_err();
+        assert!(e.to_string().contains("--step"), "{e}");
     }
 }

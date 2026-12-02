@@ -36,7 +36,11 @@ impl Ssp {
     /// `stop_time`・`step` が `None` なら、終了時刻は `DefaultExperiment`（無ければ誤り）、刻みは Annotation（S274）か (終了 - 開始) / 100。
     pub fn open(path: &Path, stop_time: Option<f64>, step: Option<f64>) -> Result<Ssp> {
         let dir = tempfile::tempdir().map_err(io)?;
-        unpack(std::fs::File::open(path).map_err(io)?, dir.path())?;
+        unpack(
+            std::fs::File::open(path).map_err(io)?,
+            dir.path(),
+            &mut crate::MAX_UNPACKED,
+        )?;
         let ssd = read_xml_file(&dir.path().join("SystemStructure.ssd"))
             .map_err(|e| Error::Ssp(format!("SystemStructure.ssd を読めない: {e}")))?;
         let ssd = parse_ssd(&ssd).map_err(Error::Ssp)?;

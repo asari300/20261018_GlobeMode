@@ -131,6 +131,8 @@ def _coerce(value: Any, sample: Any) -> Any:
         return _BAD if _BAD in nums.values() else nums
     if isinstance(sample, float):
         return _number(value)
+    if isinstance(sample, int):  # bool は int の部分型だが整数としては受けない。numpy の整数は int にする
+        return int(value) if isinstance(value, numbers.Integral) and not isinstance(value, bool) else _BAD
     return value if isinstance(value, type(sample)) else _BAD
 
 
@@ -144,7 +146,7 @@ def _settings_json(settings: Mapping[str, Any]) -> str:
             continue
         out[key] = _coerce(value, _SAMPLE[key])
         if out[key] is _BAD:
-            want = {float: "数値（有限）", str: "文字列", dict: "名前（文字列）から数値（有限）への dict"}[type(_SAMPLE[key])]
+            want = {float: "数値（有限）", int: "整数", str: "文字列", dict: "名前（文字列）から数値（有限）への dict"}[type(_SAMPLE[key])]
             raise SettingsError(f"設定 {key} は{want} のはずが {value!r}（{type(value).__name__}）")
     return json.dumps(out)
 
@@ -328,7 +330,7 @@ class Workspace:
     def simulate_many(
         self,
         model: str,
-        solvers: Iterable[str],
+        solvers: str | Iterable[str],
         *,
         parallel: bool = False,
         compare: int | Mapping[str, Any] | None = None,
@@ -338,7 +340,7 @@ class Workspace:
     ) -> dict[str, Any]:
         """複数のソルバで同じモデルを回し、必要なら結果を比べる（S322、ADR-0040）。設定（`tolerance`・`max_order` を含む）は全部に同じものを渡す。
 
-        `solvers` は 1〜16 個の名前（重複は不可。`settings` の `solver` は使わない）。`parallel=True` は同じコンパイル結果を共有する
+        `solvers` は 1〜16 個の名前（1 つなら文字列でもよい。重複は不可。`settings` の `solver` は使わない）。`parallel=True` は同じコンパイル結果を共有する
         スレッドで最大 4 本を同時に回す（既定は 1 つずつ）。`compare` は整数 n（閾値 10^-n の管の幅。1〜15）か
         `{"threshold_exp": n, "reference": "bdf"}`（基準は省略すると最初に成功した実行）。全部が終わってから比べる。
 
@@ -352,7 +354,7 @@ class Workspace:
             res = ws.simulate_many("RC", ["bdf", "esdirk34", "radau5"], tolerance=1e-9, compare=6, parallel=True)
             res["comparison"]["passed"]
         """
-        request: dict[str, Any] = {"model": model, "solvers": list(solvers), "parallel": parallel, "force": force,
+        request: dict[str, Any] = {"model": model, "solvers": [solvers] if isinstance(solvers, str) else list(solvers), "parallel": parallel, "force": force,
                                    "settings": json.loads(_settings_json(settings))}
         if compare is not None:
             request["compare"] = {"threshold_exp": compare} if isinstance(compare, int) and not isinstance(compare, bool) else dict(compare)
