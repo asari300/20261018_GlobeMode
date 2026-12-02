@@ -101,9 +101,14 @@ mod tests {
     fn a_very_long_sum_is_dropped_to_the_static_value() {
         let dynamic = |n: usize| {
             let sum = vec!["1"; n].join("+");
-            let src = format!("model T\n annotation(Icon(graphics = {{Rectangle(extent = {{{{0, 0}}, {{1, 1}}}}, fillColor = DynamicSelect({{1, 2, 3}}, {{{sum}, 2, 3}}))}}));\nend T;\n");
+            let src = format!(
+                "model T\n annotation(Icon(graphics = {{Rectangle(extent = {{{{0, 0}}, {{1, 1}}}}, fillColor = DynamicSelect({{1, 2, 3}}, {{{sum}, 2, 3}}))}}));\nend T;\n"
+            );
             let v = icon("", Some((&src, 2, 1)), &|_| None);
-            (v["shapes"][0]["dynamic"].clone(), v["shapes"][0]["dynamicDropped"].clone())
+            (
+                v["shapes"][0]["dynamic"].clone(),
+                v["shapes"][0]["dynamicDropped"].clone(),
+            )
         };
         assert_eq!(dynamic(200_000), (json!({}), json!(1)));
         let (d, dropped) = dynamic(900);

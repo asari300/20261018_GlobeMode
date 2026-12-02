@@ -19,14 +19,22 @@ fn relative_library_inside_the_root_is_not_listed_twice() {
     std::fs::create_dir_all(root.join("lib")).unwrap();
     let defs = "model Base\n  Real x;\nend Base;\n";
     std::fs::write(root.join("Defs.mo"), defs).unwrap();
-    std::fs::write(root.join("lib/L.mo"), "model LibUser\n  Base z;\nend LibUser;\n").unwrap();
+    std::fs::write(
+        root.join("lib/L.mo"),
+        "model LibUser\n  Base z;\nend LibUser;\n",
+    )
+    .unwrap();
     let mut s = Server::new(&[rel.join("lib")]).unwrap();
     s.handle(json!({"id": 0, "method": "initialize", "params": {"rootUri": uri(&root)}}));
     let defs_uri = uri(&root.join("Defs.mo"));
-    s.handle(json!({"method": "textDocument/didOpen", "params": {"textDocument": {
-        "uri": defs_uri, "languageId": "modelica", "version": 1, "text": defs}}}));
-    let r = s.handle(json!({"id": 1, "method": "textDocument/references", "params": {
-        "textDocument": {"uri": defs_uri}, "position": {"line": 0, "character": 7}}}));
+    s.handle(
+        json!({"method": "textDocument/didOpen", "params": {"textDocument": {
+        "uri": defs_uri, "languageId": "modelica", "version": 1, "text": defs}}}),
+    );
+    let r = s.handle(
+        json!({"id": 1, "method": "textDocument/references", "params": {
+        "textDocument": {"uri": defs_uri}, "position": {"line": 0, "character": 7}}}),
+    );
     let hits: Vec<String> = r[0]["result"]
         .as_array()
         .unwrap()

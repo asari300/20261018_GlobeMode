@@ -370,6 +370,10 @@ mod tests {
         }
         let ok = vec!["1"; 1000].join("+");
         assert!(p(&ok).is_some(), "1000 項（1999 トークン）は読める");
-        assert_eq!(p(&format!("{ok}+1+1")), None, "2000 トークンを超えると読めない");
+        assert_eq!(
+            p(&format!("{ok}+1+1")),
+            None,
+            "2000 トークンを超えると読めない"
+        );
     }
 }
