@@ -79,6 +79,8 @@ window.addEventListener("message", (e) => {
   else if (e.data?.type === "edited") pending.get(e.data.id)?.(e.data.ok === true), pending.delete(e.data.id);
 });
 
+vscode.postMessage({ type: "ready" }); // 受け口（上の message）ができた。拡張はここで show を送り直す（S391）
+
 // 部品のドラッグ移動と結線（S264）。Svelte の DiagramView と同じ diagram-drag.ts。図（svg）は show のたびに作り直すので、受けるのは外側の #diagram
 const dnd = diagramDrag(() => $("diagram").querySelector("svg"), {
   onMove: (part, dx, dy) => ask({ type: "move", part, dx, dy }),

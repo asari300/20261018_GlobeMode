@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S391 CI の不安定 2 件 — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S391 CI の不安定 2 件">
+
+<section class="slide" id="S01">
+  <span class="tag">S391 · 2026-12-02 · CI</span>
+  <h1>CI の不安定 2 件を直す</h1>
+  <p class="lead">vscode.yml の macOS と、ci.yml のジョブ <code>review</code></p>
+  <div class="big">どちらも「早すぎる」「探る要求の失敗」という<b>正常な動き</b>が原因</div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">決定と理由</span>
+  <h1>macOS の「時間切れ: パネルの描画」</h1>
+  <ul>
+    <li>成功した run は VS Code 1.148.0、失敗は 1.149.0。1.149 の webview の変更はリリースノートに無い</li>
+    <li>成功時は 0.5 秒で描く。失敗時は 90 秒待っても描かない（遅いのでなく、<code>show</code> が届いていない）</li>
+    <li>拡張は 300 ms 後に <code>postMessage</code> するだけ。webview が受け口を作る前だと失われ、再送の機会が無い</li>
+    <li>直し: webview が受け口を作ってから <code>ready</code> を送り、拡張が引き直して <code>show</code> を送り直す</li>
+  </ul>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">決定と理由</span>
+  <h1>ci.yml の review の ERR_CONNECTION_REFUSED</h1>
+  <ul>
+    <li><code>/apps/</code> は localhost の各ポートへ no-cors の fetch を打ち、応答しないアプリを「未起動」にする</li>
+    <li>Chromium はその失敗を <code>Failed to load resource</code> の console error に出す（ページの JS から消せない）</li>
+    <li>試験は、配った origin の外の localhost への失敗だけ数えない。ほかの error は今までどおり数える</li>
+    <li>探る要求がすべて終わるまで待ち、失敗の出力を毎回通す</li>
+  </ul>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">再現手順</span>
+  <h1>確かめ方</h1>
+  <ul>
+    <li><code>mise run review:test</code> を 5 回続けて通した</li>
+    <li><code>pnpm test</code>（拡張）に ready の試験を足した</li>
+    <li><code>gh workflow run vscode.yml --ref feature/s391-ci-flakes</code> を 2 回（結果は<a href="解説書.md">解説書</a>）</li>
+  </ul>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">次回</span>
+  <h1>持ち越し</h1>
+  <ul>
+    <li>ready でも macOS が落ちるなら、時間切れの診断（visible・ready・target・state）で原因を絞る</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

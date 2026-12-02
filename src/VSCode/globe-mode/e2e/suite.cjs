@@ -66,7 +66,9 @@ const cases = {
     const { panel } = await ext.activate();
     await vscode.commands.executeCommand("globeMode.panel.focus"); // ビューを開く（webview が resolve される）
     // webview の DOM は拡張ホストから見えないので、描き終えた数を webview が送ってくる（panel.state）
-    const st = await until("パネルの描画", () => panel.state?.parts === 7 && panel.state);
+    const st = await until("パネルの描画", () => panel.state?.parts === 7 && panel.state).catch((e) => {
+      throw new Error(`${e.message}（visible=${panel.view?.visible}, ready=${panel.ready}, target=${panel.target?.class}, state=${JSON.stringify(panel.state)}）`); // S391: 落ちたときの手掛かり
+    });
     assert.equal(st.class, "ChuaCircuit", JSON.stringify(st));
     assert.ok(st.icon === false, "ChuaCircuit にアイコンは無い");
     // 部品のクリックは reveal(宣言の行) になる。カーソルがその行へ動く

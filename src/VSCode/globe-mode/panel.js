@@ -12,6 +12,7 @@ class Panel {
     this.getClient = getClient;
     this.seq = 0;
     this.ui = vscode.window; // QuickPick・InputBox・通知（e2e が差し替える）
+    this.ready = 0; // webview が「受け口ができた」と知らせた回数（e2e が時間切れのときに見る）
     this.state = null; // webview が描き終えたあとの数（e2e が見る。webview の DOM は拡張ホストから見えない）
   }
 
@@ -58,6 +59,7 @@ table { border-collapse: collapse; } td, th { border: 1px solid var(--vscode-pan
   handle(m) {
     if (m?.type === "reveal" && Number.isInteger(m.line)) void this.reveal(m.line);
     else if (m?.type === "rendered") this.state = m;
+    else if (m?.type === "ready") (this.ready++, void this.refresh()); // S391: webview の受け口ができた。それ以前に postMessage した show は失われうる（macOS の VS Code 1.149 で描画されなかった）ので引き直す
     else if (m?.type === "params") return this.editParams(parseParams(m));
     else if (["move", "connect", "deletePart", "deleteConnect", "moveWaypoint", "addWaypoint"].includes(m?.type)) return this.edit(parseEdit(m));
   }
