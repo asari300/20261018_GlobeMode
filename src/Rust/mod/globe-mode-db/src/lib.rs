@@ -44,7 +44,7 @@
 
 mod deps;
 
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -535,6 +535,8 @@ pub struct GlobeDb {
     /// `executed` に積むか（[`GlobeDb::record_executed`]）。既定は積まない
     recording: Arc<AtomicBool>,
     files: BTreeMap<String, SourceFile>,
+    /// `remove_file` で外した入力（本文は空）。同じパスを足し直すとき使い回す（salsa は入力を捨てられない。#182）
+    retired: HashMap<String, SourceFile>,
     workspace: Option<Workspace>,
     /// salsa の外の検査器（中の Rumoca の Session は共有される）
     checker: Checker,
@@ -627,6 +629,7 @@ impl GlobeDb {
             executed,
             recording,
             files: BTreeMap::new(),
+            retired: HashMap::new(),
             workspace: None,
             checker,
             library: None,
@@ -656,7 +659,13 @@ impl GlobeDb {
             file.set_text(self).to(text);
             return;
         }
-        let file = SourceFile::new(self, path.to_string(), text);
+        let file = match self.retired.remove(path) {
+            Some(file) => {
+                file.set_text(self).to(text);
+                file
+            }
+            None => SourceFile::new(self, path.to_string(), text),
+        };
         self.files.insert(path.to_string(), file);
         let files: Vec<SourceFile> = self.files.values().copied().collect();
         match self.workspace {
@@ -672,9 +681,11 @@ impl GlobeDb {
     /// `check` が Session に残した文書なら、検査器からも取り除く。
     pub fn remove_file(&mut self, path: &str) -> bool {
         let path = &normalize_path(path);
-        if self.files.remove(path).is_none() {
+        let Some(file) = self.files.remove(path) else {
             return false;
-        }
+        };
+        file.set_text(self).to(String::new()); // 本文は手放し、入力は retired に残す（#182）
+        self.retired.insert(path.clone(), file);
         self.checker.document_changed(path, None);
         let files: Vec<SourceFile> = self.files.values().copied().collect();
         if let Some(ws) = self.workspace {
@@ -1067,5 +1078,22 @@ mod tests {
         assert!(db.class_index().get("P.B").is_some());
         assert!(db.class_index().get("P.A").is_none());
         assert!(db.outline("lib\\P\\A.mo").is_some());
+    }
+
+    /// #182: 閉じて開き直しても salsa の入力を増やさず、同じ入力を使い回す（本文は新しいものになる）
+    #[test]
+    fn a_removed_file_reuses_its_input_when_added_again() {
+        let mut db = GlobeDb::new();
+        db.set_file("P/A.mo", "within P;\nmodel A\nend A;\n");
+        let first = db.files["P/A.mo"];
+        assert!(db.remove_file("P/A.mo"));
+        assert!(db.class_index().get("P.A").is_none());
+        assert_eq!(db.text("P/A.mo"), None);
+        db.set_file("P/A.mo", "within P;\nmodel B\nend B;\n");
+        assert_eq!(db.files["P/A.mo"], first);
+        assert!(db.retired.is_empty());
+        assert!(db.class_index().get("P.B").is_some());
+        assert!(db.class_index().get("P.A").is_none());
+        assert!(!db.remove_file("nope.mo"));
     }
 }

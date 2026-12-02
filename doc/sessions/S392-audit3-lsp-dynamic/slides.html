@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S392 DynamicSelect と LSP の 5 件 — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S392 DynamicSelect と LSP の 5 件">
+
+<section class="slide" id="S01">
+  <span class="tag">S392 · 2026-12-02 · P8</span>
+  <h1>3 回目の監査: DynamicSelect と LSP の 5 件</h1>
+  <p class="lead">#169・#171・#170・#173・#182 を 1 件ずつ再現して直した</p>
+  <div class="big">信頼できない <code>.mo</code> で <code>globe lsp</code> が落ちない</div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">決定と理由</span>
+  <h1>#169 と #171: 長い式と評価の例外</h1>
+  <ul>
+    <li><code>1+1+…</code> は <code>MAX_DEPTH</code> に数えられず、10 万項で stack overflow（SIGABRT）</li>
+    <li>式のトークンが <b>500</b> を超えたら静的な値（<code>dynamic_dropped</code>）</li>
+    <li>MSL の 106 個は全部、式の木のまま</li>
+    <li>JS は桁数 90・長さ 200 に丸め、評価の例外は静的な値に戻す</li>
+  </ul>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">決定と理由</span>
+  <h1>#170・#173・#182: LSP の 3 件</h1>
+  <table>
+    <tr><th>issue</th><th>直し</th></tr>
+    <tr><td>#170 補完の panic</td><td>区切りの文字の長さを足して文字の境界で切る</td></tr>
+    <tr><td>#173 references の重複</td><td>相対の <code>--library</code> を絶対パスにして持つ</td></tr>
+    <tr><td>#182 入力が増える</td><td>外した入力を <code>retired</code> に置き、同じパスで使い回す</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">再現手順</span>
+  <h1>確かめ方</h1>
+  <ul>
+    <li>各 issue に、直す前なら落ちる試験を 1 本ずつ</li>
+    <li><code>cargo test -p globe-mode-fmt -p globe-mode-lsp -p globe-mode-db</code></li>
+    <li><code>node src/Svelte/tests/test_dynamic.mjs</code>（<a href="解説書.md">解説書</a>）</li>
+  </ul>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">次回</span>
+  <h1>持ち越し</h1>
+  <ul>
+    <li>#182 は入力がパスごとに 1 つ残る（一時ファイルを何万本も開く使い方は【未確認】）</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

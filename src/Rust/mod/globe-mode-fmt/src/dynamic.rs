@@ -28,10 +28,17 @@ pub const FUNCTIONS: &[&str] = &[
 ];
 
 const MAX_DEPTH: usize = 64;
+/// 式のトークンの上限。`1+1+…` の左に深い鎖は `MAX_DEPTH` に数えられず、木の clone・drop・JSON 化・UI の評価で
+/// スタックが溢れるので、鎖の段数をここで抑える（鎖の 1 段は 2 トークン以上なので深さは 250 以下。
+/// 監査の案は 2000 だったが、debug の 2 MB のスレッドと wasm の 1 MB のスタックで JSON 化が 900 段で溢れた。MSL の 106 個は 200 でも全部読める）
+const MAX_TOKENS: usize = 500;
 
 /// 動的な式のトークン（`DynamicSelect` の 2 番目の引数の全部）。全部を読み切れなければ None。
 pub(crate) fn parse(tokens: &[Token<'_>]) -> Option<Expr> {
     let t: Vec<&Token<'_>> = tokens.iter().filter(|t| !t.is_comment()).collect();
+    if t.len() > MAX_TOKENS {
+        return None;
+    }
     let mut p = P {
         t: &t,
         i: 0,
@@ -357,5 +364,17 @@ mod tests {
         }
         let deep = format!("{}1{}", "(".repeat(1000), ")".repeat(1000));
         assert_eq!(p(&deep), None, "深すぎる入れ子は読めない式（stack を守る）");
+        // S392: 左に深い鎖（括弧も `if` も無い）も上限で守る
+        for op in ["+", "*", " and "] {
+            let n = 100_000;
+            assert_eq!(p(&vec!["1"; n].join(op)), None, "{op} の鎖 {n} 項");
+        }
+        let ok = vec!["1"; 250].join("+");
+        assert!(p(&ok).is_some(), "250 項（499 トークン）は読める");
+        assert_eq!(
+            p(&format!("{ok}+1+1")),
+            None,
+            "500 トークンを超えると読めない"
+        );
     }
 }
