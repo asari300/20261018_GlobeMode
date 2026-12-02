@@ -1,0 +1,29 @@
+---
+import '../styles/global.css';
+import ThemeSwitch from '../components/ThemeSwitch.svelte';
+import { isSample } from '../lib/site.ts';
+const { title } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const nav = [['', '一覧'], ['compare/', '見比べ'], ['stage/', '2 段の採点'], ['summary/', '集計'], ['apps/', '各アプリ']];
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} - GlobeMode 見た目のレビュー</title>
+    <script is:inline>
+      // 描画の前に画面の明暗を決める（ちらつき防止）。auto は属性なし＝OS に合わせる
+      try { var t = localStorage.getItem('globe-review-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+  </head>
+  <body>
+    {isSample && <div class="banner">見本の案（tests/fixtures）で動いています。本物は doc/design/variants に置くか、環境変数 REVIEW_VARIANTS_DIR で指す。</div>}
+    <header class="top">
+      <strong>GlobeMode 見た目のレビュー</strong>
+      <nav aria-label="画面">{nav.map(([p, n]) => <a href={base + p}>{n}</a>)}</nav>
+      <ThemeSwitch client:load />
+    </header>
+    <main><slot /></main>
+  </body>
+</html>

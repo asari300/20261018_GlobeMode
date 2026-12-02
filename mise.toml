@@ -271,3 +271,34 @@ run = [
 ]
 
 # python は書かない。Python 本体は uv が .python-version (3.12) から取得する。
+
+[tasks."review:dev"]
+description = "UI の見た目のレビュー画面（src/Astro/review、S389）を開発サーバで開く（http://localhost:4322）。案は doc/design/variants（無ければ tests/fixtures の見本。REVIEW_VARIANTS_DIR で変えられる）"
+run = """
+set -eu
+cd src/Astro/review
+pnpm install --frozen-lockfile
+pnpm exec astro dev
+"""
+
+[tasks."review:build"]
+description = "レビュー画面を静的サイトとして src/Astro/review/dist にビルドする（S389。サーバは要らない）"
+run = """
+set -eu
+cd src/Astro/review
+pnpm install --frozen-lockfile
+pnpm build
+"""
+
+[tasks."review:test"]
+description = "レビュー画面の検査（S389。Node の試験〔採点の Markdown の往復・manifest の検証・絞り込み・doc/design の本物の manifest と scoring.md が読めること〕→ 見本 6 案（tests/fixtures）でビルド → Playwright で 一覧・1 案・採点・書き出し）"
+run = """
+set -eu
+cd src/Astro/review
+pnpm install --frozen-lockfile
+pnpm test
+# 本物の案（doc/design/variants）があっても、画面の試験は見本の 6 案で回す
+REVIEW_VARIANTS_DIR=tests/fixtures pnpm build
+cd ../../..
+uv run --no-sync python src/Astro/review/tests/test_review.py
+"""

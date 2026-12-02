@@ -1257,6 +1257,12 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
 - **監査で出た 5 件を、1 件ずつ再現してから直した**（[解説書](sessions/S383-audit-fixes/解説書.md)。各修正に直す前なら落ちる試験を 1 本ずつ。依存の追加なし）。(1) セッション記録の伏せ字: 引用符つきのキーの JSON、PEM の秘密鍵、`Authorization: token` を伏せる（`--check` は同じ規則。コミット済みの `log/sessions/` 14 枚は取りこぼし 0 件）。(2) 整形: `width + 1` を `saturating_add(1)` にし、Rust のウェブアプリ 4 種が `width` を 1〜1000 に絞る（`indent` と同じ HTTP 200 の `ok: false`）。(3) FastAPI・Astro も `width` を 1〜1000 に。(4) FastAPI の数字でない `Content-Length` は 400。(5) Desktop の `write_mo` は symlink に書かない。[web-apps.md](web-apps.md) の 3.1。
   - 持ち越し: `read_mo` は symlink を辿って読む（読むだけなので変えていない）。
 
+### S389（UI の見た目のレビュー、2026-12-02）で済んだこと
+
+- **見た目の案と各 UI を 1 画面で見比べて採点する `src/Astro/review` を作った**（[解説書](sessions/S389-astro-review/解説書.md)、[ADR-0042](adr/0042-review-ui-astro-islands.md)）。Astro の静的サイトで、島は Svelte だけ。一覧（`client:visible` のサムネイル、絞り込み・並べ替え）、1 案（明暗・幅 3 種・←→・数字キー）、見比べ（2〜4 案）、2 段の採点、集計、各アプリ。採点は localStorage と `scoring.md`・JSON の往復。見本の 6 案（`tests/fixtures`）で Node の試験 8 本と Playwright 1 本が通る。CI はジョブ `review`、`ci_plan.py` の出力 `review`（ASTRO_FILES は `src/Astro/fmt/*` に狭めた）。
+  - 確かめたこと: S387 の作業中の worktree（まだ main に無い）の manifest と案 100 本を `REVIEW_VARIANTS_DIR` で指して、ビルド（105 ページ）と一覧・見比べの表示を目で確かめた（読むだけ。書き出す表の形は S387 の `scoring.md` と同じ「L01 Rumoca 型」の書き方）。
+  - 持ち越し: main に入った本物の案での確認、各アプリの iframe の表示（応答する localhost のアプリが無かった）。2 段の採点の「選ぶ: ■」は画面の localStorage にだけあり、`scoring.md` には書き出さない。
+
 ## いま残っているもの
 
 S177（2026-11-05、S175 までが main にある状態）で、各節の「持ち越し」を済んだものと突き合わせて 1 つにまとめた。済んだ持ち越しには、各節で打ち消し線と「（S◯◯ で済）」を付けてある。機能ごとの状態は [features.md](features.md)、上流の下書きは [upstream.md](upstream.md)。
