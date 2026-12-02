@@ -1,5 +1,5 @@
 import { GlobeWorker } from "../../../Rust/mod/globe-mode-wasm/web/client.js";
-import type { Backend, CheckFrontend, CompletionEntry, Definition, Diagram, Documentation, Hover, Icon, LintMessage, Progress, TreeEntry } from "./backend";
+import type { Anim3d, Backend, CheckFrontend, CompletionEntry, Definition, Diagram, Documentation, Hover, Icon, LintMessage, Progress, TreeEntry } from "./backend";
 import { browserOpen, browserSave, browserSaveBinary } from "./browser-file";
 import { gapNonFinite, type Columns } from "./plot/csv";
 import { toColumns } from "./results";
@@ -58,6 +58,9 @@ export class WorkerBackend implements Backend {
   }
   async parameters(model: string): Promise<ModelParameter[]> {
     return (await this.#w.parameters(model)).parameters; // S248
+  }
+  anim3d(model: string, names: string[]): Promise<Anim3d> {
+    return this.#w.anim3d(model, names); // S395
   }
   linearize(model: string, time?: number, parameters?: Record<string, number>): Promise<Linearization> {
     return this.#w.linearize(model, time, parameters); // S260

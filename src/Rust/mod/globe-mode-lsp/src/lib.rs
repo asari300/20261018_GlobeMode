@@ -33,6 +33,7 @@
 //! | `globe/tunableParameters` | `{model}` | `ParametersResponse` の JSON（S150。上書きできるパラメータの一覧。wasm の `tunable_parameters` と同じ。DAE まで変換できなければ -32000） |
 //! | `globe/linearize` | `{model, time?, parameters?}`（`parameters` は名前 → 数の上書き） | `globe linearize --json` と同じ JSON `{model, time, x, u, y, x0, u0, y0, A, B, C, D}`（S260。状態・入力・出力の名前と行列。DAE まで変換できない・線形化できなければ -32000） |
 //! | `globe/parameters` | `{model}` | `ModelParametersResponse` の JSON `{model, parameters: [{name, type, dims?, default?, value?, literals?, enum_type?, unit?, description?, min?, max?, fixed?}]}`（S248。パラメータ宣言の一覧。名前は `comp.k` の形で、既定値は宣言の修飾を反映する。`value` は数の既定値〔Boolean は 0/1、Enumeration は 1 始まりの ordinal〕。wasm の `parameters` と同じ。DAE まで変換できなければ -32000） |
+//! | `globe/anim3d` | `{model, names}`（`names` は結果の列の名前。`time` を含む） | `{model, bodies, skipped}`（S395。MultiBody の `Visualizers.Advanced.Shape` の一覧。`bodies[i]` は `name`・`shapeType`〔束縛から引く。引けなければ空〕と、`names` の位置で表した列の番号 `r`・`rShape`・`lengthDirection`・`widthDirection`・`color`〔各 3 つ〕・`size`〔長さ・幅・高さ〕・`t`〔3×3〕。上限 256、超えた数は `skipped`。DAE まで変換できなければ -32000。wasm の `anim3d` と同じ） |
 //! | `globe/blt` | `{model}` | `BltReport` の JSON `{reduced, blocks: [{size, algebraic_loop, nonlinear, variables, equations}], skipped?}`（S262。方程式の BLT 分解を解く順のブロックで。`globe blt --json` と同じ。検査が通らなければ -32000。wasm の `blt` と同じ） |
 //! | `globe/stages` | `{model}` | `StagesReport` の JSON `{flat?, dae?, index, blt, tearing}`（S282。変換の段ごとの要約。`globe stages --json` と同じ。検査が通らなければ -32000。wasm の `stages` と同じ） |
 //! | `globe/completion` | `{file, line, character}`（`globe/definition` と同じ） | LSP の `CompletionList` `{isIncomplete, items}`（S171。`textDocument/completion` と同じ計算。予約語、文書の名前、点つきの名前の途中はクラスの子か部品の型の部品名。最大 200 件で、200 件に達したら `isIncomplete: true`（S198。打ちかけの語で絞ってから切る）。文字列・コメントの中は空。wasm の `completion` は `items` と同じ配列だけを返す） |
@@ -711,6 +712,21 @@ impl Server {
                     }
                 },
                 None => error(id, -32602, "params.model が文字列でない"),
+            },
+            // S395: MultiBody の Shape の一覧（3D のアニメーション。wasm の `anim3d` と同じ）
+            "globe/anim3d" => match (
+                params["model"].as_str(),
+                serde_json::from_value::<Vec<String>>(params["names"].clone()),
+            ) {
+                (Some(model), Ok(names)) => match self.ws.anim3d(model, &names) {
+                    Ok(r) => reply(id, json!(r)),
+                    Err(ds) => {
+                        let m: Vec<&str> = ds.iter().map(|d| d.message.as_str()).collect();
+                        error(id, -32000, &m.join("; "))
+                    }
+                },
+                (None, _) => error(id, -32602, "params.model が文字列でない"),
+                (_, Err(e)) => error(id, -32602, &format!("params.names が読めない: {e}")),
             },
             // S260: 線形化（`globe linearize --json` と同じ JSON）。parameters は名前 → 数の上書き
             "globe/linearize" => match params["model"].as_str() {
@@ -3327,6 +3343,27 @@ end Lib;
             Value::Null
         );
         assert_eq!(icon(json!({})), Value::Null);
+    }
+
+    #[test]
+    fn anim3d_without_shape_columns_is_empty_and_bad_params_are_refused() {
+        // S395: globe/anim3d。Shape の列が無ければコンパイルせず空、model・names の型が違えば -32602
+        let mut s = Server::new(&[]).unwrap();
+        let mut call = |params: Value| {
+            s.handle(json!({"id": 1, "method": "globe/anim3d", "params": params}))
+                .remove(0)
+        };
+        let r = call(json!({"model": "M", "names": ["time", "x"]}));
+        assert_eq!(
+            r["result"],
+            json!({"model": "M", "bodies": [], "skipped": 0}),
+            "{r}"
+        );
+        assert_eq!(call(json!({"names": []}))["error"]["code"], -32602);
+        assert_eq!(
+            call(json!({"model": "M", "names": 3}))["error"]["code"],
+            -32602
+        );
     }
 
     #[test]

@@ -86,7 +86,7 @@ MSL の 106 個（26 ファイル）は**すべて式の木にできた**（読�
 ## 6. 持ち越し
 
 - VS Code の側のパネルのアニメーション（`shape-svg.ts` は共有だが、拡張の webview に結果が無い）。
-- 3D の描画（5.2 の判断のあと）。
+- 3D の描画 → 2026-12-03 にユーザーが three.js を承認し、S395 で実装した（[ADR-0043](../adr/0043-sim-animation.md) の付記）。持ち越しは VS Code の側のパネル・部品の配列の Shape・pipe / spring の本来の形・World の `n`。
 - `%k` の置き換え（S244 から無し）と、`DynamicSelect` の静的な側が `%` を含むとき。
 - 部品の配列の Shape（`cylinders[2]`）、`String(…)` の `format` 引数、Integer・Boolean・列挙の結果の型（今は結果の列の数値だけで判断する）。
 - 補間（今は「その時刻以下の最後の点」）。

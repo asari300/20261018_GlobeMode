@@ -73,6 +73,7 @@
 | JointJS core | MPL-2.0 | 条件付き | 回路図ライブラリの第二候補 |
 | ELK.js | EPL-2.0 | 条件付き | 改変しないで使う場合に限る |
 | KLU、BTF、LDL、CSparse | LGPL-2.1-or-later | 任意の feature に限る | 既定の配布物には入れない |
+| npm（src/Svelte、S395）: three 0.187.0 | MIT（`npm view three license`、`pnpm licenses list`、2026-12-03。推移的依存は 0。LICENSE の著作権表示は `Copyright © 2010-2026 three.js authors`。GPL・LGPL・AGPL・NC は 0） | 許可 | MultiBody の 3D のアニメーション（`lib/MultiBody3d.svelte`）。**ユーザーが 2026-12-03 に UI の依存へ足すことを承認した**（[ADR-0043](adr/0043-sim-animation.md) の決定 3）。版は 0.187.0 に固定（公開 2026-10-30、2 週間以上前）。3D のタブを開いたときだけ動的 import する（初回の束は +1 kB 弱）。型の `@types/three` は入れない（推移的に fflate・meshoptimizer・@dimforge/rapier3d-compat など 6 個を引くため。`src/three.d.ts` で any）。`THIRD-PARTY-npm.md` の生成（`npm_licenses.py`）は通り、three の LICENSE の写しが載る。出典: [npm: three](https://www.npmjs.com/package/three)（確認日 2026-12-03） |
 | npm（src/Svelte、S163）: @lezer/highlight 1.2.5 | MIT | 許可 | 構文の色付けのタグ。`@codemirror/language` の依存として既に入っていたものを、直接 import するために `package.json` へ足した（`pnpm licenses list`、2026-11-05） |
 | npm（src/Svelte、S053）: @codemirror/autocomplete 6.20、@codemirror/lint 6.9 | MIT | 許可 | 補完と波線。CodeMirror の他のパッケージと同じ作者・同じライセンス（`pnpm licenses list`、2026-10-31） |
 | npm（src/VSCode/globe-mode、S059）: vscode-languageclient 9.0.1 と推移的に vscode-jsonrpc・vscode-languageserver-protocol・vscode-languageserver-types・minimatch・semver・brace-expansion・balanced-match | MIT（minimatch・semver は ISC） | 許可 | VS Code 拡張の LSP クライアント。`dist/extension.js` に束ねて VSIX に同梱する（`pnpm licenses list`、2026-11-01） |

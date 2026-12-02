@@ -1,4 +1,4 @@
-import type { Backend, CheckFrontend, CompletionEntry, Definition, Diagram, Documentation, FmuInfo, FmuRunRequest, FmuRuntime, Hover, Icon, LintMessage, Location, Progress, TreeEntry, WorkspaceEdit } from "./backend";
+import type { Anim3d, Backend, CheckFrontend, CompletionEntry, Definition, Diagram, Documentation, FmuInfo, FmuRunRequest, FmuRuntime, Hover, Icon, LintMessage, Location, Progress, TreeEntry, WorkspaceEdit } from "./backend";
 import type { Columns } from "./plot/csv";
 import { isCosimFile, isFmuFile, isResultsFile, toColumns, type ResultColumns, type ResultParam } from "./results.ts"; // node の型の除去（tests/test_tauri.mjs）が拡張子を要る
 import type { BltReport, StagesReport, CheckResponse, GraphJson, SimulateRequest, SimulateResponse, SimulateManyRequest, SimulateManyResponse, SolverEntry, ModelParameter, TunableParameter, Linearization } from "./protocol";
@@ -196,6 +196,9 @@ export class TauriBackend implements Backend {
   }
   async parameters(model: string): Promise<ModelParameter[]> {
     return (await invoke<{ parameters: ModelParameter[] }>("rpc", { method: "globe/parameters", params: { model } })).parameters; // S248
+  }
+  anim3d(model: string, names: string[]): Promise<Anim3d> {
+    return invoke("rpc", { method: "globe/anim3d", params: { model, names } }); // S395
   }
   linearize(model: string, time?: number, parameters?: Record<string, number>): Promise<Linearization> {
     return invoke("rpc", { method: "globe/linearize", params: { model, time, parameters } }); // S260

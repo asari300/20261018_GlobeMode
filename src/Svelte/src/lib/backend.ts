@@ -33,6 +33,8 @@ export interface Backend {
   tunableParameters(model: string): Promise<TunableParameter[]>;
   /** モデルのパラメータ宣言の一覧（S248。部品ごとの入れ子の名前・型・既定値・単位）。DAE まで変換できなければ reject。 */
   parameters(model: string): Promise<ModelParameter[]>;
+  /** MultiBody の Shape（`Visualizers.Advanced.Shape`）の一覧（S395。3D のアニメーション）。names は結果の列の名前（`time` を含む。`["time", ...columns.names]`）で、返る列の番号はその位置（= `columns.data` の添字）。DAE まで変換できなければ reject。描くのは UI（`lib/MultiBody3d.svelte`）。 */
+  anim3d(model: string, names: string[]): Promise<Anim3d>;
   /** モデルの線形化（S260。状態空間の行列 A・B・C・D）。time を省くと実験の開始時刻、parameters は名前 → 数の上書き。DAE まで変換できない・線形化できなければ reject。 */
   linearize(model: string, time?: number, parameters?: Record<string, number>): Promise<Linearization>;
   /** 整形（S053、globe-mode-fmt）。文法が壊れていれば reject で、本文は変えない。indent などを省くと、Desktop は globe-mode.toml（S143）、ブラウザは 2 と true。 */
@@ -98,6 +100,27 @@ export interface Backend {
   exportFmu(model: string, fmiVersion: number, runtime?: FmuRuntime): Promise<string | null>;
   /** バイナリ（PNG など）を手元に書く（S146）。保存先と取り消しは saveFile と同じ。 */
   saveBinary?(name: string, bytes: Uint8Array): Promise<string | null>;
+}
+
+/** `Backend.anim3d` の結果（S395）。Rust の `Anim3dResponse`。列の番号は `names` の位置。 */
+export interface Anim3d {
+  model: string;
+  bodies: Anim3dBody[];
+  /** 上限（256）を超えて捨てた Shape の数 */
+  skipped: number;
+}
+
+/** Shape 1 つの、結果の列の番号。r・rShape は位置（3 列）、lengthDirection・widthDirection は軸、size は長さ・幅・高さ、t は `R.T[i,j]`（世界 → 部品）。shapeType は引けなければ空（箱で描く） */
+export interface Anim3dBody {
+  name: string;
+  shapeType: string;
+  r: [number, number, number];
+  rShape: [number, number, number];
+  lengthDirection: [number, number, number];
+  widthDirection: [number, number, number];
+  size: [number, number, number];
+  color: [number, number, number];
+  t: [[number, number, number], [number, number, number], [number, number, number]];
 }
 
 /** 検査のフロントエンド（S347。Rust の `CheckFrontend`）。native は自前の Track B の段（試験）。 */

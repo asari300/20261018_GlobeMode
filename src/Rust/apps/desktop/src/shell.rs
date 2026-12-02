@@ -14,10 +14,11 @@ pub fn lock(w: &Shared) -> MutexGuard<'_, Worker> {
 }
 
 /// UI が `rpc` で頼む method（`src/Svelte/src/lib/tauri-backend.ts`）。試験が UI の呼び出しと突き合わせる。
-pub const RPC_METHODS: [&str; 39] = [
+pub const RPC_METHODS: [&str; 40] = [
     "globe/addConnect",
     "globe/addPart",
     "globe/addWaypoint",
+    "globe/anim3d",
     "globe/blt",
     "globe/check",
     "globe/completion",
