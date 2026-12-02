@@ -74,6 +74,28 @@ def test_settings_and_export_and_result_errors(tmp_path):
         table(ws.check(DECAY))  # check の結果を渡した誤り。前は KeyError
 
 
+def test_integer_settings_are_checked_as_settings_errors(monkeypatch):
+    """#176: 整数の設定（max_order）の型違いは KeyError でなく SettingsError。bool は整数として受けない。同梱の拡張が古くても通る"""
+    monkeypatch.setitem(globe_mode._SAMPLE, "max_order", 0)
+    for bad in ["3", 2.5, True]:
+        with pytest.raises(SettingsError, match="設定 max_order は整数"):
+            globe_mode._settings_json({"max_order": bad})
+    assert globe_mode._settings_json({"max_order": 3}) == '{"max_order": 3}'
+
+
+def test_format_refuses_a_huge_indent():
+    """#177: 巨大な indent で abort せず SourceError（0〜16 の外）"""
+    with pytest.raises(SourceError, match="indent は 0〜16"):
+        format("model A Real x; end A;", indent=10**12)
+    assert format("model A Real x; end A;", indent=16)
+
+
+def test_simulate_many_takes_one_solver_name_as_a_string():
+    """#176: 文字列 1 つを 1 要素のリストとして扱う（`list("bdf")` で 1 文字ずつに割らない）"""
+    res = Workspace(MODELICA).simulate_many(DECAY, "bdf")
+    assert [r["solver"] for r in res["runs"]] == ["bdf"]
+
+
 def test_call_errors_stay_plain_and_model_errors_are_not_exceptions():
     ws = Workspace(MODELICA)
     with pytest.raises(TypeError) as e:

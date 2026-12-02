@@ -866,10 +866,15 @@ fn fmt(
     json: bool,
 ) -> ExitCode {
     let options_for = |path: &Path| {
-        config(path).map(|c| {
+        config(path).and_then(|c| {
             let mut o = c.format;
             cli(&mut o);
-            o
+            // `--indent`・`--width`・`globe-mode.toml` の巨大な値で abort しない（#177）
+            globe_mode::check_format_range(o.indent, o.width).map_err(|e| {
+                eprintln!("error: {e}");
+                ExitCode::from(2)
+            })?;
+            Ok(o)
         })
     };
     let files = match paths_or_stdin("fmt", files) {

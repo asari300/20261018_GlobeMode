@@ -133,10 +133,13 @@ pub struct Fmu {
 }
 
 /// zip のエントリを `root` の下に展開する。名前が `root` の外へ出るもの（zip slip）、シンボリックリンク、
-/// 展開後の合計が [`MAX_UNPACKED`] を超えるものは**黙って飛ばさず**失敗にする。
-fn unpack(file: std::fs::File, root: &Path) -> Result<()> {
+/// 展開後の合計が `budget`（残りの展開してよい量）を超えるものは**黙って飛ばさず**失敗にする。展開した分だけ
+/// `budget` を減らす（コシミュレーションは全部品で 1 つの `budget` を使い、部品の数だけ [`MAX_UNPACKED`] を
+/// 書かせない。#175）。
+fn unpack(file: std::fs::File, root: &Path, budget: &mut u64) -> Result<()> {
     let mut zip = zip::ZipArchive::new(file).map_err(zip_err)?;
     let mut total = 0u64;
+    let limit = *budget;
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i).map_err(zip_err)?;
         let name = entry.name().to_owned();
@@ -155,24 +158,29 @@ fn unpack(file: std::fs::File, root: &Path) -> Result<()> {
             std::fs::create_dir_all(parent).map_err(io)?;
         }
         let mut f = std::fs::File::create(&out).map_err(io)?;
-        let n =
-            std::io::copy(&mut (&mut entry).take(MAX_UNPACKED - total + 1), &mut f).map_err(io)?;
+        let n = std::io::copy(&mut (&mut entry).take(limit - total + 1), &mut f).map_err(io)?;
         total += n;
-        if total > MAX_UNPACKED {
+        if total > limit {
             return Err(Error::Zip("展開後が 2 GiB を超える".into()));
         }
     }
+    *budget = limit - total;
     Ok(())
 }
 
 impl Fmu {
     /// 一時ディレクトリに展開する。まだ何も実行しない。
     pub fn open(path: &Path) -> Result<Fmu> {
+        Fmu::open_budgeted(path, &mut MAX_UNPACKED)
+    }
+
+    /// [`Fmu::open`]。展開してよい残りの量 `budget` を共有する（#175）。
+    pub(crate) fn open_budgeted(path: &Path, budget: &mut u64) -> Result<Fmu> {
         let dir = tempfile::Builder::new()
             .prefix("globe-fmu-")
             .tempdir()
             .map_err(io)?;
-        let mut fmu = Fmu::open_in(path, dir.path())?;
+        let mut fmu = Fmu::open_in_budgeted(path, dir.path(), budget)?;
         fmu.owned = Some(dir);
         Ok(fmu)
     }
@@ -180,7 +188,12 @@ impl Fmu {
     /// 渡された（空の）ディレクトリに展開する。drop しても消さない。ワーカーが kill・クラッシュで終わっても残らないよう、
     /// 親が作って後始末する展開先を子に渡すための入口（#49。[`WorkerRequest::work_dir`]）。
     pub fn open_in(path: &Path, root: &Path) -> Result<Fmu> {
-        unpack(std::fs::File::open(path).map_err(io)?, root)?;
+        Fmu::open_in_budgeted(path, root, &mut MAX_UNPACKED)
+    }
+
+    /// [`Fmu::open_in`]。展開してよい残りの量 `budget` を共有する（#175）。
+    pub(crate) fn open_in_budgeted(path: &Path, root: &Path, budget: &mut u64) -> Result<Fmu> {
+        unpack(std::fs::File::open(path).map_err(io)?, root, budget)?;
         let xml = read_capped(std::fs::File::open(root.join("modelDescription.xml")).map_err(io)?)?;
         let description = parse_model_description(&xml).map_err(Error::Description)?;
         Ok(Fmu {
@@ -370,6 +383,21 @@ pub(crate) fn num(s: &Option<String>) -> Option<f64> {
 /// これを超える刻みは `--step` を大きくしてもらう。
 pub(crate) const MAX_GRID_POINTS: u64 = 10_000_000;
 
+/// 出力の点数 × 列の数の上限（#174。点数だけの [`MAX_GRID_POINTS`] は列の数を掛けていなかった）。
+/// 1 セル 8 バイトで約 1.6 GB（MSL の最大の例題の約 2 倍。根拠は `MAX_OUTPUT_CELLS`）。`globe-mode-sim` の `MAX_OUTPUT_CELLS` と同じ値。
+pub(crate) const MAX_GRID_CELLS: u64 = 200_000_000;
+
+/// 出力の点数 `n`（[`grid_points`]）× 列の数 `columns` が [`MAX_GRID_CELLS`] を超えるなら、実行の前に断る。
+pub(crate) fn check_grid_cells(n: u64, columns: usize) -> Result<()> {
+    let cells = n.saturating_mul(columns as u64);
+    if cells > MAX_GRID_CELLS {
+        return Err(Error::Fmu(format!(
+            "出力の刻みが細かすぎる（{n} 点 × {columns} 列 = {cells} セル。上限 {MAX_GRID_CELLS}）。`--step` を大きくするか、出力を絞る"
+        )));
+    }
+    Ok(())
+}
+
 /// `(stop - start) / step` を切り上げた格子の区間数。上限を超えたら**実行の前に**断る。
 pub(crate) fn grid_points(start: f64, stop: f64, step: f64) -> Result<u64> {
     let n = ((stop - start) / step - 1e-9).ceil().max(1.0);
@@ -419,6 +447,7 @@ pub fn run_cs_with(fmu: &Fmu, opts: &CsOptions, progress: &mut dyn FnMut(f64)) -
     }
     let n = grid_points(start, stop, step)?;
     let names = output_names(md, &opts.outputs);
+    check_grid_cells(n, names.len())?;
     let vrs = names
         .iter()
         .map(|n| find_float(md, n))

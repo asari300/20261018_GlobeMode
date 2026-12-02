@@ -223,6 +223,21 @@ impl CompiledModel {
         caught.unwrap_or_default()
     }
 
+    /// 実行の結果の列の数の見積もり（パラメータと定数を除くスカラーの変数の数。出力の点数 × 列の上限の検査に使う。#174）。
+    pub fn output_column_count(&self) -> usize {
+        let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            self.dae.inspect(|view| {
+                view.variables()
+                    .filter(|(_, v)| {
+                        !matches!(v.role(), VariableRole::Parameter | VariableRole::Constant)
+                    })
+                    .map(|(_, v)| v.value_type().scalar_count().unwrap_or(1))
+                    .sum()
+            })
+        }));
+        caught.unwrap_or(0)
+    }
+
     /// S266: 方程式 × 未知数の構造と、方程式が参照する入力・パラメータ・`time`（FMU の `dependencies` 用）。
     pub fn dae_structure_with_knowns(
         &self,

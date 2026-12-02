@@ -193,8 +193,9 @@ pub fn run_me_with(fmu: &Fmu, opts: &MeOptions, progress: &mut dyn FnMut(f64)) -
     {
         return Err(Error::Fmu("許容誤差が正でない".into()));
     }
-    crate::grid_points(start, stop, step)?;
+    let n = crate::grid_points(start, stop, step)?;
     let names = output_names(md, &opts.outputs);
+    crate::check_grid_cells(n, names.len())?;
     let vrs = names
         .iter()
         .map(|n| find_float(md, n))
