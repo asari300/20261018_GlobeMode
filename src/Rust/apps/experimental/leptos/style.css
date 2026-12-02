@@ -1,17 +1,17 @@
-/* 配色は変数に集める。auto（data-theme なし）は OS の設定に従い、data-theme="light" / "dark" は手動で固定する */
-:root { color-scheme: light dark; --bg: #fff; --fg: #1b1f24; --muted: #57606a; --line: #d0d7de; --panel: #f6f8fa; --err: #cf222e; --accent: #0969da; }
+/* 配色は変数に集める。auto（data-theme なし）は OS の設定に従い、data-theme="light" / "dark" は手動で固定する。名前と値は Svelte の src/Svelte/src/theme.css に揃える（S388、doc/web-apps.md の 2.1） */
+:root { color-scheme: light dark; --bg: #fff; --fg: #1b1b1b; --muted: #555; --border: #888; --line: #ddd; --hover: #eef; --accent: #2563eb; --err: #b00020; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --panel: #161b22; --err: #ff7b72; --accent: #58a6ff; }
+  :root:not([data-theme="light"]) { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa7b4; --border: #5a626d; --line: #30363d; --hover: #1f2937; --accent: #58a6ff; --err: #ff7b8a; }
 }
-:root[data-theme="dark"] { color-scheme: dark; --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --panel: #161b22; --err: #ff7b72; --accent: #58a6ff; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0d1117; --fg: #e6edf3; --muted: #9aa7b4; --border: #5a626d; --line: #30363d; --hover: #1f2937; --accent: #58a6ff; --err: #ff7b8a; }
 :root[data-theme="light"] { color-scheme: light; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 system-ui, sans-serif; }
 header { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); }
 h1 { font-size: 16px; margin: 0; }
 main { display: grid; gap: 12px; padding: 16px; max-width: 900px; }
-textarea { min-height: 220px; font: 13px/1.5 ui-monospace, monospace; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
-input { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
-button { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+textarea { min-height: 220px; font: 13px/1.5 ui-monospace, monospace; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+input { background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; }
+button { background: var(--hover); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
 button:disabled { color: var(--muted); cursor: default; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -21,4 +21,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 table { border-collapse: collapse; }
 th, td { border: 1px solid var(--line); padding: 2px 10px; text-align: right; }
 th:first-child, td:first-child { text-align: left; }
+/* S388: 右下のフレームワークの表示 */
+body { padding-bottom: 40px; }
+.gm-bar { position: fixed; right: 8px; bottom: 6px; display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; }
+.gm-bar text { fill: var(--bg); }
 @media (max-width: 600px) { main { padding: 12px; } }

@@ -30,6 +30,7 @@ async def test_index_is_html(client):
     assert r.status_code == 200
     assert "text/html" in r.headers["content-type"]
     assert 'id="format"' in r.text
+    assert "id='gm-theme'" in r.text and "class='gm-fw'" in r.text  # S388: テーマの切り替えとフレームワークの表示
 
 
 @pytest.mark.anyio

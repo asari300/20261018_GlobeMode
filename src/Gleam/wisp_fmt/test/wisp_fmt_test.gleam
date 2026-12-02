@@ -165,3 +165,12 @@ pub fn healthz_test() {
   assert res.status == 200
   assert simulate.read_body(res) == "{\"ok\":true}"
 }
+
+// S388: 画面にテーマの切り替え（明・暗・OS）とフレームワークの表示がある
+pub fn index_has_theme_switch_test() {
+  let res = simulate.request(http.Get, "/") |> web.handle(ctx())
+  assert res.status == 200
+  let body = simulate.read_body(res)
+  assert string.contains(body, "id='gm-theme'")
+  assert string.contains(body, "class='gm-fw'")
+}

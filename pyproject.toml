@@ -41,3 +41,7 @@ features = ["pyo3/abi3-py312"]
 
 [tool.pytest.ini_options]
 testpaths = ["src/Python/tests"]
+
+# S388: marimo の画面の明・暗を OS に合わせる（marimo の既定は light）。全ノートブックに効く
+[tool.marimo.display]
+theme = "system"

@@ -28,6 +28,7 @@
   import { isInternal } from "./lib/plot/signals";
   import FmuForm from "./lib/FmuForm.svelte";
   import CosimForm from "./lib/CosimForm.svelte";
+  import FrameworkBadge from "./lib/FrameworkBadge.svelte";
   import { isCosimFile, isFmuFile, isResultsFile, type ResultColumns } from "./lib/results";
 
   // エディタの文書の名前。ライブラリの木で開くと、そのライブラリのファイルの名前（同じ名前で差し替える。S127）
@@ -1178,6 +1179,7 @@
   {#if lin}<LinearizeView result={lin} onclose={() => (lin = null)} />{/if}
   {#if graphModel}<Graph {backend} model={graphModel} onSelect={select} />{/if}
 </main>
+<FrameworkBadge />
 
 <style>
   .lin-time { width: 6rem; }

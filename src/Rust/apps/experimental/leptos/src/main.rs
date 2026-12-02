@@ -15,6 +15,27 @@ const DECAY: &str =
     "model Decay\n  Real x(start = 1, fixed = true);\nequation\n  der(x) = -x;\nend Decay;\n";
 const CHUA: &str = "Modelica.Electrical.Analog.Examples.ChuaCircuit";
 
+/// テーマの選択を残す localStorage の鍵（Svelte 版と同じ名前。S388）
+const THEME_KEY: &str = "globe-mode.theme";
+
+/// 保存したテーマ。読めない・壊れているときは "auto"（OS に合わせる）
+fn saved_theme() -> &'static str {
+    match window()
+        .local_storage()
+        .ok()
+        .flatten()
+        .and_then(|s| s.get_item(THEME_KEY).ok().flatten())
+        .as_deref()
+    {
+        Some("light") => "light",
+        Some("dark") => "dark",
+        _ => "auto",
+    }
+}
+
+/// 右下の表示（S388）。公式のロゴは使わず、頭文字の自作の図
+const FRAMEWORK: &str = "Leptos";
+
 thread_local! {
     // wasm32 のスレッドは 1 本。MSL を読むと中身を差し替える
     static WS: RefCell<Workspace> = RefCell::new(Workspace::new());
@@ -179,12 +200,15 @@ fn App() -> impl IntoView {
         finals: RwSignal::new(vec![]),
         status: RwSignal::new(String::new()),
         msl: RwSignal::new(false),
-        theme: RwSignal::new("auto"),
+        theme: RwSignal::new(saved_theme()),
     };
     // ダークモード: "auto" は OS の設定（CSS の prefers-color-scheme）に任せ、"light" / "dark" は data-theme で固定する
     Effect::new(move |_| {
         if let Some(root) = document().document_element() {
             let _ = root.set_attribute("data-theme", ui.theme.get());
+        }
+        if let Ok(Some(s)) = window().local_storage() {
+            let _ = s.set_item(THEME_KEY, ui.theme.get());
         }
     });
     if window()
@@ -197,7 +221,7 @@ fn App() -> impl IntoView {
     view! {
         <header>
             <h1>"GlobeMode (Leptos)"</h1>
-            <button id="theme" on:click=move |_| ui.theme.update(|t| *t = match *t { "auto" => "light", "light" => "dark", _ => "auto" })>
+            <button id="theme" aria-label=move || format!("テーマ: {}（押すと auto → light → dark と切り替わる）", ui.theme.get()) on:click=move |_| ui.theme.update(|t| *t = match *t { "auto" => "light", "light" => "dark", _ => "auto" })>
                 "テーマ: " {move || ui.theme.get()}
             </button>
         </header>
@@ -223,6 +247,13 @@ fn App() -> impl IntoView {
                 </tbody>
             </table>
         </main>
+        <footer class="gm-bar" title=format!("フレームワーク: {FRAMEWORK}（wasm）")>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <rect width="16" height="16" rx="3" fill="currentColor"/>
+                <text x="8" y="12" text-anchor="middle" font-size="9" font-weight="700" font-family="sans-serif">"L"</text>
+            </svg>
+            {FRAMEWORK} " · wasm"
+        </footer>
     }
 }
 

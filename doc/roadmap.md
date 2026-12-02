@@ -1257,6 +1257,11 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
 - **監査で出た 5 件を、1 件ずつ再現してから直した**（[解説書](sessions/S383-audit-fixes/解説書.md)。各修正に直す前なら落ちる試験を 1 本ずつ。依存の追加なし）。(1) セッション記録の伏せ字: 引用符つきのキーの JSON、PEM の秘密鍵、`Authorization: token` を伏せる（`--check` は同じ規則。コミット済みの `log/sessions/` 14 枚は取りこぼし 0 件）。(2) 整形: `width + 1` を `saturating_add(1)` にし、Rust のウェブアプリ 4 種が `width` を 1〜1000 に絞る（`indent` と同じ HTTP 200 の `ok: false`）。(3) FastAPI・Astro も `width` を 1〜1000 に。(4) FastAPI の数字でない `Content-Length` は 400。(5) Desktop の `write_mo` は symlink に書かない。[web-apps.md](web-apps.md) の 3.1。
   - 持ち越し: `read_mo` は symlink を辿って読む（読むだけなので変えていない）。
 
+### S388（UI、2026-12-02）で済んだこと
+
+- **全 UI でテーマ（明 / 暗 / OS に合わせる）とフレームワークの表示**（[解説書](sessions/S388-theme-all-uis/解説書.md)、[web-apps.md](web-apps.md) の 2.1）。整形・lint のウェブアプリの HTML の 8 画面（axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam wisp・Astro）に、Svelte の `theme.css` と同じ名前・値の配色の変数と、右下の帯の切り替え（`localStorage`、壊れた値は OS に合わせる）を足した。Leptos・Dioxus は配色を揃えて選択を残す。Streamlit・marimo はフレームワークの明暗の仕組みに乗る（marimo は `[tool.marimo.display] theme = "system"`）。VS Code のパネルは VS Code のテーマに従う（変更なし）。各 UI の右下にフレームワークの名前（自作の頭文字のアイコン。版は分かるものだけ）。
+  - 持ち越し: 公式のロゴを使うかはユーザーの判断（[research/framework-logos-2026-12-02.md](research/framework-logos-2026-12-02.md)）。Rust のアプリの crate の版の表示。marimo の残りのノートブック（analysis・sim・wasm）の右下の表示。配色の値は S387 の採点のあとで変わる見込みで、変えるときは web-apps.md の 2.1 の写しを全部揃える。
+
 ## いま残っているもの
 
 S177（2026-11-05、S175 までが main にある状態）で、各節の「持ち越し」を済んだものと突き合わせて 1 つにまとめた。済んだ持ち越しには、各節で打ち消し線と「（S◯◯ で済）」を付けてある。機能ごとの状態は [features.md](features.md)、上流の下書きは [upstream.md](upstream.md)。

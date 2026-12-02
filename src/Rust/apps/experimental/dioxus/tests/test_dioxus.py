@@ -6,7 +6,8 @@
 dist/ を test_ui.serve() で配り（CSP は index.html の meta と同じものを header にも付ける）、次を確かめる。
 - `?smoke=1` で `GM-SMOKE check=ok simulate=ok x1=… msl=ok ready_ms=…` が出る（dist/msl/MSL.json が無ければ msl は見ない）
 - 画面の「検査」「実行」で診断が error 0 件、結果の表に x の最後の値 e⁻¹
-- ダークモード: OS の設定に追従し、「テーマ」のボタンで light → dark に固定できる
+- ダークモード: OS の設定に追従し、「テーマ」のボタンで light → dark に固定できる。選択は localStorage に残り、壊れた値なら OS に合わせる（S388）
+- 右下にフレームワークの名前（S388）
 - console の error と、配った origin の外への要求は失敗
 """
 
@@ -25,6 +26,7 @@ from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
 test_ui.DIST = HERE.parent / "dist"
 DARK, LIGHT = "rgb(13, 17, 23)", "rgb(255, 255, 255)"
+NAME = "Dioxus"
 
 
 def background(page) -> str:
@@ -86,6 +88,16 @@ def main() -> int:
         assert background(light) == DARK, background(light)
         dark.click("#theme")  # auto → light: OS が dark でも固定できる
         assert background(dark) == LIGHT, background(dark)
+        # S388: 選択は localStorage に残り（再読み込みでも light）、壊れた値なら OS に合わせる。右下にフレームワークの名前
+        dark.reload()
+        expect(dark.locator("#theme")).to_have_attribute("aria-label", re.compile("light"))
+        assert background(dark) == LIGHT, "再読み込みでテーマの選択が残らない"
+        dark.evaluate("localStorage.setItem('globe-mode.theme', 'x')")
+        dark.reload()
+        expect(dark.locator("#theme")).to_have_attribute("aria-label", re.compile("auto"))
+        assert background(dark) == DARK, background(dark)
+        expect(dark.locator(".gm-bar")).to_contain_text(NAME)
+        expect(dark.locator(".gm-bar")).to_have_attribute("title", re.compile(NAME))
         browser.close()
     server.shutdown()
     assert not errors, errors
