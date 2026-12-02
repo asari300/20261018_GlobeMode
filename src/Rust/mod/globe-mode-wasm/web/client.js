@@ -154,6 +154,8 @@ export class GlobeWorker {
   async tunableParameters(model) { return JSON.parse(await this.#call("tunable_parameters", { model })); }
   // パラメータ宣言の一覧 {model, parameters: [{name, type, default?, value?, literals?, unit?, description?, min?, max?, fixed?}]}（S248）。変換できなければ reject
   async parameters(model) { return JSON.parse(await this.#call("parameters", { model })); }
+  // MultiBody の Shape の一覧 {model, bodies, skipped}（S395）。names は結果の列の名前（time を含む）、列の番号はその位置。変換できなければ reject
+  async anim3d(model, names) { return JSON.parse(await this.#call("anim3d", { model, names })); }
   // モデルの線形化（S260）: {model, time, x, u, y, x0, u0, y0, A, B, C, D}。time 省略は開始時刻、parameters は名前 → 数の上書き。できなければ reject
   async linearize(model, time, parameters) { return JSON.parse(await this.#call("linearize", { model, time, parameters })); }
   // ソースの FMU（FMI 2 か 3、build 無し）の zip を Uint8Array で（S144）。作れなければ reject

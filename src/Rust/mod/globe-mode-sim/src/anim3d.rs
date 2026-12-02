@@ -1,12 +1,17 @@
-//! S386（試作）: MultiBody の 3D のアニメーションの口。結果の列の名前から
+//! S386（試作）・S395（wasm・LSP・UI へ接続）: MultiBody の 3D のアニメーションの口。結果の列の名前から
 //! `Modelica.Mechanics.MultiBody.Visualizers.Advanced.Shape` の部品を探し、各時刻の位置・姿勢・大きさ・色を出す。
 //! 描くのは UI（ADR-0043。描画の手段はユーザーの判断待ち）。`shapeType` は文字列の parameter で結果の列に無いので、
 //! flat の束縛（`binding(名前)`）から引く（[`resolve_string`]）。部品の配列（`cylinders[2]`）は試作では拾わない。
 
+use serde::Serialize;
 use std::collections::HashMap;
 
-/// 1 つの Shape の、結果の列の番号（`names` の中の位置）
-#[derive(Debug, Clone, PartialEq)]
+/// 1 回の応答に載せる Shape の上限（MSL の MultiBody の例題は 12〜数十個。超えた分は数えて捨てる。S395）
+pub const MAX_BODIES: usize = 256;
+
+/// 1 つの Shape の、結果の列の番号（`names` の中の位置）。UI へは JSON で渡し、UI が結果の列から値を引く（S395）
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Body {
     /// Shape の部品の名前（`boxBody1.frameTranslation.shape`）
     pub name: String,
@@ -34,7 +39,14 @@ pub struct Pose {
 }
 
 /// 結果の列の名前から Shape を探す。目印は `<名前>.r_shape[1]`、要る列が 1 つでも無ければ飛ばす。
-pub fn bodies(names: &[String], binding: &dyn Fn(&str) -> Option<String>) -> Vec<Body> {
+pub fn bodies(names: &[String], binding: &dyn Fn(&str) -> Option<String>) -> (Vec<Body>, usize) {
+    let mut all = find(names, binding);
+    let skipped = all.len().saturating_sub(MAX_BODIES);
+    all.truncate(MAX_BODIES);
+    (all, skipped)
+}
+
+fn find(names: &[String], binding: &dyn Fn(&str) -> Option<String>) -> Vec<Body> {
     let at: HashMap<&str, usize> = names
         .iter()
         .enumerate()
@@ -168,7 +180,8 @@ mod tests {
             "b.shapeType" => Some("\"box\"".to_string()),
             _ => None,
         };
-        let found = bodies(&names, &bind);
+        let (found, skipped) = bodies(&names, &bind);
+        assert_eq!(skipped, 0);
         assert_eq!(found.len(), 1, "c は列が足りない");
         assert_eq!(
             (found[0].name.as_str(), found[0].shape_type.as_str()),

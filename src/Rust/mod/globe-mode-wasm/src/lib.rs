@@ -788,6 +788,22 @@ impl Workspace {
         to_json(&r)
     }
 
+    /// MultiBody の Shape の一覧（S395。3D のアニメーション）。`names_json` は結果の列の名前（`time` を含む）の JSON 配列。
+    /// `Anim3dResponse` の JSON `{model, bodies, skipped}`（列の番号は `names` の位置。`shapeType` は束縛から引く）。DAE まで変換できなければ例外（診断の文）。
+    pub fn anim3d(&mut self, model: &str, names_json: &str) -> Result<String, JsValue> {
+        let names: Vec<String> =
+            serde_json::from_str(names_json).map_err(|e| js_error(format!("names: {e}")))?;
+        let r = self.inner.anim3d(model, &names).map_err(|ds| {
+            js_error(
+                ds.iter()
+                    .map(|d| d.message.as_str())
+                    .collect::<Vec<_>>()
+                    .join("; "),
+            )
+        })?;
+        to_json(&r)
+    }
+
     /// モデルの線形化（S260）。`globe linearize --json` と同じ JSON `{model, time, x, u, y, x0, u0, y0, A, B, C, D}`。
     /// `time` が未指定なら実験の開始時刻、`parameters` は名前 → 数の上書きの JSON（空なら `{}`）。線形化できなければ例外（診断の文）。
     pub fn linearize(

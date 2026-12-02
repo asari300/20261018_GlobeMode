@@ -309,6 +309,15 @@ impl std::fmt::Debug for SimulateHandle<'_> {
     }
 }
 
+/// [`Workspace::anim3d`] の結果（S395）。`bodies` の列の番号は呼び出しで渡した `names` の位置。
+#[derive(Debug, serde::Serialize)]
+pub struct Anim3dResponse {
+    pub model: String,
+    pub bodies: Vec<globe_mode_sim::anim3d::Body>,
+    /// 上限（`MAX_BODIES`）を超えて捨てた Shape の数
+    pub skipped: usize,
+}
+
 /// [`Workspace::simulate_with`] の結果。JSON にする部分（`response`）に、Rust からだけ使う結果（時系列と
 /// コンパイル済みのモデル。CLI が MAT を書くために使う）を添えたもの。
 #[derive(Debug)]
@@ -898,6 +907,37 @@ impl Workspace {
         Ok(ModelParametersResponse {
             model: model.to_string(),
             parameters,
+        })
+    }
+
+    /// 結果の列の名前 `names`（`time` を含む並び）から、MultiBody の Shape（`Visualizers.Advanced.Shape`）の一覧を引く（S395。3D のアニメーション）。
+    /// `shapeType`（文字列の parameter。結果の列には無い）はコンパイルしたモデルの String パラメータの束縛から引く。
+    /// 列の番号は `names` の中の位置。上限は [`globe_mode_sim::anim3d::MAX_BODIES`]（超えた数は `skipped`）。DAE まで変換できなければ `Err`。
+    pub fn anim3d(
+        &mut self,
+        model: &str,
+        names: &[String],
+    ) -> Result<Anim3dResponse, Vec<Diagnostic>> {
+        if !names.iter().any(|n| n.ends_with(".r_shape[1]")) {
+            return Ok(Anim3dResponse {
+                model: model.to_string(),
+                bodies: Vec::new(),
+                skipped: 0,
+            });
+        }
+        let compiled = self.compile(model, &BTreeMap::new())?;
+        let strings: BTreeMap<&str, &str> = compiled
+            .parameters()
+            .iter()
+            .filter(|p| p.ty == "String")
+            .filter_map(|p| Some((p.name.as_str(), p.default.as_deref()?)))
+            .collect();
+        let (bodies, skipped) =
+            globe_mode_sim::anim3d::bodies(names, &|n| strings.get(n).map(|s| s.to_string()));
+        Ok(Anim3dResponse {
+            model: model.to_string(),
+            bodies,
+            skipped,
         })
     }
 
