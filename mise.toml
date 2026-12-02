@@ -261,6 +261,7 @@ pnpm build
 cd ../..
 uv run python src/Svelte/tests/test_ui.py
 uv run python src/Svelte/tests/test_graph.py
+uv run python src/Svelte/tests/test_logos.py
 """
 
 [tasks."docs:check"]

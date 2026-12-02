@@ -1,5 +1,6 @@
 """fmt_app.py を AppTest で 1 往復する。実行には GLOBE_BIN（globe のバイナリ）が要る。"""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -51,3 +52,10 @@ def test_footer_shows_framework():
     # S388: 右下にフレームワークの名前と版
     at = AppTest.from_file(str(Path(__file__).with_name("fmt_app.py")), default_timeout=60).run()
     assert any("Streamlit" in m.value for m in at.markdown)
+    # S398: 公式のマーク（正は Svelte の assets/logos/）の写しで、名前が title・aria-label で読める
+    badge = next(m.value for m in at.markdown if "Built with Streamlit" in m.value)
+    assert 'title="Built with Streamlit ' in badge and 'aria-label="Built with Streamlit ' in badge and "<svg" in badge
+    logo = Path(__file__).parents[2] / "Svelte/src/assets/logos/streamlit-mark-color.svg"
+    if logo.exists():  # 配布物にはリポジトリの他の場所が無い
+        mark = re.sub(r">\s+<", "><", logo.read_text().strip())
+        assert mark.replace('width="301" height="165"', 'width="26" height="14"', 1) in badge

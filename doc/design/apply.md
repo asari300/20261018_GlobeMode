@@ -67,7 +67,7 @@ flowchart LR
 | `SideBar.svelte` | `LibraryTree` と新しいアウトライン | 移す 10・新規 60（アウトライン） |
 | `EditorArea.svelte` | タブ・エディタ・`DocsPanel`（図・説明）・リネーム・参照 | 移す 80 |
 | `BottomPanel.svelte` | 診断・プロット・BLT・段・線形化・グラフ・複数ソルバの比較のタブ | 移す 40・新規 60（タブ） |
-| `StatusBar.svelte` | 実行時と検査のバッジ・行と列・MSL の版・フレームワークのアイコン（S388）・パースペクティブ・明暗 | 新規 80 |
+| `StatusBar.svelte` | 実行時と検査のバッジ・行と列・MSL の版・フレームワークのアイコン（S388。S398 で Svelte・WebAssembly は公式のロゴ。**案のモックの中のアイコンは自作のまま**で、写すときは `FrameworkBadge.svelte` の今の表示をそのまま移す）・パースペクティブ・明暗 | 新規 80 |
 
 配置ごとの追加の費用（上の分割の後）:
 

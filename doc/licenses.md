@@ -144,3 +144,20 @@
 - **置き場所**: artifact `third-party`（`THIRD-PARTY*.md`）と `sbom`（`sbom-*.cdx.json`）。タグの push では Release の資産にもして、SHA256SUMS の対象に入れる。アーカイブ・wheel・bundle の中身は変えない（Desktop の bundle にライセンス表を同梱するのは未）。ブラウザ版は web.yml が `globe-web/` に `THIRD-PARTY-wasm.md`・`THIRD-PARTY-npm.md`・`sbom-wasm-…`・`sbom-npm` を入れる。
 - **確認**（2026-11-16、dry run の artifact）: どの表も許可外のライセンスは 0 件（cargo-about は `--fail` つきで成功。npm は 66 パッケージが MIT 58・Apache-2.0 4・MPL-2.0 2〔`lightningcss`、ビルド時だけ〕・ISC 1・BSD-3-Clause 1）。SBOM（14 個）の license 欄に GPL 系は `self_cell` の `Apache-2.0 OR GPL-2.0-only` だけで、Apache-2.0 を選ぶ。Python の SBOM（`sbom-python`）には uv の出力に license 欄が無く、手元で入れて調べた 46 配布物に GPL 系は無い（docutils は分類子に GPL・BSD・Public Domain が並ぶ。wheel に入らず marimo 経由で pip が入れる。一次資料の確認は未）。
 - 出典: https://cyclonedx.org/ 、https://github.com/CycloneDX/cyclonedx-rust-cargo （0.5.9 のヘルプと `cargo info`、2026-11-16 確認）、`pnpm sbom --help`（pnpm 12.14.0）、`uv export --help`（uv 0.13.1）。
+
+## 5. ロゴ・商標（S398、2026-12-03）
+
+各 UI の右下の「Built with <フレームワーク>」に、利用条件が確かめられたものだけ公式のロゴを使う。ロゴは npm・Cargo の依存ではないので、cargo-about・`npm_licenses.py` の表（`THIRD-PARTY*.md`）には出ない。**この節と `src/Svelte/src/assets/logos/README.md` が台帳**。判断の根拠（15 件の判定と出典）は [research/framework-logos-2026-12-03.md](research/framework-logos-2026-12-03.md)。
+
+| ロゴ | 入る配布物 | 取得元・取得日 | SHA256（先頭 12 桁。全文は logos/README.md） | 条件 |
+| --- | --- | --- | --- | --- |
+| `svelte-logo.svg` | Desktop・Android・ブラウザ版の dist（`src/Svelte`） | <https://raw.githubusercontent.com/sveltejs/branding/master/svelte-logo.svg>、2026-12-03 | `87df40b8fbb4…` | 推奨・後援と思わせない。互換性・動作を示すときは正確に（<https://github.com/sveltejs/branding>） |
+| `webassembly-icon.svg` | 同上（wasm で動く版だけ） | <https://raw.githubusercontent.com/carlosbaraza/web-assembly-logo/master/dist/icon/web-assembly-icon.svg>、2026-12-03 | `59adfc16172a…` | 作者が CC0 1.0。商標の方針は【未確認】 |
+| `astro-logo-on-light.svg`・`astro-logo-on-dark.svg` | Astro の整形・lint のウェブアプリ（`src/Astro/fmt`。配布物には入らず、画面だけ） | <https://astro.build/press/>、2026-12-03 | `3715854e907b…`、`d457e09e03ff…` | 無改変・色を変えない・アプリのアイコンにしない・高さ 24 px 以上・astro.build へのリンクとして使う。ロゴマークは書面の同意が要るので使わない |
+| `streamlit-mark-color.svg` | Streamlit の画面（`src/Python/streamlit`。wheel には入らない） | <https://streamlit.io/images/brand/streamlit-mark-color.svg>、2026-12-03 | `6470810ccb12…` | 「made with Streamlit」を正しく示す用途（<https://streamlit.io/brand>） |
+
+- **ロゴは各プロジェクトの商標**で、GlobeMode は各プロジェクトと提携・後援の関係にない。README（英語・日本語）に 1 文ずつ書いた。表示は小さな右下の「Built with …」だけにし、「Powered by」「公式」とは書かない。
+- **改変しない**: 大きさの指定と、Streamlit の写しの改行・字下げの除去だけ。単色化・色替えはしない。明暗は、公式が背景別に出している版（Astro）か、どちらの背景でも 3:1 以上で見える色のロゴ（Svelte・Streamlit・WebAssembly。`test_logos.py` で確認）で扱う。
+- **Tauri**: ロゴは CC-BY-NC-ND（NC は許可外）で、商標の方針も「ロゴは問い合わせ」。文字の「Tauri」は条件の範囲（TAURI は The Tauri Programme within the Commons Conservancy の商標。<https://tauri.app/>）。
+- **使っていないもの**（利用条件が確かめられない）: Leptos・Dioxus・axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam・marimo。自作の頭文字・四角のアイコンのまま。
+- Desktop・ブラウザ版の配布物のロゴの一覧は、このファイルで足りる（`release.yml` の生成物は変えていない）。ロゴを足す・替えるときは、README の表と `test_logos.py` の `MAIN` も直す。

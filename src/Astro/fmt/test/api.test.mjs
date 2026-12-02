@@ -1,7 +1,7 @@
 // 実行には GLOBE_BIN（globe CLI の場所）が要る。例: GLOBE_BIN=…/target/debug/globe pnpm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -90,4 +90,15 @@ test('遅い globe を待つ間も、イベントループが動く', async () =
 test('画面にテーマの切り替えとフレームワークの表示がある', () => {
   const page = readFileSync(fileURLToPath(new URL('../src/pages/index.astro', import.meta.url)), 'utf8');
   assert.ok(page.includes("id='gm-theme'") && page.includes("class='gm-fw'") && page.includes('{Astro.generator}'));
+});
+
+// S398: Astro の公式のロゴ（press ページ。無改変で、アプリのアイコンにしない）。明暗で 2 つを切り替え、正は Svelte の assets/logos/。名前は title・aria-label で読める
+test('フレームワークの表示は Astro の公式ロゴの写しで、名前が title と aria-label にある', () => {
+  const page = readFileSync(fileURLToPath(new URL('../src/pages/index.astro', import.meta.url)), 'utf8');
+  assert.ok(page.includes("title={`Built with ${Astro.generator}`}") && page.includes("aria-label={`Built with ${Astro.generator}`}"));
+  for (const f of ['astro-logo-on-light.svg', 'astro-logo-on-dark.svg']) {
+    const logo = fileURLToPath(new URL(`../../../Svelte/src/assets/logos/${f}`, import.meta.url));
+    if (existsSync(logo)) assert.ok(page.includes(readFileSync(logo, 'utf8').trim()), f);
+  }
+  assert.ok(!/<link[^>]*rel=['"]icon/.test(page)); // アプリのアイコンにしない
 });

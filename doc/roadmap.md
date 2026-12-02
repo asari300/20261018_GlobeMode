@@ -1287,10 +1287,15 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
   - 確かめたこと: S387 の作業中の worktree（まだ main に無い）の manifest と案 100 本を `REVIEW_VARIANTS_DIR` で指して、ビルド（105 ページ）と一覧・見比べの表示を目で確かめた（読むだけ。書き出す表の形は S387 の `scoring.md` と同じ「L01 Rumoca 型」の書き方）。
   - 持ち越し: main に入った本物の案での確認、各アプリの iframe の表示（応答する localhost のアプリが無かった）。2 段の採点の「選ぶ: ■」は画面の localStorage にだけあり、`scoring.md` には書き出さない。
 
+### S398（UI、2026-12-03）で済んだこと
+
+- **公式ロゴ**（[解説書](sessions/S398-framework-logos/解説書.md)、[research/framework-logos-2026-12-03.md](research/framework-logos-2026-12-03.md)、[licenses.md](licenses.md) の 5）。ユーザーの「公式のロゴを使う」を受けて 15 件の利用条件を一次資料で調べ直し、条件付きで使える Svelte・WebAssembly・Astro・Streamlit だけ公式のロゴに替えた（改変なし）。Tauri は許諾が要る（CC-BY-NC-ND）、残り 10 件は条件が見つからず自作のまま。
+  - 持ち越し（ユーザーの判断）: 許諾が要る・不明の 11 件を各プロジェクトに問い合わせるか（宛先と文面の案は research にある。送っていない）。Astro の「Built with」の表示の解釈の確認。
+
 ### S388（UI、2026-12-02）で済んだこと
 
 - **全 UI でテーマ（明 / 暗 / OS に合わせる）とフレームワークの表示**（[解説書](sessions/S388-theme-all-uis/解説書.md)、[web-apps.md](web-apps.md) の 2.1）。整形・lint のウェブアプリの HTML の 8 画面（axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam wisp・Astro）に、Svelte の `theme.css` と同じ名前・値の配色の変数と、右下の帯の切り替え（`localStorage`、壊れた値は OS に合わせる）を足した。Leptos・Dioxus は配色を揃えて選択を残す。Streamlit・marimo はフレームワークの明暗の仕組みに乗る（marimo は利用者の設定画面の明・暗。S390 で `pyproject.toml` の `theme = "system"` を外した）。VS Code のパネルは VS Code のテーマに従う（変更なし）。各 UI の右下にフレームワークの名前（自作の頭文字のアイコン。版は分かるものだけ）。
-  - 持ち越し: 公式のロゴを使うかはユーザーの判断（[research/framework-logos-2026-12-02.md](research/framework-logos-2026-12-02.md)）。Rust のアプリの crate の版の表示。marimo の残りのノートブック（analysis・sim・wasm）の右下の表示。配色の値は S387 の採点のあとで変わる見込みで、変えるときは web-apps.md の 2.1 の写しを全部揃える。
+  - 持ち越し: 公式のロゴを使うか（S398 で条件が確かめられた 4 件だけ替えた）。Rust のアプリの crate の版の表示。marimo の残りのノートブック（analysis・sim・wasm）の右下の表示。配色の値は S387 の採点のあとで変わる見込みで、変えるときは web-apps.md の 2.1 の写しを全部揃える。
 
 ### S386（実行の結果のアニメーション、2026-12-02）で済んだこと
 
