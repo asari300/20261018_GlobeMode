@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### 文書・設計
+
+- S387: UI デザインの案 100 種（配置 10 × スタイル 10。静的な HTML で明暗の切り替えつき）と、評価の軸 10 本の採点表、各アプリへ写す準備を `doc/design/` に置いた。アプリの見た目はまだ変えていない（採点のあとに写す）。
+
+### UI のレビュー画面
+
 - S389: UI の見た目のレビュー画面 `src/Astro/review` を足した（Astro の静的サイト。操作のある部品だけ Svelte の島）。見た目の案（`doc/design/variants/`）の一覧・1 案（明暗・画面幅・←→・数字キーで採点）・見比べ・2 段の採点（配置 3 つ → スタイル）・集計と、各 UI（Svelte・Leptos・Dioxus・整形のウェブアプリ群）の起動のコマンドと URL。採点は localStorage に持ち、`scoring.md`・JSON で書き出し・読み込み。案の iframe は `sandbox="allow-scripts"` だけ。`mise run review:dev|build|test`、CI のジョブ `review`。依存は `@astrojs/svelte`・`svelte`・`typescript`（dev）。[ADR-0042](doc/adr/0042-review-ui-astro-islands.md)。
 
 ## [0.2.0] - 2026-11-17

@@ -291,12 +291,14 @@ pnpm build
 """
 
 [tasks."review:test"]
-description = "レビュー画面の検査（S389。Node の試験〔採点の Markdown の往復・manifest の検証・絞り込み〕→ ビルド → Playwright で 見本 6 案の 一覧・1 案・採点・書き出し）"
-depends = ["review:build"]
+description = "レビュー画面の検査（S389。Node の試験〔採点の Markdown の往復・manifest の検証・絞り込み・doc/design の本物の manifest と scoring.md が読めること〕→ 見本 6 案（tests/fixtures）でビルド → Playwright で 一覧・1 案・採点・書き出し）"
 run = """
 set -eu
 cd src/Astro/review
+pnpm install --frozen-lockfile
 pnpm test
+# 本物の案（doc/design/variants）があっても、画面の試験は見本の 6 案で回す
+REVIEW_VARIANTS_DIR=tests/fixtures pnpm build
 cd ../../..
 uv run --no-sync python src/Astro/review/tests/test_review.py
 """

@@ -30,8 +30,8 @@
 
 ## 検証
 
-- Node の試験 7 本通過。ビルド通過（11 ページ）。Playwright 1 本を 3 連続で通過（hydration の待ちを足してから）。
-- `test_ci_plan.py` 30 本通過。`check_docs.py` 切れ 0 件、スライド OK、`render_slides.py` 問題 0 件。
+- Node の試験 8 本通過（8 本目は、main に入った S387 の本物の manifest と空の `scoring.md` が読めること）。`review:test` は見本 6 案でビルドする（S387 が main に入って既定の置き場が本物の 100 案になったため。`REVIEW_VARIANTS_DIR=tests/fixtures`）。ビルド通過（11 ページ）。Playwright 1 本を 3 連続で通過（hydration の待ちを足してから）。
+- `review:test` は見本 6 案でビルドする（S387 が main に入って既定の置き場が本物の 100 案になったため。環境変数 `REVIEW_VARIANTS_DIR=tests/fixtures`）。`test_ci_plan.py` 30 本通過。`check_docs.py` 切れ 0 件、スライド OK、`render_slides.py` 問題 0 件。
 - `astro dev` で `/`・`/v/V002/`・`/variants/V001.html`・`/compare/` が 200（古い dev サーバが残った状態では 500 になった。止めて `.astro` を消せば直る）。
 - pnpm のライセンス: 推移的依存を含め 198 本。GPL・LGPL・NC は 0。
 - Rust は触っていないので `mise run check` は回していない。

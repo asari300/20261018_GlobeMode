@@ -1,7 +1,7 @@
 // 島から切り離した純粋な関数の試験（Node 24 は .ts をそのまま読む）。fixture は tests/fixtures の見本 6 案
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { validateManifest } from '../src/lib/manifest.ts';
 import { fromJson, fromMarkdown, toJson, toMarkdown, total } from '../src/lib/scoring.ts';
 import { axisMeans, filterVariants, NO_FILTER, ranking } from '../src/lib/view.ts';
@@ -71,4 +71,14 @@ test('各アプリの URL は localhost だけ', () => {
   assert.ok(APPS.length >= 13);
   for (const a of APPS) assert.ok(isLocal(a.url), a.url);
   assert.equal(isLocal('https://example.com/'), false);
+});
+
+// S387 の本物の案と採点表があれば、manifest が通り、空の scoring.md が警告なしで読め、書き戻した見出しと V001 の行が scoring.md と同じ
+test('doc/design の manifest と scoring.md（あれば）', { skip: !existsSync(new URL('../../../../doc/design/variants/manifest.json', import.meta.url)) }, () => {
+  const real = validateManifest(JSON.parse(readFileSync(new URL('../../../../doc/design/variants/manifest.json', import.meta.url), 'utf8')));
+  const md = readFileSync(new URL('../../../../doc/design/scoring.md', import.meta.url), 'utf8');
+  assert.deepEqual(fromMarkdown(md, real).warnings, []);
+  const out = toMarkdown({}, real).split('\n');
+  assert.ok(md.includes(out[0]), '見出し行が scoring.md と違う');
+  assert.ok(md.includes(out[2]), 'V001 の行が scoring.md と違う');
 });

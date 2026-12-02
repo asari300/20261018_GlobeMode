@@ -12,7 +12,7 @@ English summary: A static Astro site (Svelte islands only where interaction is n
 ```bash
 mise run review:dev      # 開発サーバ http://localhost:4322（fmt の Astro は 4321 なので同時に動く）
 mise run review:build    # dist/ に静的サイト。どの静的サーバでも配れる（例: python3 -m http.server -d src/Astro/review/dist）
-mise run review:test     # Node の試験 → ビルド → Playwright（見本 6 案）
+mise run review:test     # Node の試験 → 見本 6 案でビルド → Playwright（本物の案があっても画面の試験は見本で回す）
 ```
 
 ## 案の置き場
@@ -22,7 +22,7 @@ mise run review:test     # Node の試験 → ビルド → Playwright（見本 
 | 順 | 場所 | 使うとき |
 | --- | --- | --- |
 | 1 | 環境変数 `REVIEW_VARIANTS_DIR` | 別の場所の案を見たい |
-| 2 | `doc/design/variants/`（`manifest.json` があるとき） | 既定 |
+| 2 | `doc/design/variants/`（`manifest.json` があるとき） | 既定（S387。100 案） |
 | 3 | `tests/fixtures/`（3 配置 × 2 スタイルの見本 6 案） | 1 も 2 も無いとき。画面の上に「見本の案」と出る |
 
 `manifest.json` の形（S387 と決めた）: `{"axes":[{id,name,criteria}], "layouts":[{id,name,note}], "styles":[{id,name}], "variants":[{id,layout,style,file,title,tools}]}`。`file` は manifest からの相対の `.html`。
@@ -59,7 +59,7 @@ mise run review:test     # Node の試験 → ビルド → Playwright（見本 
 
 | 試験 | 中身 |
 | --- | --- |
-| `test/lib.test.mjs`（`node --test`） | scoring.md の往復（書く → 読む → 書く で同じ。メモに `|`・`\`・改行）、合計、範囲外の点・未知の軸・未知の案、JSON、壊れた manifest の誤り、絞り込み・順位・平均、各アプリが localhost だけ |
+| `test/lib.test.mjs`（`node --test`） | scoring.md の往復（書く → 読む → 書く で同じ。メモに `|`・`\`・改行）、合計、範囲外の点・未知の軸・未知の案、JSON、壊れた manifest の誤り、絞り込み・順位・平均、各アプリが localhost だけ、`doc/design` の本物の manifest と空の `scoring.md` が警告なしで読め、書き戻した見出しと V001 の行が `scoring.md` と同じ（あるときだけ） |
 | `tests/test_review.py`（Playwright） | 見本 6 案で 一覧（絞り込み）→ 1 案（sandbox、明暗が iframe に届く、3 軸をキーだけで採点）→ 集計（書き出した Markdown とダウンロードに点が入る）→ 貼り付けで読み込み → 見比べ・2 段・各アプリが開く。console の error と外への要求は失敗 |
 
 CI は ci.yml のジョブ `review`（`ci_plan.py` の出力 `review`。`src/Astro/review/**` と `doc/design/variants/**` の変更で回る）。
