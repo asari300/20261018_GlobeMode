@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S395 MultiBody の 3D アニメーション — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S395 MultiBody の 3D アニメーション">
+
+<section class="slide" id="S01">
+  <span class="tag">S395 · 2026-12-03 · P8</span>
+  <h1>MultiBody の 3D アニメーション</h1>
+  <p class="lead">実行した結果の Shape を、右のパネルの「3D」のタブで three.js が描く</p>
+  <div class="big">ユーザーが承認した依存 <b>three 0.187.0</b>（MIT）。初回の束は <b>+1 kB 弱</b></div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">目的</span>
+  <h1>何ができるか</h1>
+  <ul>
+    <li>DoublePendulum を実行すると「3D」のタブが使える（Shape 12 個）</li>
+    <li>box・cylinder・cone・sphere を描く。ほかの形は箱で代用して数を出す</li>
+    <li>時刻のスライダー・再生・速さは 2D のアニメーションと共通</li>
+    <li>ドラッグで回転、ホイールで拡大、矢印キーで移動。上方向は y</li>
+    <li>WebGL が無ければ分かる文を出す。タブを離れると GPU の資源を解放</li>
+  </ul>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">決定と理由</span>
+  <h1>Rust は Shape の一覧、UI は列から引いて描く</h1>
+  <table>
+    <tr><th>項目</th><th>決定</th></tr>
+    <tr><td>shapeType</td><td>String パラメータの束縛の参照を 8 段までたどる（Rust）</td></tr>
+    <tr><td>運ぶもの</td><td>Shape の名前・種類・<b>結果の列の番号</b>。全時刻の姿勢は運ばない</td></tr>
+    <tr><td>姿勢の式</td><td>Rust の <code>pose</code> と同じ式を <code>anim3d.ts</code> に写した（二重化は限界に記載）</td></tr>
+    <tr><td>上限</td><td>Shape 256 個。超えた数は <code>skipped</code></td></tr>
+    <tr><td>読み込み</td><td>3D のタブを開いたときだけ <code>import()</code></td></tr>
+  </table>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">図</span>
+  <h1>データの流れ</h1>
+  <svg class="fig" viewBox="0 0 800 200" role="img" aria-label="結果の列の名前から Shape の一覧を引き、UI が結果の列で姿勢を出して描く流れ">
+    <rect class="svg-box" x="10" y="70" width="170" height="60" rx="10"/>
+    <text class="svg-text-b" x="95" y="106" text-anchor="middle">結果の列の名前</text>
+    <line class="svg-line" x1="180" y1="100" x2="220" y2="100"/>
+    <rect class="svg-box-accent" x="220" y="70" width="190" height="60" rx="10"/>
+    <text class="svg-text-b" x="315" y="106" text-anchor="middle">anim3d（Rust）</text>
+    <line class="svg-line" x1="410" y1="100" x2="450" y2="100"/>
+    <rect class="svg-box" x="450" y="70" width="150" height="60" rx="10"/>
+    <text class="svg-text-b" x="525" y="106" text-anchor="middle">列の番号</text>
+    <line class="svg-line" x1="600" y1="100" x2="640" y2="100"/>
+    <rect class="svg-box" x="640" y="70" width="150" height="60" rx="10"/>
+    <text class="svg-text-b" x="715" y="106" text-anchor="middle">three.js が描く</text>
+  </svg>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">結果</span>
+  <h1>束の大きさ（gzip 後）</h1>
+  <table>
+    <tr><th>塊</th><th>足す前</th><th>足した後</th></tr>
+    <tr><td>初回に読む main</td><td>188.41 kB</td><td>189.39 kB（+0.98）</td></tr>
+    <tr><td>3D のタブで読む three＋OrbitControls＋部品</td><td>-</td><td>約 195 kB</td></tr>
+  </table>
+  <p>headless の Chromium は SwiftShader で WebGL が動き、UI の試験で canvas の描画まで確かめた</p>
+</section>
+
+<section class="slide" id="S06">
+  <span class="tag">再現手順</span>
+  <h1>試験</h1>
+  <pre><code>cargo test -p globe-mode --test anim3d
+cargo test -p globe-mode-sim --lib anim3d
+cargo test -p globe-mode-lsp --lib anim3d
+node src/Svelte/tests/test_anim3d.mjs
+mise run ui:check   # test_ui.py の multibody_3d（MSL が要る）</code></pre>
+</section>
+
+<section class="slide" id="S07">
+  <span class="tag">次回</span>
+  <h1>持ち越し</h1>
+  <ul>
+    <li>VS Code の側のパネル（拡張の webview に結果が無い）</li>
+    <li>部品の配列の Shape、pipe・beam・gearwheel・spring の本来の形</li>
+    <li>World の <code>n</code> による上方向、外部の形状ファイル（DXF など）</li>
+    <li>Android のエミュレータでの 3D の描画の確認</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

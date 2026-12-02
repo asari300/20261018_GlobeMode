@@ -15,7 +15,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### UI
 
 - S388: 全 UI で明 / 暗 / OS に合わせる の切り替え。整形・lint のウェブアプリの 8 画面（axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam wisp・Astro）に右下の切り替えを足し（既定は OS に合わせる、選択は localStorage）、配色を Svelte の `theme.css` に揃えた。Leptos・Dioxus は選択を再読み込みで残す。marimo は利用者の設定画面の明・暗に任せる（既定は marimo の light。S390 で `pyproject.toml` の `theme = "system"` を外した。プロジェクトの設定は利用者の設定より強く、選んだ明・暗が効かなくなるため）。anywidget のプロットの軸の文字はノートブックの文字色。各 UI の右下にフレームワークの名前（と分かれば版）を出す。アイコンは公式のロゴでなく自作の頭文字（[web-apps.md](doc/web-apps.md) の 2.1）。
-- S386: 実行の結果のアニメーション（[ADR-0043](doc/adr/0043-sim-animation.md)）。ブラウザ・Desktop の UI で、実行のあと図・アイコンの `DynamicSelect`（液面の高さ・色・数値の文字など）を、時刻のスライダーと再生・一時停止・速さで結果の値に合わせて描き直す。本文を変えると静的な表示に戻る。MultiBody の 3D の描画はまだ無い（描画の手段はユーザーの判断待ち。[プラン](doc/plan/2026-12-02-sim-animation.md)）。
+- S395: MultiBody の 3D アニメーション（[ADR-0043](doc/adr/0043-sim-animation.md) の付記）。実行した結果に `Visualizers.Advanced.Shape` があると、右のパネルに「3D」のタブが使える。three.js 0.187.0（MIT。ユーザーが承認）で box・cylinder・cone・sphere を描き（ほかは箱で代用して数を出す）、時刻のスライダー・再生・速さは 2D と共通、カメラはドラッグ・ホイール・矢印キー。three.js は 3D のタブを開いたときだけ読む（初回の束は gzip +1 kB 弱）。Rust の `anim3d`（`shapeType` は束縛から引く）を wasm・LSP `globe/anim3d`・`Backend.anim3d` に出した。
+- S386: 実行の結果のアニメーション（[ADR-0043](doc/adr/0043-sim-animation.md)）。ブラウザ・Desktop の UI で、実行のあと図・アイコンの `DynamicSelect`（液面の高さ・色・数値の文字など）を、時刻のスライダーと再生・一時停止・速さで結果の値に合わせて描き直す。本文を変えると静的な表示に戻る。MultiBody の 3D は S395。[プラン](doc/plan/2026-12-02-sim-animation.md)。
 
 ### 文書・設計
 
