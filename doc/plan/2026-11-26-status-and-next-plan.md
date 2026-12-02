@@ -49,7 +49,7 @@ ponytail-audit を 8 つの領域に分けて回した（コードを読んだ�
 
 | 順 | WP | 中身 | 触る所 | 完了条件 |
 | ---: | --- | --- | --- | --- |
-| 1 | S385 `audit-fixes-2`（作業中） | 監査の 23 件を再現して直す | resolve・flat・syntax・fmt・graph・facade・fmi-import・lsp・VS Code・CI・フック・Svelte | `mise run check` と `msl:diff-frontend`（回帰 0）、main の CI が成功 |
+| 1 | S385 `audit-fixes-3`（作業中） | 監査の 23 件を再現して直す | resolve・flat・syntax・fmt・graph・facade・fmi-import・lsp・VS Code・CI・フック・Svelte | `mise run check` と `msl:diff-frontend`（回帰 0）、main の CI が成功 |
 | 2 | WP-A1 `web-consistency` | ウェブアプリ 8 実装の食い違い（知らない規則名が 500、本文の上限が 1 MiB と 2 MiB）、lint の `line-too-long` の探し直し、`write_atomically` の退避、「名前を付けて保存」の拡張子 | web-*・FastAPI・Astro・Phoenix・Wisp・fmt の `lint.rs`・cli・`tauri-backend.ts` | 8 実装が同じ入力に同じ種類の応答を返す試験 |
 | 3 | WP-A2 `resource-caps` | 出力の上限を「点数 × 列の数」にする（sim と fmi-import）、FMU の展開の上限を 1 回の実行の合計にする、salsa の入力を開き直しで使い回す、LSP の相対の `--library` を絶対にそろえる | sim の `settings.rs`・fmi-import・db・lsp | それぞれ直す前なら落ちる試験 |
 | 4 | WP-B1 `omc-compare-library` | `omc-compare` に `--library`・`--package` を足し、`GlobeModeValidation` を omc と比べる（[mos の検討](../research/mos-automation-2026-11-26.md) の案 A） | xtask の `omc.rs`・`main.rs`、`mise.toml` | `GlobeModeValidation` の S5 の一致が表に出る |
