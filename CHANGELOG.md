@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+- S389: UI の見た目のレビュー画面 `src/Astro/review` を足した（Astro の静的サイト。操作のある部品だけ Svelte の島）。見た目の案（`doc/design/variants/`）の一覧・1 案（明暗・画面幅・←→・数字キーで採点）・見比べ・2 段の採点（配置 3 つ → スタイル）・集計と、各 UI（Svelte・Leptos・Dioxus・整形のウェブアプリ群）の起動のコマンドと URL。採点は localStorage に持ち、`scoring.md`・JSON で書き出し・読み込み。案の iframe は `sandbox="allow-scripts"` だけ。`mise run review:dev|build|test`、CI のジョブ `review`。依存は `@astrojs/svelte`・`svelte`・`typescript`（dev）。[ADR-0042](doc/adr/0042-review-ui-astro-islands.md)。
+
 ## [0.2.0] - 2026-11-17
 
 **0.2.0 の変更点**（S172 で Cargo・Tauri・Python・npm・VS Code の拡張・Elixir・Gleam の版を 0.2.0 に揃えた。一覧は [architecture.md](doc/architecture.md) の「版を書いている場所」）。S001〜S179 の要点（S048 以降は S168 で、S166〜S179 は S179 で足した。内部の整理は束ねた）。S249〜S268 のうち利用者に見えるものは S273 で、S274〜S288 のうち利用者に見えるものは S292 で、S284・S290〜S302 のうち利用者に見えるものは S304 で、S297〜S313 のうち利用者に見えるもの（S310・S312 を除く）は S317 で、S312・S315〜S325 のうち利用者に見えるものは S326 で、S327・S329〜S334 のうち利用者に見えるもの（S327 の issue と Track B の進捗。S328 は足してある）は S342 で、S335〜S354 のうち足していなかったもの（S335・S339・S341・S348・S353。Track B の数字の更新も）は S356 で足した。日付は版の内容を確定した日で、公開した日ではない。比較リンクはタグを打つときに入れる。GitHub の Release・タグ・PyPI・crates.io・VS Code の Marketplace のどれにも、まだ出していない（crates.io に出せないのは Rumoca の git 依存のため。[ADR-0002](doc/adr/0002-rumoca-adapter.md)）。

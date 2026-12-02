@@ -45,6 +45,7 @@ uv sync                      # worktree ごとに必須
 | `src/Svelte/` | UI（Tauri〔Desktop・Android〕とブラウザで共用）。**業務ロジックを置かない** | ○ |
 | `src/VSCode/globe-mode/` | VS Code の拡張（`globe lsp` を使う。業務ロジックを置かない） | ○ |
 | `src/Astro/fmt/` | 整形・lint のウェブアプリ（Astro 版。[doc/web-apps.md](doc/web-apps.md)） | ○ |
+| `src/Astro/review/` | UI の見た目の案と各 UI を 1 画面で見比べて採点する静的サイト（Astro + Svelte の島。S389、[ADR-0042](doc/adr/0042-review-ui-astro-islands.md)） | ○ |
 | `src/Python/mod/` `marimo/` `streamlit/` `fastapi_fmt/` | Python パッケージ、ノートブック、ダッシュボード、整形・lint のウェブアプリ（FastAPI 版） | ○ |
 | `src/{Elixir,Gleam,Julia,Zig}/` | 各言語の薄いラッパ。ロジックは Rust 側に置く。Elixir と Gleam には整形・lint のウェブアプリ（`phoenix_fmt`・`wisp_fmt`）もある | ○ |
 | `src/Modelica/` | 検証用の Modelica ライブラリ。**MODELICAPATH として開けるパッケージだけを置く**（わざと構文を誤ったファイルは `globe-mode-frontend/tests/data/` へ）。説明は [src/Modelica/README.md](src/Modelica/README.md)。**このフォルダの `.mo` は `globe fmt` で整形してある。`globe fmt --check src/Modelica` が CI と `mise run check` で通ること。新しい `.mo` は `globe fmt src/Modelica` で整形してからコミットする（位置に依存する試験と snapshot が動く）。** | ○ |

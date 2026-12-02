@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import TwoStage from '../../components/TwoStage.svelte';
+import { manifest } from '../../lib/site.ts';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="2 段の採点">
+  <h1>2 段の採点（配置 → スタイル）</h1>
+  <TwoStage client:load manifest={manifest} base={`${base}variants/`} pageBase={`${base}v/`} />
+</Base>
