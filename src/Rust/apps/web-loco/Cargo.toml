@@ -11,7 +11,7 @@ publish = false
 
 [dependencies]
 # DB・認証・メーラ・ワーカーは使わない（既定の機能を切る）
-loco-rs = { version = "1.2.0", default-features = false }
+loco-rs = { version = "1.3.1", default-features = false }
 axum = "0.8.9"
 async-trait = "0.1.92"
 globe-mode-fmt = { path = "../../mod/globe-mode-fmt" }
@@ -21,4 +21,4 @@ tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 
 [dev-dependencies]
 # テストのサーバ（axum-test）を開けるのは開発時だけ
-loco-rs = { version = "1.2.0", default-features = false, features = ["testing"] }
+loco-rs = { version = "1.3.1", default-features = false, features = ["testing"] }

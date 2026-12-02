@@ -1264,6 +1264,10 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
 - **現状のまとめと今後の WP の順を書いた**（[プラン](plan/2026-11-26-status-and-next-plan.md)）。
   - 持ち越し: 保留の 9 件（WP-A1 ウェブアプリ 8 実装の食い違いほか、WP-A2 出力の上限を「点数 × 列」にほか）、`omc-compare` の `--library`・`--package`（WP-B1）、全体検査の取り直し（WP-C）。
 
+### S397（ウェブアプリの advisory、2026-12-03）で済んだこと
+
+- **S396 で残した web-actix・web-loco の advisory を直し、4 つのウェブアプリに `cargo deny check advisories` を CI で掛けた**（[解説書](sessions/S397-web-advisories/解説書.md)）。actix-http 3.21.3・actix-web 4.18.2、loco-rs 1.3.1（lettre ごと外れた）。直せない保守終了 2 件（`chrono`・`unsafe-libyaml`）は `src/Rust/apps/web-deny.toml` で理由つきの ignore。
+
 ### S396（`url` の advisory、2026-12-03）で済んだこと
 
 - **RUSTSEC-2026-0592（`url` 2.5.8 以下）を、Desktop・web-actix・web-loco の Cargo.lock でも 2.5.9 に上げた**（[解説書](sessions/S396-url-advisory/解説書.md)）。`cookie` 0.18.3（RUSTSEC-2026-0594）も同時に。ci.yml の `desktop` ジョブで Desktop に `cargo deny check` を掛けるようにした。web-actix（actix-http・actix-web）と web-loco（lettre・chrono ほか）の別の advisory は残した（[解説書](sessions/S396-url-advisory/解説書.md)）。
