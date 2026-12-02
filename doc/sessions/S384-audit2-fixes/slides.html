@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S384 2 回目の監査の 8 件 — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S384 2 回目の監査の 8 件">
+
+<section class="slide" id="S01">
+  <span class="tag">S384 · 2026-11-26 · 公開に向けた持ち越し</span>
+  <h1>2 回目の監査の 8 件</h1>
+  <p class="lead">1 件ずつ再現してから、最小の変更で直した</p>
+  <div class="big">直したのは <b>7 件</b>、Rumoca が原因の <b>1 件</b>は見送り。依存の追加は<b>なし</b></div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">目的</span>
+  <h1>8 件の一覧</h1>
+  <table>
+    <tr><th>#</th><th>場所</th><th>直し方</th></tr>
+    <tr><td>1</td><td>引数の多い呼び出しで N²</td><td><b>見送り</b>（Rumoca の構文解析。upstream の 45）</td></tr>
+    <tr><td>2</td><td>LSP の終わり・<code>exit</code></td><td>実行を cancel、積まれた実行は回さない</td></tr>
+    <tr><td>3</td><td><code>ci_plan.py</code></td><td><code>.claude/hooks/*</code> で docs ジョブ</td></tr>
+    <tr><td>4</td><td><code>npm_licenses.py</code></td><td>括弧つきの式は名前が全部許可のときだけ</td></tr>
+    <tr><td>5</td><td>FMU の stdout</td><td>1 行 1 MiB で切る</td></tr>
+    <tr><td>6</td><td>LSP の <code>didChange</code></td><td><code>text</code> が無ければ無視</td></tr>
+    <tr><td>7</td><td>結果のファイル</td><td>一時ファイル → rename</td></tr>
+    <tr><td>8</td><td>UI のタブの保存</td><td><code>Array.isArray</code></td></tr>
+  </table>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">決定と理由</span>
+  <h1>1 は Rumoca の中だった</h1>
+  <ul>
+    <li><code>globe outline</code> は Rumoca の <code>parse_source_to_ast_with_errors</code> と線形のアウトラインだけ。それでも N = 1000 / 2000 / 4000 で 0.36 / 0.64 / 2.01 s</li>
+    <li>原因: <code>rumoca-phase-parse/src/expressions.rs</code> の 375 行目。右再帰の段ごとに残りの引数を <code>clone</code> して足す</li>
+    <li>v0.10.4 も同じ。Rumoca の rev は変えないので、直さず <a href="../../upstream.md">upstream.md</a> の一覧に 1 行</li>
+  </ul>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">決定と理由</span>
+  <h1>LSP の終わり（2）</h1>
+  <ul>
+    <li>読みのスレッドが終わるとき、表のトークンを全部 cancel し、印を立てる</li>
+    <li>計算のスレッドは印が立っていれば、<b>トークンのある要求（実行）だけ</b>捨てる</li>
+    <li>編集の通知は捨てない: 既存の試験（積まれた didChange をまとめる）が <code>exit</code> の前の最新の版の診断を確かめているため</li>
+  </ul>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">図</span>
+  <h1>入力が終わったときの流れ</h1>
+  <svg class="fig" viewBox="0 0 800 220" role="img" aria-label="入力の終わりで実行を止める流れ">
+    <rect class="svg-box" x="10" y="80" width="170" height="60" rx="10"/>
+    <text class="svg-text-b" x="95" y="116" text-anchor="middle">stdin の終わり</text>
+    <line class="svg-line" x1="180" y1="110" x2="220" y2="110"/>
+    <rect class="svg-box-accent" x="220" y="80" width="200" height="60" rx="10"/>
+    <text class="svg-text-b" x="320" y="116" text-anchor="middle">全トークンを cancel</text>
+    <line class="svg-line" x1="420" y1="110" x2="460" y2="110"/>
+    <rect class="svg-box" x="460" y="80" width="150" height="60" rx="10"/>
+    <text class="svg-text-b" x="535" y="116" text-anchor="middle">実行が止まる</text>
+    <line class="svg-line" x1="610" y1="110" x2="650" y2="110"/>
+    <rect class="svg-box" x="650" y="80" width="140" height="60" rx="10"/>
+    <text class="svg-text-b" x="720" y="116" text-anchor="middle">積まれた分は捨てる</text>
+  </svg>
+</section>
+
+<section class="slide" id="S06">
+  <span class="tag">再現手順</span>
+  <h1>試験</h1>
+  <pre><code>cargo test -p globe-mode-lsp --lib end_of_input
+cargo test -p globe-mode-lsp --lib editing_or_closing
+cargo test -p globe-mode-fmi-import --lib a_line_without_newline
+cargo test -p globe-mode-cli --bin globe a_failed_result_write
+python3 .github/scripts/test_ci_plan.py
+python3 .github/scripts/npm_licenses.py --test</code></pre>
+  <p>UI は <code>test_ui.py</code> に「<code>tabs</code> が文字列でも Decay で起動する」を足した。</p>
+</section>
+
+<section class="slide" id="S07">
+  <span class="tag">次回</span>
+  <h1>次のセッション</h1>
+  <ul>
+    <li>Rumoca の rev を上げるときに、引数の多い呼び出しの速さを確かめ直す</li>
+    <li>結果のファイルが symlink なら、rename で普通のファイルに置き換わる（shortcut として記した）</li>
+    <li>0.2.0 のタグと公開はユーザーの判断</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

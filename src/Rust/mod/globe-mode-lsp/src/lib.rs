@@ -71,6 +71,7 @@ pub mod tolerant;
 use std::collections::{HashMap, VecDeque};
 use std::io::{self, BufRead, Write};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, mpsc};
 use std::thread;
 
@@ -286,12 +287,14 @@ impl Server {
                 out
             }
             "textDocument/didChange" => {
-                // Full 同期: 最後の変更が本文全体
-                let text = params["contentChanges"]
+                // Full 同期: 最後の変更が本文全体。`text` の無い通知は無視する（文書を空にしない。S384）
+                let Some(text) = params["contentChanges"]
                     .as_array()
                     .and_then(|a| a.last())
                     .and_then(|c| c["text"].as_str())
-                    .unwrap_or("");
+                else {
+                    return vec![];
+                };
                 let mut out = self.update(uri.clone(), text.to_string());
                 out.extend(self.republish_others(&uri));
                 out
@@ -1500,6 +1503,9 @@ fn serve(
     let tokens: Arc<Mutex<HashMap<String, CancelToken>>> = Arc::default();
     let (tx, rx) = mpsc::channel::<io::Result<(Value, Option<CancelToken>)>>();
     let table = tokens.clone();
+    // S384: 入力の終わりか `exit` の後は、走っている実行を止め、積まれた実行の要求は回さない（Desktop を閉じた後も sidecar が計算を続けないように）
+    let closed = Arc::new(AtomicBool::new(false));
+    let closing = closed.clone();
     let reader = thread::spawn(move || {
         loop {
             let msg = match read_message(&mut input) {
@@ -1529,6 +1535,10 @@ fn serve(
                 break;
             }
         }
+        closing.store(true, Ordering::SeqCst);
+        for t in lock(&table).values() {
+            t.cancel();
+        }
     });
     let mut write = |m: Value| -> io::Result<()> {
         let body = m.to_string();
@@ -1555,6 +1565,10 @@ fn serve(
             continue;
         }
         let id = msg["id"].to_string();
+        if token.is_some() && closed.load(Ordering::SeqCst) {
+            lock(&tokens).remove(&id);
+            continue;
+        }
         let (mut failed, rid) = (Ok(()), msg.get("id").cloned());
         // 1 つの要求の panic（解析の想定外）でプロセスごと落とさない（S198）。panic の内容は標準エラーに出る（既定のフック）。
         let replies = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -2119,6 +2133,14 @@ mod tests {
             "textDocument": {"uri": "file:///P.mo"},
             "contentChanges": [{"text": "model P\n  Real R;\nend P;\n"}]}}));
         assert_eq!(diags_of(&out, "file:///T.mo"), Some(0), "{out:?}");
+        // S384: `text` の無い didChange は無視する（P を空にして T を壊さない）
+        let out = s.handle(json!({"method": "textDocument/didChange", "params": {
+            "textDocument": {"uri": "file:///P.mo"}, "contentChanges": [{}]}}));
+        assert!(out.is_empty(), "{out:?}");
+        assert_eq!(
+            s.texts.get("file:///P.mo").map(String::as_str),
+            Some("model P\n  Real R;\nend P;\n")
+        );
         // P を閉じると、T の extends P が解決できなくなる
         let out = s.handle(json!({"method": "textDocument/didClose", "params": {
             "textDocument": {"uri": "file:///P.mo"}}}));
@@ -4387,6 +4409,46 @@ end B;
         assert!((1.0..100000.0).contains(&last), "{last}");
         // exit で読みのスレッドが抜け、serve が返る
         send(&mut in_w, json!({"jsonrpc": "2.0", "method": "exit"}));
+        t.join().unwrap().unwrap();
+    }
+
+    /// S384: 入力が終わったら（Desktop を閉じた）、走っている実行を止め、積まれた実行の要求は回さない。
+    #[test]
+    fn end_of_input_cancels_the_run_and_drops_queued_runs() {
+        const WIGGLE: &str = "model Wiggle Real x(start = 0, fixed = true); equation der(x) = sin(100 * time); end Wiggle;";
+        fn send(w: &mut impl Write, m: Value) {
+            let b = m.to_string();
+            write!(w, "Content-Length: {}\r\n\r\n{b}", b.len()).unwrap();
+        }
+        let run = |id: u32| {
+            json!({"jsonrpc": "2.0", "id": id, "method": "globe/simulateColumns", "params": {
+                "workDoneToken": "run", "request": {"model": "Wiggle", "files": {"Wiggle.mo": WIGGLE},
+                "settings": {"solver": "esdirk34", "stop_time": 100000.0, "interval": 1.0, "max_wall_seconds": 60.0}}}})
+        };
+        let (in_r, mut in_w) = io::pipe().unwrap();
+        let (out_r, out_w) = io::pipe().unwrap();
+        let server = Server::new(&[]).unwrap();
+        let t = thread::spawn(move || serve(server, io::BufReader::new(in_r), out_w));
+        let mut out = io::BufReader::new(out_r);
+        send(&mut in_w, run(7));
+        // 1 つ目が積分を始めてから、2 つ目を積んで入力を閉じる
+        loop {
+            let m = read_message(&mut out).unwrap().unwrap();
+            if m["params"]["value"]["kind"] == "report" {
+                break;
+            }
+        }
+        send(&mut in_w, run(8));
+        drop(in_w);
+        let mut ids = Vec::new();
+        while let Some(m) = read_message(&mut out).unwrap() {
+            if m.get("id").is_some() {
+                // 積分の前でも後でも、止めた印（GM-I11004）が付く
+                assert!(m.to_string().contains("GM-I11004"), "{m}");
+                ids.push(m["id"].clone());
+            }
+        }
+        assert_eq!(ids, [json!(7)]);
         t.join().unwrap().unwrap();
     }
 

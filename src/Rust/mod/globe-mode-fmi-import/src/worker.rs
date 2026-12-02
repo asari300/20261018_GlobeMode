@@ -15,7 +15,7 @@
 //!
 //! 隔離するのはプロセスのクラッシュ・時間・メモリ（Linux だけ）。**ディスクとネットワークは隔離しない**（sandbox は持ち越し）。
 
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -266,6 +266,18 @@ fn push_tail(tail: &Mutex<Vec<u8>>, bytes: &[u8]) {
     }
 }
 
+/// 1 行の上限（S384）。改行なしで巨大な出力をする FMU で親がメモリを使い切らないように。
+const MAX_LINE: u64 = 1 << 20;
+
+/// `read_until(b'\n')` と同じだが、[`MAX_LINE`] を超えた分は改行まで読み捨てる。
+fn read_line_capped(r: &mut impl BufRead, buf: &mut Vec<u8>) -> std::io::Result<usize> {
+    let n = r.by_ref().take(MAX_LINE).read_until(b'\n', buf)?;
+    if n as u64 == MAX_LINE && buf.last() != Some(&b'\n') {
+        r.skip_until(b'\n')?;
+    }
+    Ok(n)
+}
+
 fn parse_row(payload: &str) -> Option<(f64, Vec<f64>)> {
     let mut it = payload.split(' ').map(|c| c.parse::<f64>());
     let t = it.next()?.ok()?;
@@ -348,7 +360,7 @@ pub fn run_in_worker(
             let mut buf = Vec::new();
             loop {
                 buf.clear();
-                if !matches!(r.read_until(b'\n', &mut buf), Ok(1..)) {
+                if !matches!(read_line_capped(&mut r, &mut buf), Ok(1..)) {
                     break;
                 }
                 let text = String::from_utf8_lossy(&buf);
@@ -479,4 +491,23 @@ pub fn run_in_worker(
         rows,
         me,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// S384: 改行の無い巨大な出力は 1 MiB で切り、残りは次の改行まで捨てる。
+    #[test]
+    fn a_line_without_newline_is_capped() {
+        let mut input = vec![b'x'; 3 << 20];
+        input.extend_from_slice(b"\nnext\n");
+        let mut r = std::io::Cursor::new(input);
+        let mut buf = Vec::new();
+        read_line_capped(&mut r, &mut buf).unwrap();
+        assert_eq!(buf.len() as u64, MAX_LINE);
+        buf.clear();
+        read_line_capped(&mut r, &mut buf).unwrap();
+        assert_eq!(buf, b"next\n");
+    }
 }

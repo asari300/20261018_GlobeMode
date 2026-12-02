@@ -35,11 +35,7 @@ pub(crate) fn results(input: &Path, output: Option<&Path>) -> ExitCode {
         ),
     };
     let result = match output.filter(|p| *p != Path::new("-")) {
-        Some(path) => std::fs::File::create(path).and_then(|file| {
-            let mut out = std::io::BufWriter::new(file);
-            write(&mut out)?;
-            out.flush()
-        }),
+        Some(path) => super::write_file_atomically(path, write),
         None => {
             let mut out = std::io::BufWriter::new(std::io::stdout().lock());
             write(&mut out).and_then(|()| out.flush())

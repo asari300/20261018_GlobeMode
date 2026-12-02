@@ -200,7 +200,7 @@
     try {
       const d = JSON.parse(localStorage.getItem(TABS) ?? "null");
       const old = JSON.parse(localStorage.getItem(STORE) ?? "null"); // S141 の保存
-      docs = d?.tabs ?? (old ? [{ file: old.name, text: old.text }] : []);
+      docs = Array.isArray(d?.tabs) ? d.tabs : old ? [{ file: old.name, text: old.text }] : []; // S384: 壊れた保存（tabs が配列でない）で起動を止めない
       docs = docs.filter((t) => typeof t?.text === "string" && typeof t.file === "string");
       active = Number(d?.active) || 0;
       closed = localStorage.getItem(WELCOME) !== null;

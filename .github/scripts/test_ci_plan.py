@@ -163,6 +163,11 @@ class Plan(unittest.TestCase):
         self.assertTrue(p["docs"])
         self.assertFalse(p["slides"])
 
+    def test_session_log_hook_runs_docs(self):
+        p = plan([".claude/hooks/save_session_log.py"])
+        self.assertTrue(p["docs"])
+        self.assertFalse(p["rust"])
+
     def test_slides_trigger_browser_check(self):
         self.assertTrue(plan(["doc/sessions/S002-workspace-skeleton/slides.html"])["slides"])
 

@@ -437,6 +437,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 -I .claude/skills/session-docs/check_docs.py
+      # S384: 伏せ字のフックと npm のライセンス検査の試験
+      - run: python3 -I .claude/hooks/test_save_session_log.py
+      - run: python3 -I .github/scripts/npm_licenses.py --test
       - uses: jdx/mise-action@v5
         if: needs.plan.outputs.slides == 'true'
         with:
