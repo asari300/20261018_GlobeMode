@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### CI
+
+- S391: CI の不安定 2 件。(1) `vscode.yml` の macOS の e2e の「時間切れ: パネルの描画」: VS Code 1.149.0 で 3 回落ちた（1.148.0 は通った）。拡張の `show` が webview の受け口の前に届くと失われ、再送の機会が無かったので、webview が `ready` を送り、拡張が引き直して送り直すようにした（実利用で webview が作り直されるときにも効く）。時間切れの文に `visible`・`ready`・`target`・`state` を付けた。(2) `ci.yml` の `review`: `/apps/` が応答しないアプリを探る fetch の失敗（`ERR_CONNECTION_REFUSED`、Chromium が自動で console error に出す）を、試験が配った origin の外の localhost への失敗だけ数えないようにした。
+
 ### UI
 
 - S388: 全 UI で明 / 暗 / OS に合わせる の切り替え。整形・lint のウェブアプリの 8 画面（axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam wisp・Astro）に右下の切り替えを足し（既定は OS に合わせる、選択は localStorage）、配色を Svelte の `theme.css` に揃えた。Leptos・Dioxus は選択を再読み込みで残す。marimo は利用者の設定画面の明・暗に任せる（既定は marimo の light。S390 で `pyproject.toml` の `theme = "system"` を外した。プロジェクトの設定は利用者の設定より強く、選んだ明・暗が効かなくなるため）。anywidget のプロットの軸の文字はノートブックの文字色。各 UI の右下にフレームワークの名前（と分かれば版）を出す。アイコンは公式のロゴでなく自作の頭文字（[web-apps.md](doc/web-apps.md) の 2.1）。
