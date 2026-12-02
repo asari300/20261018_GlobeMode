@@ -10,6 +10,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### 依存
 
+- S397: ウェブアプリの advisory を直し、4 つ（actix・axum・loco・rocket）に `cargo deny check advisories` を CI の `web` ジョブで掛けた（共有の `src/Rust/apps/web-deny.toml`）。web-actix は `actix-http` 3.20.0 → 3.21.3（RUSTSEC-2026-0446・0448・0455・0552・0553・0554）と `actix-web` 4.18.1 → 4.18.2（0447）。web-loco は `loco-rs` 1.2.0 → 1.3.1 で `lettre`（0560〜0565）・`chrono-tz`・`chrono-tz-build`（0555・0559）・`tera`・`tokio-cron-scheduler` ごと依存から外れた。残る保守終了 2 件（`chrono` RUSTSEC-2026-0543、`unsafe-libyaml` RUSTSEC-2024-0449。直せる版が無い）は理由つきで ignore に入れた。
 - S396: `url` 2.5.8 の advisory RUSTSEC-2026-0592（`Url::origin()` が入れ子の `blob:` でスタックあふれ）を、残りの Cargo.lock（Desktop・web-actix・web-loco）でも 2.5.9 に上げた（Leptos・Dioxus は S388 で済み。ルートの workspace・web-axum・web-rocket に `url` は無い）。巻き込まれた `form_urlencoded` 1.2.3 と、Desktop・web-loco・web-rocket の `cookie` 0.18.3（RUSTSEC-2026-0594）も patch の更新で直した。ci.yml の `desktop` ジョブに `cargo deny check` を足し、Desktop の依存を push ごとに見る。
 
 ### 修正（監査の issue）

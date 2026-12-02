@@ -2,7 +2,7 @@
 
 GlobeMode の整形器と lint（crate `globe-mode-fmt`）を、ブラウザと HTTP API から使えるようにした小さなウェブアプリです。
 画面と API の形は [doc/web-apps.md](../../../../doc/web-apps.md) の契約に従います。
-フレームワークは loco（loco-rs 1.2.0）を、DB・認証・メーラ・ワーカーを切った最小の構成で使います。
+フレームワークは loco（loco-rs 1.3.1）を、DB・認証・メーラ・ワーカーを切った最小の構成で使います。
 
 English summary: a small web app built on loco (`loco-rs` with default features off, no database)
 that exposes the Modelica formatter and linter of `globe-mode-fmt` (a path dependency). It serves one
@@ -58,21 +58,21 @@ cargo deny --config ../../../../deny.toml --manifest-path Cargo.toml check licen
 
 | 名前 | 版 | ライセンス | 出典 URL | 確認日 |
 | --- | --- | --- | --- | --- |
-| loco-rs | 1.2.0 | Apache-2.0 | <https://crates.io/crates/loco-rs/1.2.0> | 2026-10-31 |
+| loco-rs | 1.3.1 | Apache-2.0 | <https://crates.io/crates/loco-rs/1.3.1> | 2026-12-03 |
 | axum | 0.8.9 | MIT | <https://crates.io/crates/axum/0.8.9> | 2026-10-31 |
 | async-trait | 0.1.92 | MIT OR Apache-2.0 | <https://crates.io/crates/async-trait/0.1.92> | 2026-10-31 |
 | tokio | 1.54.1 | MIT | <https://crates.io/crates/tokio/1.54.1> | 2026-10-31 |
 | serde | 1.0.229 | MIT OR Apache-2.0 | <https://crates.io/crates/serde/1.0.229> | 2026-10-31 |
 | serde_json | 1.0.154 | MIT OR Apache-2.0 | <https://crates.io/crates/serde_json/1.0.154> | 2026-10-31 |
-| loco-rs（dev-dependencies。機能 `testing`） | 1.2.0 | Apache-2.0 | <https://crates.io/crates/loco-rs/1.2.0> | 2026-10-31 |
+| loco-rs（dev-dependencies。機能 `testing`） | 1.3.1 | Apache-2.0 | <https://crates.io/crates/loco-rs/1.3.1> | 2026-12-03 |
 | globe-mode-fmt | 0.2.0 | MIT OR Apache-2.0 | この repo の `src/Rust/mod/globe-mode-fmt`（path 依存） | 2026-10-31 |
 
 - loco-rs は `default-features = false` で使います。DB（`with-db`）・認証・キャッシュ・ワーカー・CLI は入れません。
 - `testing` 機能は開発時だけ（`[dev-dependencies]`）に入れます。
-- 推移的な依存のうち、loco-rs の通常の依存に入る次の 3 つは、リポジトリの `deny.toml` の許可リストに入っていません（`cargo deny check licenses` が失敗する原因）。
+- 推移的な依存のうち、loco-rs の通常の依存に入る次は、リポジトリの `deny.toml` の許可リストに入っていません（`cargo deny check licenses` が失敗する原因）。
   - `colored` 2.2.0 と 3.1.1: MPL-2.0（条件付き。CLAUDE.md の規則では理由を `doc/licenses.md` に書いてから足す）
-  - `webpki-roots` 1.0.11: CDLA-Permissive-2.0（lettre 経由。loco-rs の非任意依存）
-  - `quoted_printable` 0.5.2: 0BSD（lettre 経由。許可リストに無い）
+  - loco-rs 1.2.0 まで入っていた `webpki-roots`（CDLA-Permissive-2.0）と `quoted_printable`（0BSD）は、lettre ごと 1.3.1 で外れた（S397）。
+- 依存の advisory は `cargo deny --config ../web-deny.toml check advisories`（4 つのウェブアプリで共有。CI の `web` ジョブが回す）。無視しているのは、保守終了で直せる版が無い `chrono`（RUSTSEC-2026-0543）と `unsafe-libyaml`（RUSTSEC-2024-0449、`serde_yaml_ng` 経由）だけで、理由は `../web-deny.toml` に書いてある。
 - 開発時だけ（`testing` 機能、scraper 経由）の `cssparser` 0.36.0、`cssparser-macros` 0.6.1、`selectors` 0.33.0、`dtoa-short` 0.3.5 は MPL-2.0 です。
 
 ## 注意

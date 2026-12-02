@@ -100,6 +100,7 @@ S394（#172）で 8 実装をそろえた細部（契約に書いていなかっ
 - **自分のディレクトリの外を変えない。** 共有ファイル（`Cargo.toml`、`pyproject.toml`、`uv.lock`、`mise.toml`、`doc/licenses.md`）は触らない。ライセンスの行は各アプリの README に書き、あとでまとめて `doc/licenses.md` に写す。
 - Rust のアプリは**独立した workspace**（`Cargo.toml` に空の `[workspace]`）にし、ルートの workspace には入れない（CI と cargo deny の対象を増やさない）。`.cargo/config.toml` で `target-dir = "../../../../target"` にしてビルド物を共有する。`globe-mode-fmt` は `path = "../../mod/globe-mode-fmt"`。
 - 依存は **MIT / Apache-2.0 / BSD** だけ（[licenses.md](licenses.md)）。ロックファイルはコミットする。
+- **advisory は CI の `web` ジョブが 4 つのウェブアプリで回す**（S397）: `cargo deny --config ../web-deny.toml check advisories`。設定は 4 つで共有の `src/Rust/apps/web-deny.toml`（advisories だけ。ライセンスは上の方針で見ていて、loco は MPL-2.0 などがありルートの `deny.toml` を当てられない）。無視するのは保守終了で直せる版が無いものだけで、ID ごとに理由と外す条件を書く（今は `chrono`＝RUSTSEC-2026-0543 と `unsafe-libyaml`＝RUSTSEC-2024-0449、どれも web-loco の loco-rs 経由）。上流が替えたら外す。Cargo.lock は、`cargo deny` が出した直る版へ `cargo update -p <crate> --precise <版>` で最小に上げる。
 - 各アプリに `README.md`（起動手順、検査の手順、依存の表: 名前 / 版 / ライセンス / 出典 URL / 確認日）と、API を 1 往復する検査を 1 本置く。
 - 画面は外部 CDN を使わない。JS は素の `fetch` でよい。
 - メモリが少ない（RAM 3 GB）ので、Rust のビルドは `CARGO_BUILD_JOBS=2`、重いものは順番に回す。

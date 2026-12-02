@@ -356,13 +356,15 @@ jobs:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
         with:
-          install_args: rust
+          install_args: rust cargo-deny
       - uses: Swatinem/rust-cache@v2
         with:
           # .cargo/config.toml で target-dir がリポジトリ直下の target/ になっている
           workspaces: src/Rust/apps/web-${{ matrix.app }} -> ../../../../target
       - run: cargo build --locked
       - run: cargo test --locked
+      - name: cargo deny（advisories だけ。4 つで共有の web-deny.toml。S397）
+        run: cargo deny --config ../web-deny.toml check advisories
 
   ui-exp:
     # S233: 試験版 UI（Leptos・Dioxus。別の workspace）が wasm32 でビルドでき、試験が通るか。trunk・dx・wasm-bindgen は回さない。
