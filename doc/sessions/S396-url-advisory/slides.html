@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S396 url の advisory — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S396 url の advisory">
+
+<section class="slide" id="S01">
+  <span class="tag">S396 · 2026-12-03 · P8</span>
+  <h1>url の advisory</h1>
+  <p class="lead">RUSTSEC-2026-0592</p>
+  <div class="big">残りの Cargo.lock も <b>url 2.5.9</b> へ。Desktop は CI の cargo deny に掛けた</div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">advisory</span>
+  <h1>何が危ないか</h1>
+  <ul>
+    <li><code>Url::origin()</code> が入れ子の <code>blob:</code> を再帰で辿り、上限が無い</li>
+    <li>約 1 万個の接頭辞でスタックがあふれ、プロセスごと落ちる（<code>catch_unwind</code> でも止まらない）</li>
+    <li>直った版は <b>2.5.9</b> 以降（2026-11-22 公開）</li>
+  </ul>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">Cargo.lock</span>
+  <h1>8 本を洗った</h1>
+  <table>
+    <tr><th>場所</th><th>前</th><th>後</th></tr>
+    <tr><td>Desktop・web-actix・web-loco</td><td>2.5.8</td><td>2.5.9</td></tr>
+    <tr><td>Leptos・Dioxus</td><td>2.5.9（S388）</td><td>そのまま</td></tr>
+    <tr><td>ルート・web-axum・web-rocket</td><td colspan="2">url が無い</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">CI</span>
+  <h1>Desktop を cargo deny に</h1>
+  <ul>
+    <li>push の CI の deny はルートの workspace だけだった</li>
+    <li><code>ci.yml</code> の <code>desktop</code> ジョブに 1 step。<code>desktop/deny.toml</code> を共有</li>
+    <li>見つかった <code>cookie</code> 0.18.2（RUSTSEC-2026-0594）も patch で更新</li>
+    <li>web-actix・web-loco の別の advisory は<b>残した</b>（報告）</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>
