@@ -98,6 +98,8 @@ pub struct Server {
     /// 開いているファイルの本文（キーは URI の文字列）。位置の換算に使う
     texts: HashMap<String, String>,
     libraries: Vec<PathBuf>,
+    /// `libraries` の絶対パス（#173。根の下かの判定と、ディスクを読む参照・リネームが使う。木と `Workspace` は渡された名前のまま）
+    abs_libraries: Vec<PathBuf>,
     /// ライブラリの木（S127。最初の `globe/libraryTree` で全ファイルの見出しを読んで作る）
     tree: Option<globe_mode_fmt::LibraryTree>,
     /// ライブラリの名前解決の木（S279。補完の `a.` が書きかけの文書で引くとき、最初に 1 回だけ作る。`tree` と同じく起動後のライブラリのディスクでの更新は見ない。開いているファイルの編集・閉じでは捨てる。#107）
@@ -123,6 +125,10 @@ impl Server {
             ws: Workspace::with_libraries(libraries)?,
             texts: HashMap::new(),
             libraries: libraries.to_vec(),
+            abs_libraries: libraries
+                .iter()
+                .map(|l| std::path::absolute(l).unwrap_or_else(|_| l.clone()))
+                .collect(),
             tree: None,
             lib: None,
             lib_dropped: None,
@@ -348,7 +354,7 @@ impl Server {
                     (params["item"]["uri"].as_str().unwrap_or("").to_string(), &params["item"]["selectionRange"]["start"])
                 };
                 let (path, pos) = (uri_path(&uri), lsp_position(pos));
-                let (root, libs) = (self.root.clone(), self.libraries.clone());
+                let (root, libs) = (self.root.clone(), self.abs_libraries.clone());
                 let docs: Vec<(String, String)> = self.texts.iter().map(|(u, b)| (u.clone(), b.clone())).collect();
                 let found = self.with_resolver(|r| {
                     let text = (r.read)(&path)?;
@@ -480,7 +486,7 @@ impl Server {
                 let at = offset(&text, lsp_position(&params["position"]));
                 let others = self.others(&uri);
                 let path = uri_path(&uri);
-                let (root, libs) = (self.root.clone(), self.libraries.clone());
+                let (root, libs) = (self.root.clone(), self.abs_libraries.clone());
                 let open: Vec<String> = self.texts.keys().map(|u| normalize_path(&uri_path(u))).collect();
                 let docs: Vec<(String, String)> = self.texts.iter().map(|(u, b)| (u.clone(), b.clone())).collect();
                 let refs = self.with_resolver(|r| {
@@ -527,7 +533,7 @@ impl Server {
                     .map(|(u, text)| {
                         let path = uri_path(u);
                         // S372: ライブラリのファイルを開いたタブ（`globe/librarySource` の `file`）は自分の文書でない
-                        let own = !in_library(&path, self.root.as_deref(), &self.libraries);
+                        let own = !in_library(&path, self.root.as_deref(), &self.abs_libraries);
                         definition::Doc { key: u.clone(), path, text: text.clone(), own }
                     })
                     .collect();
@@ -542,7 +548,7 @@ impl Server {
                     params["line"].as_u64().unwrap_or(0) as u32,
                     params["character"].as_u64().unwrap_or(0) as u32,
                 );
-                let libs = self.libraries.clone();
+                let libs = self.abs_libraries.clone();
                 let open: Vec<String> = docs.iter().map(|d| normalize_path(&d.path)).collect();
                 let result = self.with_resolver(|r| {
                     if msg["method"] == "globe/rename" {
@@ -581,7 +587,7 @@ impl Server {
                 let new_name = params["newName"].as_str().unwrap_or("");
                 // ディスクの上のほかのファイル（S230）
                 let open: Vec<String> = self.texts.keys().map(|u| normalize_path(&uri_path(u))).collect();
-                let disk = (self.root.clone(), self.libraries.clone(), open);
+                let disk = (self.root.clone(), self.abs_libraries.clone(), open);
                 let result: Result<(Value, usize), String> = self.with_resolver(|r| {
                     let at = offset(&text, pos);
                     match method {

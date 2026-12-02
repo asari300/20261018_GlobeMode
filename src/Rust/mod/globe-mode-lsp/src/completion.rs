@@ -15,9 +15,12 @@ const LIMIT: usize = 200;
 /// `text[..at]` の末尾の単語（`a.b.c` なら `a.b.` と `c`）を返す。
 fn word_before(text: &str, at: usize) -> (&str, &str) {
     let head = &text[..at.min(text.len())];
+    // 区切りが多バイトの文字（全角空白・絵文字）でも文字の境界で切る（S392）
     let start = head
-        .rfind(|c: char| !(c.is_alphanumeric() || c == '_' || c == '.'))
-        .map_or(0, |i| i + 1);
+        .char_indices()
+        .rev()
+        .find(|&(_, c)| !(c.is_alphanumeric() || c == '_' || c == '.'))
+        .map_or(0, |(i, c)| i + c.len_utf8());
     let word = &head[start..];
     match word.rfind('.') {
         Some(d) => (&word[..=d], &word[d + 1..]),
@@ -427,6 +430,9 @@ mod tests {
         let at = text.find("p.").unwrap() + 2;
         assert_eq!(labels(&docs, &[], "M.mo", at), ["i", "v"]);
         assert_eq!(word_before("a.b.c", 5), ("a.b.", "c"));
+        // S392: 区切りが全角空白・絵文字のとき文字の途中で切らない
+        assert_eq!(word_before("x = 1 + \u{3000}a", 15), ("", "a"));
+        assert_eq!(word_before("x = \u{1F600}a.b", 12), ("a.", "b"));
     }
 
     #[test]

@@ -9,6 +9,38 @@ fn uri(p: &std::path::Path) -> String {
     format!("file://{}{p}", if p.starts_with('/') { "" } else { "/" })
 }
 
+/// #173: 作業フォルダの中にあるライブラリを相対の `--library` で渡しても、references が同じ場所を 2 回返さない。
+#[test]
+fn relative_library_inside_the_root_is_not_listed_twice() {
+    // 作業フォルダ（cargo test ではクレートの根）の下に置いて、相対パス `gm-lsp-rel-…/lib` で渡す
+    let rel = std::path::PathBuf::from(format!("gm-lsp-rel-{}", std::process::id()));
+    let root = std::env::current_dir().unwrap().join(&rel);
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("lib")).unwrap();
+    let defs = "model Base\n  Real x;\nend Base;\n";
+    std::fs::write(root.join("Defs.mo"), defs).unwrap();
+    std::fs::write(root.join("lib/L.mo"), "model LibUser\n  Base z;\nend LibUser;\n").unwrap();
+    let mut s = Server::new(&[rel.join("lib")]).unwrap();
+    s.handle(json!({"id": 0, "method": "initialize", "params": {"rootUri": uri(&root)}}));
+    let defs_uri = uri(&root.join("Defs.mo"));
+    s.handle(json!({"method": "textDocument/didOpen", "params": {"textDocument": {
+        "uri": defs_uri, "languageId": "modelica", "version": 1, "text": defs}}}));
+    let r = s.handle(json!({"id": 1, "method": "textDocument/references", "params": {
+        "textDocument": {"uri": defs_uri}, "position": {"line": 0, "character": 7}}}));
+    let hits: Vec<String> = r[0]["result"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|l| format!("{} {}", l["uri"], l["range"]["start"]))
+        .collect();
+    let _ = std::fs::remove_dir_all(&root);
+    let mut unique = hits.clone();
+    unique.sort();
+    unique.dedup();
+    assert_eq!(hits.len(), unique.len(), "同じ場所が 2 回出る: {hits:?}");
+    assert_eq!(hits.len(), 3, "宣言・end・L.mo: {hits:?}");
+}
+
 #[test]
 fn references_and_rename_reach_unopened_files_and_libraries() {
     let dir = std::env::temp_dir().join(format!("gm-lsp-cross-{}", std::process::id()));
