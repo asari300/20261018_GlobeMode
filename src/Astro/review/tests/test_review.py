@@ -42,9 +42,16 @@ def main() -> int:
         browser = p.chromium.launch()
         ctx = browser.new_context(accept_downloads=True)
         page = ctx.new_page()
-        page.on("console", lambda m: m.type == "error" and errors.append(m.text))
+        # /apps/ は localhost の別ポートへ fetch（no-cors）して応答を探る。応答しないアプリが普通で、Chromium はその失敗を
+        # 「Failed to load resource: net::ERR_CONNECTION_REFUSED」というコンソールの error に出す（ページの JS からは消せない。S391）。配った origin の外の localhost への失敗だけ数えない
+        def own_error(m):
+            url = m.location.get("url", "")
+            probe = m.text.startswith("Failed to load resource") and url.startswith(("http://localhost:", "http://127.0.0.1:")) and not url.startswith(base + "/")
+            return m.type == "error" and not probe
+
+        page.on("console", lambda m: own_error(m) and errors.append(m.text))
         page.on("pageerror", lambda e: errors.append(str(e)))
-        # 各アプリの確認（localhost の別ポートへ fetch して失敗する）は意図どおりなので数えない
+        # 各アプリの確認（localhost の別ポートへの fetch）は意図どおりなので、外への要求とは数えない
         page.on("request", lambda r: not r.url.startswith(base) and not r.url.startswith(("http://localhost", "http://127.0.0.1")) and errors.append("外への要求 " + r.url))
 
         # 1. 一覧
@@ -120,6 +127,7 @@ def main() -> int:
         expect(page.locator("h2")).to_have_count(3)
         page.goto(base + "/apps/")
         expect(page.locator("tr[data-app]")).to_have_count(13)
+        expect(page.get_by_text("確認中…")).to_have_count(0, timeout=10_000)  # 探る要求がすべて終わるまで待つ（失敗のコンソール出力を毎回通す）
         browser.close()
     server.shutdown()
     assert not errors, errors
