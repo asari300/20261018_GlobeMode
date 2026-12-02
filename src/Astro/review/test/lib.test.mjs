@@ -82,3 +82,16 @@ test('doc/design の manifest と scoring.md（あれば）', { skip: !existsSyn
   assert.ok(md.includes(out[0]), '見出し行が scoring.md と違う');
   assert.ok(md.includes(out[2]), 'V001 の行が scoring.md と違う');
 });
+
+// #184: manifest に無い軸（名前を変えた・減らした）は、平均の割る数に入れない
+test('順位の平均は manifest の軸だけで割る', () => {
+  const r = ranking(m, { V001: { scores: { old: 5, A1: 4 }, memo: '' } });
+  assert.deepEqual(r.map((x) => [x.total, x.mean]), [[4, 4]]);
+});
+
+// #184: メモに文字どおりの <br> があっても、Markdown の往復で改行にならない
+test('メモの <br> と \\ は Markdown の往復で保たれる', () => {
+  const memo = 'use <br> tag\\<br>と\\\\\n次の行 | 終わり<br>';
+  const s = { V001: { scores: { A1: 3 }, memo } };
+  assert.deepEqual(fromMarkdown(toMarkdown(s, m), m).scores, s);
+});

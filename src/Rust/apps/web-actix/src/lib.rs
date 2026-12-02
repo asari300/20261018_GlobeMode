@@ -10,6 +10,8 @@ const PAGE: &str = include_str!("index.html");
 const MAX_INDENT: usize = 16;
 /// 幅の範囲。0 や巨大な値は整形器の計算を壊す（Phoenix・Gleam 版と同じ 1〜1000）
 const WIDTH_RANGE: std::ops::RangeInclusive<usize> = 1..=1000;
+/// 本文の上限（doc/web-apps.md §3.1。超えたら 413）。actix の JSON の既定は 2 MiB
+const MAX_BODY: usize = 1 << 20;
 
 /// `POST /api/format` の要求。`text` 以外は省略できる（省略時は `Options::default()`）
 #[derive(Deserialize)]
@@ -50,7 +52,8 @@ struct LintResponse {
 
 /// アプリの経路。テストと本番の両方から `App::new().configure(configure)` で使う。
 pub fn configure(cfg: &mut web::ServiceConfig) {
-    cfg.route("/", web::get().to(index))
+    cfg.app_data(web::JsonConfig::default().limit(MAX_BODY))
+        .route("/", web::get().to(index))
         .route("/healthz", web::get().to(healthz))
         .route("/api/format", web::post().to(format_api))
         .route("/api/lint", web::post().to(lint_api));
@@ -98,7 +101,16 @@ async fn format_api(req: web::Json<FormatRequest>) -> web::Json<FormatResponse> 
     })
 }
 
-async fn lint_api(req: web::Json<LintRequest>) -> web::Json<LintResponse> {
+async fn lint_api(req: web::Json<LintRequest>) -> HttpResponse {
+    // 知らない規則名は 400（CLI の終了コード 2 と同じ。doc/web-apps.md §3.1）
+    if let Some(r) = req
+        .disable
+        .iter()
+        .find(|r| globe_mode_fmt::rule_name(r) != Some(r))
+    {
+        let error = format!("disable の {r} は知らない規則");
+        return HttpResponse::BadRequest().json(serde_json::json!({ "error": error }));
+    }
     let options = LintOptions {
         disabled: req.disable.clone(),
         ..LintOptions::default()
@@ -112,7 +124,7 @@ async fn lint_api(req: web::Json<LintRequest>) -> web::Json<LintResponse> {
             message: m.message,
         })
         .collect();
-    web::Json(LintResponse { messages })
+    HttpResponse::Ok().json(LintResponse { messages })
 }
 
 #[cfg(test)]

@@ -31,7 +31,7 @@ for k in $kinds; do
     wasm) rust wasm src/Rust/mod/globe-mode-wasm/Cargo.toml wasm32-unknown-unknown ;;
     npm)  # dev 依存も含む（Svelte の実行時などが dist に入る。licenses の表と同じ範囲）
       (cd src/Svelte && pnpm sbom --sbom-format cyclonedx --sbom-spec-version 1.5 --sbom-type application --out "$out/sbom-npm.cdx.json") ;;
-    python)  # wheel が宣言する依存（marimo・plotly・polars と extra の widget）。wheel には入らず、入れるときに解決される。uv.lock の版
+    python)  # wheel が宣言する依存（polars と extra の widget。marimo・plotly は dev グループで wheel の依存ではない。#185）。wheel には入らず、入れるときに解決される。uv.lock の版
       uv export -q --frozen --no-dev --extra widget --format cyclonedx1.5 -o "$out/sbom-python.cdx.json" ;;
     *) echo "知らない種類: $k" >&2; exit 2 ;;
   esac

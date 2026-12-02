@@ -85,6 +85,8 @@ async fn reload_config(state: State<'_, Shared>) -> Result<(), String> {
 /// 最近使ったファイルを開く（S154、ADR-0023）。dialog を通していないパスは fs プラグインの許可の外なので、Rust が読む。
 /// パスは UI から来るので、拡張子が `.mo` の存在する通常のファイル（ディレクトリ・デバイス・無いパスは Err）だけを読み、
 /// 任意のファイルを UI の JS に渡さない。相対パスは作業ディレクトリから。
+/// シンボリックリンクは辿る（#181）。`write_mo` と違って断らない: リンクを仕込める人は、同じ利用者の権限で先のファイルを直接読めるので
+/// 守るものが無く、リンクで置いた `.mo`（`~/models` など）を最近使ったファイルから開けなくなる害のほうが大きい。
 fn read_mo(path: &str) -> Result<String, String> {
     let p = std::path::Path::new(path);
     if p.extension().is_none_or(|e| e != "mo") {
@@ -116,7 +118,41 @@ fn write_mo(path: &str, text: &str) -> Result<(), String> {
     {
         return Err(format!("{path}: 親のフォルダが無い"));
     }
-    std::fs::write(p, text).map_err(|e| format!("{path}: {e}"))
+    write_atomically(p, text).map_err(|e| format!("{path}: {e}"))
+}
+
+/// 同じフォルダの一時ファイルに書いてから rename で差し替える（#181。`globe fmt` の #27 と同じ）。
+/// 切り詰めてから書くと、ディスクが満杯・クォータ・途中のクラッシュで既存の `.mo` が空か途中までになる。
+/// 既存のファイルの権限は引き継ぎ、読み取り専用なら書かない。
+/// shortcut: ハードリンクと所有者は引き継がない（rename で新しい inode になる）。フォルダに書けない（ファイルだけ書ける）と一時ファイルを作れず保存できない。
+/// 直接書くと途中の失敗で本文を失うので、その道は作らない。
+fn write_atomically(p: &std::path::Path, text: &str) -> std::io::Result<()> {
+    use std::io::Write;
+    let meta = std::fs::metadata(p).ok();
+    if meta.as_ref().is_some_and(|m| m.permissions().readonly()) {
+        return Err(std::io::ErrorKind::PermissionDenied.into());
+    }
+    let mut name = p.file_name().unwrap_or_default().to_os_string();
+    name.push(format!(".globe-tmp-{}", std::process::id()));
+    let tmp = p.with_file_name(name);
+    // 排他で作る。先客（別のファイル）がいたら失敗し、そのファイルは消さない
+    let mut f = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&tmp)?;
+    let written = f
+        .write_all(text.as_bytes())
+        .and_then(|()| {
+            meta.as_ref()
+                .map_or(Ok(()), |m| f.set_permissions(m.permissions()))
+        })
+        .and_then(|()| f.sync_all());
+    drop(f); // Windows では開いたままの一時ファイルを rename できない
+    let result = written.and_then(|()| std::fs::rename(&tmp, p));
+    if result.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    result
 }
 
 #[tauri::command]
@@ -422,6 +458,51 @@ mod tests {
             assert_eq!(std::fs::read_to_string(&target).unwrap(), "keep");
             assert!(!d.join("made.txt").exists());
         }
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    /// #181: 書き込みは一時ファイルから rename。一時ファイルを残さず、権限を保ち、読み取り専用は書かず、フォルダに書けなければ元の本文を変えずに断る
+    #[cfg(unix)]
+    #[test]
+    fn write_mo_goes_through_a_temp_file() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = std::env::temp_dir().join(format!("globe-write-mo-atomic-{}", std::process::id()));
+        std::fs::create_dir_all(d.join("ro")).unwrap();
+        let a = d.join("A.mo");
+        std::fs::write(&a, "old").unwrap();
+        std::fs::set_permissions(&a, std::fs::Permissions::from_mode(0o640)).unwrap();
+        write_mo(a.to_str().unwrap(), "new").unwrap();
+        assert_eq!(std::fs::read_to_string(&a).unwrap(), "new");
+        assert_eq!(
+            std::fs::metadata(&a).unwrap().permissions().mode() & 0o777,
+            0o640
+        );
+        let names = |p: &std::path::Path| std::fs::read_dir(p).unwrap().count();
+        assert_eq!(names(&d), 2, "一時ファイルが残った"); // A.mo と ro
+        // 一時ファイルの名前に先客がいても（排他で作るので）上書きせず失敗し、元の本文は残る
+        let squat = d.join(format!("A.mo.globe-tmp-{}", std::process::id()));
+        std::fs::write(&squat, "squat").unwrap();
+        assert!(write_mo(a.to_str().unwrap(), "x").is_err());
+        assert_eq!(std::fs::read_to_string(&a).unwrap(), "new");
+        assert_eq!(std::fs::read_to_string(&squat).unwrap(), "squat");
+        std::fs::remove_file(&squat).unwrap();
+        // 読み取り専用のファイルは書かない
+        let b = d.join("B.mo");
+        std::fs::write(&b, "keep").unwrap();
+        std::fs::set_permissions(&b, std::fs::Permissions::from_mode(0o444)).unwrap();
+        if std::fs::OpenOptions::new().write(true).open(&b).is_err() {
+            assert!(write_mo(b.to_str().unwrap(), "x").is_err());
+            assert_eq!(std::fs::read_to_string(&b).unwrap(), "keep");
+        }
+        // フォルダに書けないとき（root では書けるので、作れないときだけ確かめる）: 直接は書かず、元の本文を変えない
+        let c = d.join("ro/C.mo");
+        std::fs::write(&c, "keep").unwrap();
+        std::fs::set_permissions(d.join("ro"), std::fs::Permissions::from_mode(0o555)).unwrap();
+        if std::fs::File::create(d.join("ro/probe")).is_err() {
+            assert!(write_mo(c.to_str().unwrap(), "x").is_err());
+            assert_eq!(std::fs::read_to_string(&c).unwrap(), "keep");
+        }
+        std::fs::set_permissions(d.join("ro"), std::fs::Permissions::from_mode(0o755)).unwrap();
         std::fs::remove_dir_all(d).ok();
     }
 }

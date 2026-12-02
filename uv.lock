@@ -173,8 +173,6 @@ name = "globe-mode"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
-    { name = "marimo" },
-    { name = "plotly" },
     { name = "polars" },
 ]
 
@@ -185,22 +183,24 @@ widget = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "marimo" },
     { name = "playwright" },
+    { name = "plotly" },
     { name = "pytest" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "anywidget", marker = "extra == 'widget'", specifier = ">=0.11.0" },
-    { name = "marimo", specifier = ">=0.25.1" },
-    { name = "plotly", specifier = ">=7.1.0" },
     { name = "polars", specifier = ">=2.0.0" },
 ]
 provides-extras = ["widget"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "marimo", specifier = ">=0.25.1" },
     { name = "playwright", specifier = ">=1.64.0" },
+    { name = "plotly", specifier = ">=7.1.0" },
     { name = "pytest", specifier = ">=8" },
 ]
 

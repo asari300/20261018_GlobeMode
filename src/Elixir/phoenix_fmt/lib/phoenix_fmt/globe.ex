@@ -4,7 +4,8 @@ defmodule PhoenixFmt.Globe do
   計算は Rust 側だけで、ここは JSON を受け渡すだけ（doc/web-apps.md §1）。
 
   終了コード 1（文法エラー、lint の指摘あり）は正常な結果なので、JSON をそのまま返す。
-  JSON が読めないときだけ `{:error, reason}`。
+  JSON が読めないときは `{:error, reason}`。終了コード 2（知らない規則名など、使い方の誤り）は
+  クライアントの入力の誤りなので `{:usage, reason}`（API は 400）。
   """
 
   @doc "`globe fmt --json -` の標準出力の JSON（`%{\"ok\" => _, \"text\" => _, \"error\" => _}`）を返す。"
@@ -38,7 +39,10 @@ defmodule PhoenixFmt.Globe do
         :timeout ->
           {:error, "globe が時間内に終わらなかった"}
 
-        {:ok, out} ->
+        {:ok, _out, 2} ->
+          {:usage, "disable に知らない規則がある"}
+
+        {:ok, out, _status} ->
           case Jason.decode(out) do
             {:ok, json} when is_map(json) -> {:ok, json}
             _ -> {:error, "globe の出力を読めない: #{String.slice(out, 0, 200)}"}
@@ -53,7 +57,7 @@ defmodule PhoenixFmt.Globe do
   defp collect(port, acc, deadline) do
     receive do
       {^port, {:data, data}} -> collect(port, acc <> data, deadline)
-      {^port, {:exit_status, _}} -> {:ok, acc}
+      {^port, {:exit_status, status}} -> {:ok, acc, status}
     after
       max(deadline - System.monotonic_time(:millisecond), 0) ->
         with {:os_pid, pid} <- Port.info(port, :os_pid),

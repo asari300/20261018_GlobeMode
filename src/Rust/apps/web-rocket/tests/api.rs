@@ -102,3 +102,26 @@ fn lint_lists_messages() {
         assert!(m["column"].is_u64() && m["message"].is_string());
     }
 }
+
+// #172: 知らない規則名は 400、本文は 1 MiB まで（超えたら 413。Rocket の JSON の既定が 1 MiB）
+#[test]
+fn rejects_unknown_rule_and_oversized_body() {
+    let client = client();
+    for rule in ["no-such-rule", "GM-L0001", "Bad Name"] {
+        let (status, v) = post_json(
+            &client,
+            "/api/lint",
+            json!({"text": "model M\nend M;\n", "disable": [rule]}),
+        );
+        assert_eq!(status, Status::BadRequest, "{rule}");
+        assert!(v["error"].is_string());
+    }
+    for path in ["/api/format", "/api/lint"] {
+        let res = client
+            .post(path)
+            .header(ContentType::JSON)
+            .body(json!({"text": "a".repeat(1 << 20)}).to_string())
+            .dispatch();
+        assert_eq!(res.status(), Status::PayloadTooLarge, "{path}");
+    }
+}

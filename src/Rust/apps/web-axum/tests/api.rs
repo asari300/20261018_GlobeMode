@@ -82,3 +82,32 @@ async fn format_and_lint_over_http() {
     );
     assert_eq!(v["messages"], json!([]));
 }
+
+// #172: 知らない規則名は 400、本文は 1 MiB まで（超えたら 413）。ほかの 7 実装と同じ応答にそろえる
+#[tokio::test(flavor = "multi_thread")]
+async fn rejects_unknown_rule_and_oversized_body() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, web_axum::app()).await.unwrap() });
+
+    for rule in ["no-such-rule", "GM-L0001", "Bad Name"] {
+        let body = json!({"text": "model M\nend M;\n", "disable": [rule]});
+        let (status, v) = call(addr, "POST", "/api/lint", &body.to_string());
+        assert_eq!(status, 400, "{rule}");
+        assert!(v["error"].is_string());
+    }
+    let big = json!({"text": "a".repeat(1 << 20)}).to_string();
+    for path in ["/api/format", "/api/lint"] {
+        let mut s = TcpStream::connect(addr).unwrap();
+        write!(
+            s,
+            "POST {path} HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\n\
+             Content-Length: {}\r\nConnection: close\r\n\r\n{big}",
+            big.len()
+        )
+        .unwrap();
+        let mut raw = String::new();
+        let _ = s.read_to_string(&mut raw);
+        assert!(raw.starts_with("HTTP/1.1 413"), "{path}: {raw:.40}");
+    }
+}
