@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import Compare from '../../components/Compare.svelte';
+import { manifest } from '../../lib/site.ts';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="見比べ">
+  <h1>見比べ（2〜4 案を横に並べる）</h1>
+  <Compare client:load variants={manifest.variants} base={`${base}variants/`} pageBase={`${base}v/`} />
+</Base>

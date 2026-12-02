@@ -12,10 +12,23 @@ body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 960px; pad
 textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 14px; }
 .row { margin: 8px 0; }
 button { margin-right: 8px; padding: 6px 14px; }
-#err { color: #b00020; white-space: pre-wrap; }
+#err { color: var(--err); white-space: pre-wrap; }
 table { border-collapse: collapse; width: 100%; margin-top: 8px; }
-th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; font-size: 14px; }
 </style>
+<!-- S388: 配色の変数。値の正は src/Svelte/src/theme.css（doc/web-apps.md の 2.1）。明・暗・OS に合わせるの 3 択 -->
+<style>
+:root { color-scheme: light; --bg: #fff; --fg: #1b1b1b; --muted: #555; --border: #888; --line: #ddd; --hover: #eef; --accent: #2563eb; --err: #b00020; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { color-scheme: dark; --bg: #0d1117; --fg: #e6edf3; --muted: #9aa7b4; --border: #5a626d; --line: #30363d; --hover: #1f2937; --accent: #58a6ff; --err: #ff7b8a; } }
+:root[data-theme='dark'] { color-scheme: dark; --bg: #0d1117; --fg: #e6edf3; --muted: #9aa7b4; --border: #5a626d; --line: #30363d; --hover: #1f2937; --accent: #58a6ff; --err: #ff7b8a; }
+body { background: var(--bg); color: var(--fg); padding-bottom: 40px; }
+textarea, select { background: var(--bg); color: var(--fg); border: 1px solid var(--border); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gm-bar { position: fixed; right: 8px; bottom: 6px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; }
+.gm-fw { display: inline-flex; gap: 4px; align-items: center; }
+.gm-fw text { fill: var(--bg); }
+</style>
+<script>try { const t = localStorage.getItem('globe-mode.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
 <h1>Modelica の整形・lint</h1>
@@ -110,6 +123,20 @@ $('lint').onclick = () => {
 $('back').onclick = () => {
   $('source').value = $('out').value;
 };
+</script>
+<footer class='gm-bar'>
+<select id='gm-theme' aria-label='テーマ' title='テーマ'><option value='auto'>OS に合わせる</option><option value='light'>明</option><option value='dark'>暗</option></select>
+<span class='gm-fw' title='フレームワーク: Gleam wisp'><svg width='16' height='16' viewBox='0 0 16 16' aria-hidden='true'><rect width='16' height='16' rx='3' fill='currentColor'/><text x='8' y='12' text-anchor='middle' font-size='9' font-weight='700' font-family='sans-serif'>W</text></svg>Gleam wisp</span>
+</footer>
+<script>
+(() => {
+  const root = document.documentElement, sel = document.getElementById('gm-theme');
+  sel.value = root.dataset.theme || 'auto';
+  sel.addEventListener('change', () => {
+    if (sel.value === 'auto') delete root.dataset.theme; else root.dataset.theme = sel.value;
+    try { localStorage.setItem('globe-mode.theme', sel.value); } catch (e) {}
+  });
+})();
 </script>
 </body>
 </html>

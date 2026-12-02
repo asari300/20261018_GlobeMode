@@ -1,0 +1,21 @@
+{
+  "name": "globe-mode-review-astro",
+  "version": "0.2.0",
+  "private": true,
+  "description": "UI の見た目の案と GlobeMode の各 UI を 1 つの画面で見比べて採点する Astro の静的サイト（アイランドは Svelte）",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/svelte": "9.1.6",
+    "astro": "7.4.4",
+    "svelte": "5.57.3"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

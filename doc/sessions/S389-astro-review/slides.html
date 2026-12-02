@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S389 見た目のレビュー画面 — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S389 見た目のレビュー画面">
+
+<section class="slide" id="S01">
+  <span class="tag">S389 · 2026-12-02 · UI のデザイン</span>
+  <h1>見た目のレビュー画面</h1>
+  <p class="lead">約 100 案と各 UI を、1 つの Astro の画面で見比べて採点する</p>
+  <div class="big">静的サイト + <b>Svelte の島</b>。採点は <code>scoring.md</code> に往復する</div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">目的</span>
+  <h1>6 つの画面</h1>
+  <table>
+    <tr><th>画面</th><th>島</th><th>できること</th></tr>
+    <tr><td>一覧</td><td><code>client:load</code> + <code>client:visible</code></td><td>縮小表示は画面に入ってから読む。絞り込みと並べ替え</td></tr>
+    <tr><td>1 案</td><td><code>client:load</code></td><td>明暗・幅・←→・数字キーで採点</td></tr>
+    <tr><td>見比べ</td><td><code>client:load</code></td><td>2〜4 案を横に並べ、明暗を同時に</td></tr>
+    <tr><td>2 段の採点</td><td><code>client:load</code></td><td>配置を 3 つ選ぶ → スタイルを採点</td></tr>
+    <tr><td>集計</td><td><code>client:load</code></td><td>順位・軸ごとの平均・書き出しと読み込み</td></tr>
+    <tr><td>各アプリ</td><td><code>client:idle</code></td><td>起動のコマンドと URL。応答すれば iframe</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">決定と理由</span>
+  <h1>守りと分け方</h1>
+  <ul>
+    <li>案の iframe は <code>sandbox="allow-scripts"</code> だけ。明暗は <code>postMessage</code>（<code>src</code> を変えて読み直さない）</li>
+    <li>Markdown の読み書きは島から切り離した <code>scoring.ts</code>。Node の試験で書く → 読む → 書くが同じ</li>
+    <li>島の状態は 1 つの <code>store.svelte.ts</code>。SSR と合わせるため、最初は空で <code>onMount</code> で読む</li>
+    <li>案の置き場は設定 1 か所。無ければ見本の 6 案で動く</li>
+  </ul>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">図</span>
+  <h1>データの流れ</h1>
+  <svg class="fig" viewBox="0 0 800 220" role="img" aria-label="manifest から画面、採点、書き出しへ">
+    <rect class="svg-box" x="10" y="80" width="170" height="60" rx="10"/>
+    <text class="svg-text-b" x="95" y="116" text-anchor="middle">manifest + 案</text>
+    <line class="svg-line" x1="180" y1="110" x2="220" y2="110"/>
+    <rect class="svg-box-accent" x="220" y="80" width="200" height="60" rx="10"/>
+    <text class="svg-text-b" x="320" y="116" text-anchor="middle">Astro（静的）+ 島</text>
+    <line class="svg-line" x1="420" y1="110" x2="460" y2="110"/>
+    <rect class="svg-box" x="460" y="80" width="150" height="60" rx="10"/>
+    <text class="svg-text-b" x="535" y="116" text-anchor="middle">localStorage</text>
+    <line class="svg-line" x1="610" y1="110" x2="650" y2="110"/>
+    <rect class="svg-box" x="650" y="80" width="140" height="60" rx="10"/>
+    <text class="svg-text-b" x="720" y="116" text-anchor="middle">scoring.md</text>
+  </svg>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">再現手順</span>
+  <h1>起動と試験</h1>
+  <pre><code>mise run review:dev     # http://localhost:4322
+mise run review:build   # dist/
+mise run review:test    # Node 8 本 + Playwright 1 本</code></pre>
+  <p>CI はジョブ <code>review</code>。<code>src/Astro/review/**</code> と <code>doc/design/variants/**</code> の変更で回る。</p>
+</section>
+
+<section class="slide" id="S06">
+  <span class="tag">次回</span>
+  <h1>次のセッション</h1>
+  <ul>
+    <li>S387 の本物の案（<code>doc/design/variants</code>）で、一覧・見比べを目で確かめる</li>
+    <li>採点が出たら <code>doc/design/scoring.md</code> に置く（画面は repo のファイルを書かない）</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

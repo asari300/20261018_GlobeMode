@@ -56,3 +56,13 @@ if result is not None:
         st.success("lint の指摘はありません")
     elif kind == "lint":
         st.table(body)
+
+# S388: 右下にフレームワークの名前と版。公式のロゴは同梱せず、頭文字の自作の図。
+# 明・暗・OS に合わせるの切り替えは Streamlit の右上のメニュー（Settings → Theme。既定は OS に合わせる）が持つので足さない
+st.markdown(
+    f'<div style="text-align: right; font-size: 12px; opacity: .85" title="フレームワーク: Streamlit {st.__version__}">'
+    '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align: -2px">'
+    '<rect width="16" height="16" rx="3" fill="currentColor"/></svg> '
+    f"Streamlit {st.__version__}</div>",
+    unsafe_allow_html=True,
+)

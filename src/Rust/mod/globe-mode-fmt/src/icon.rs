@@ -1,8 +1,10 @@
 //! クラスの `annotation(Icon(coordinateSystem(extent = …), graphics = {…}))` を形のデータにする（S244）。
 //! 字句解析（[`lex`]）と文の切り出し（[`class_spans`]）だけで読み、Rumoca の構文解析も SVG の文字列も作らない（描くのは UI）。
 //! 読めない要素・属性は飛ばして続ける（壊れた annotation でも空のアイコン）。評価はしない（`DynamicSelect` は最初の引数、式は読めない値）。
+//! S386: `DynamicSelect` の動的な式は [`Shape::dynamic`] に式の木（[`crate::dynamic`]）で載せ、評価は UI が実行の結果で行う。
 
 use crate::documentation::{join, unescape, within};
+use crate::dynamic::Expr;
 use crate::lexer::{Kind, Token, lex};
 use crate::structure::{class_spans, skip_group};
 
@@ -31,6 +33,12 @@ pub struct Shape {
     /// line の両端: none・open・filled・half
     pub arrows: [&'static str; 2],
     pub arrow_size: f64,
+    /// S386: `DynamicSelect` の動的な式。属性は UI の名前（extent・points・origin・rotation・fill・line・text・visible）
+    pub dynamic: Vec<(&'static str, Expr)>,
+    /// S386: `DynamicSelect` の動的な式を読めず（または対応しない属性で）静的な値に落とした数
+    pub dynamic_dropped: u32,
+    /// S386: 静的には見えない（`visible = DynamicSelect(false, 式)`）。動的な `visible` が無い図形は作らない
+    pub hidden: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -146,6 +154,8 @@ pub(crate) enum Val {
     Id(String),
     List(Vec<Val>),
     Call(String, Vec<(String, Val)>),
+    /// `DynamicSelect` の 2 番目の引数（読めなければ None）
+    Dyn(Option<Expr>),
     Other,
 }
 
@@ -244,7 +254,25 @@ fn value(t: &[Token<'_>], i: &mut usize, nest: usize) -> Val {
                 name.push_str(t[*i + 1].text);
                 *i += 2;
             }
-            if t.get(*i).is_some_and(|p| p.is("(")) {
+            if name == "DynamicSelect" && t.get(*i).is_some_and(|p| p.is("(")) {
+                let open = *i;
+                let (end, inner) = match skip_group(t, open) {
+                    Ok(e) => (e, &t[open + 1..e - 1]),
+                    Err(_) => (t.len(), &t[open + 1..]),
+                };
+                let mut k = 0;
+                let stat = value(inner, &mut k, nest + 1);
+                let dynamic = inner
+                    .get(k)
+                    .is_some_and(|c| c.is(","))
+                    .then(|| crate::dynamic::parse(&inner[k + 1..]))
+                    .flatten();
+                *i = end;
+                Val::Call(
+                    name,
+                    vec![(String::new(), stat), (String::new(), Val::Dyn(dynamic))],
+                )
+            } else if t.get(*i).is_some_and(|p| p.is("(")) {
                 *i += 1;
                 Val::Call(name, args(t, i, nest + 1))
             } else {
@@ -332,9 +360,6 @@ pub(crate) fn variant(v: Option<&Val>) -> String {
 
 pub(crate) fn shape(v: &Val, name: &str, class: &str) -> Option<Shape> {
     let Val::Call(kind, a) = v else { return None };
-    if variant(get(a, "visible")) == "false" {
-        return None;
-    }
     let arg = |k: &str| get(a, k);
     let pair = |k: &str| arg(k).and_then(nums).filter(|n| n.len() == 2);
     let origin = pair("origin").map_or([0.0; 2], |n| [n[0], n[1]]);
@@ -347,6 +372,13 @@ pub(crate) fn shape(v: &Val, name: &str, class: &str) -> Option<Shape> {
         "Bitmap" => "bitmap",
         _ => return None,
     };
+    let (dynamic, dynamic_dropped) = dynamics(a, kind);
+    let has = |f: &str| dynamic.iter().any(|(k, _)| *k == f);
+    let hidden = variant(get(a, "visible")) == "false";
+    if hidden && !has("visible") {
+        return None;
+    }
+    let dyn_text = has("text");
     let black = [0, 0, 0];
     let mut s = Shape {
         kind,
@@ -368,6 +400,9 @@ pub(crate) fn shape(v: &Val, name: &str, class: &str) -> Option<Shape> {
         },
         align: "center",
         arrow_size: arg("arrowSize").and_then(num).unwrap_or(3.0),
+        dynamic,
+        dynamic_dropped,
+        hidden,
         ..Shape::default()
     };
     let stroke = arg(if kind == "line" { "color" } else { "lineColor" })
@@ -392,7 +427,10 @@ pub(crate) fn shape(v: &Val, name: &str, class: &str) -> Option<Shape> {
             };
             s.text = raw.replace("%name", name).replace("%class", class);
             if s.text.contains('%') {
-                return None; // 部品の値の置き換え（`%k`）は評価しない
+                if !dyn_text {
+                    return None; // 部品の値の置き換え（`%k`）は評価しない
+                }
+                s.text.clear(); // 静的な側は出さず、結果があれば動的な文字
             }
             s.line = Some(arg("textColor").and_then(color).unwrap_or(stroke));
             s.font_size = arg("fontSize").and_then(num).unwrap_or(0.0);
@@ -433,6 +471,36 @@ pub(crate) fn shape(v: &Val, name: &str, class: &str) -> Option<Shape> {
         }
     }
     Some(s)
+}
+
+/// 図形の引数のうち `DynamicSelect` の動的な式を、UI の属性の名前と組にする。読めない式と対応しない属性は数えるだけ
+fn dynamics(a: &[(String, Val)], kind: &str) -> (Vec<(&'static str, Expr)>, u32) {
+    let text_color = a.iter().any(|(k, _)| k == "textColor");
+    let (mut out, mut dropped) = (Vec::new(), 0);
+    for (k, v) in a {
+        let Val::Call(n, args) = v else { continue };
+        if n != "DynamicSelect" {
+            continue;
+        }
+        let field = match (k.as_str(), kind) {
+            ("extent", "rect" | "ellipse" | "text" | "bitmap") => Some("extent"),
+            ("points", "line" | "polygon") => Some("points"),
+            ("origin", _) => Some("origin"),
+            ("rotation", _) => Some("rotation"),
+            ("visible", _) => Some("visible"),
+            ("fillColor", "rect" | "ellipse" | "polygon") => Some("fill"),
+            ("lineColor", "rect" | "ellipse" | "polygon") | ("color", "line") => Some("line"),
+            ("textColor", "text") => Some("line"),
+            ("lineColor", "text") if !text_color => Some("line"),
+            ("textString", "text") => Some("text"),
+            _ => None,
+        };
+        match (field, args.get(1)) {
+            (Some(f), Some((_, Val::Dyn(Some(e))))) => out.push((f, e.clone())),
+            _ => dropped += 1,
+        }
+    }
+    (out, dropped)
 }
 
 #[cfg(test)]
@@ -504,6 +572,111 @@ end Gain;
         assert_eq!((t.text.as_str(), t.font_size), ("P.Gain: Gain", 12.0));
         assert_eq!(i.shapes[6].text, "a.png");
         assert_eq!(i.shapes[7].radius, 0.0, "式は読めない値");
+    }
+
+    #[test]
+    fn dynamic_select_keeps_the_static_value_and_a_tree() {
+        let src = r#"model Tank
+  Real level;
+  parameter Real height = 2;
+  annotation(Icon(graphics = {
+    Rectangle(extent = DynamicSelect({{-100, -100}, {100, 10}}, {{-100, -100}, {100, (-100 + 200*level/height)}}), fillColor = DynamicSelect({0, 0, 255}, if level > 1 then {255, 0, 0} else {0, 0, 255}), fillPattern = FillPattern.Solid, lineThickness = DynamicSelect(1, level)),
+    Text(extent = {{-50, -50}, {50, 50}}, textString = DynamicSelect("0.0", String(level, significantDigits = 2))),
+    Text(extent = {{-50, -50}, {50, 50}}, textString = DynamicSelect("%k", String(level))),
+    Line(points = {{0, 0}, {1, 1}}, color = DynamicSelect({0, 0, 0}, f(level)), visible = DynamicSelect(false, level > 0)),
+    Ellipse(extent = {{-1, -1}, {1, 1}}, visible = DynamicSelect(false, x[i]))
+  }));
+end Tank;
+"#;
+        let i = icon(src, "Tank", &|_| None).unwrap();
+        let kinds: Vec<_> = i.shapes.iter().map(|s| s.kind).collect();
+        assert_eq!(
+            kinds,
+            ["rect", "text", "text", "line"],
+            "静的に見えず動的な visible も読めない図形は落とす"
+        );
+        let r = &i.shapes[0];
+        assert_eq!(r.extent, [-100.0, -100.0, 100.0, 10.0], "静的な値");
+        assert_eq!(r.fill, Some([0, 0, 255]));
+        let fields: Vec<_> = r.dynamic.iter().map(|(k, _)| *k).collect();
+        assert_eq!(fields, ["extent", "fill"]);
+        assert_eq!(r.dynamic_dropped, 1, "lineThickness は対応しない属性");
+        assert!(matches!(&r.dynamic[1].1, Expr::If(v) if v.len() == 3));
+        assert_eq!(
+            (i.shapes[1].text.as_str(), i.shapes[1].dynamic[0].0),
+            ("0.0", "text")
+        );
+        assert_eq!(
+            i.shapes[2].text, "",
+            "%k の静的な文字は出さず、動的な文字だけ"
+        );
+        let l = &i.shapes[3];
+        assert!(l.hidden, "静的には見えない");
+        assert_eq!(
+            (l.dynamic.len(), l.dynamic_dropped),
+            (1, 1),
+            "f(level) は読めない式"
+        );
+        assert_eq!(l.line, Some([0, 0, 0]));
+    }
+
+    /// S386: MSL の `DynamicSelect` のうち式の木にできた数（`data/msl` が要る。
+    /// `cargo test -p globe-mode-fmt --lib msl_dynamic_select -- --ignored --nocapture`）
+    #[test]
+    #[ignore]
+    fn msl_dynamic_select_coverage() {
+        fn walk(d: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+            for e in std::fs::read_dir(d).into_iter().flatten().flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    walk(&p, out);
+                } else if p.extension().is_some_and(|x| x == "mo") {
+                    out.push(p);
+                }
+            }
+        }
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../data/msl");
+        let mut files = Vec::new();
+        walk(&root, &mut files);
+        assert!(
+            !files.is_empty(),
+            "data/msl が無い（cargo xtask fetch-msl）"
+        );
+        let (mut ok, mut bad, mut in_files) = (0, Vec::new(), 0);
+        for f in files {
+            let src = std::fs::read_to_string(&f).unwrap_or_default();
+            let Ok(t) = lex(&src) else { continue };
+            let before = ok + bad.len();
+            for i in 0..t.len() {
+                if t[i].kind == Kind::Ident
+                    && t[i].text == "DynamicSelect"
+                    && t.get(i + 1).is_some_and(|p| p.is("("))
+                {
+                    let mut k = i;
+                    match value(&t, &mut k, 0) {
+                        Val::Call(_, a) if matches!(a.get(1), Some((_, Val::Dyn(Some(_))))) => {
+                            ok += 1
+                        }
+                        _ => bad.push(format!(
+                            "{}: {}",
+                            f.display(),
+                            src.get(t[i].start..(t[i].start + 80).min(src.len()))
+                                .unwrap_or("")
+                        )),
+                    }
+                }
+            }
+            in_files += usize::from(ok + bad.len() > before);
+        }
+        println!(
+            "DynamicSelect: {} 個（{in_files} ファイル）、式の木 {ok}、読めない {}",
+            ok + bad.len(),
+            bad.len()
+        );
+        for b in &bad {
+            println!("  {b}");
+        }
+        assert!(ok > 0);
     }
 
     #[test]

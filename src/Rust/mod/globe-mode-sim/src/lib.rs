@@ -14,6 +14,7 @@
 //! - [`qss`] … 量子化状態法 QSS2（`qss`。S031）。事象（量子化した状態と元の状態の差が量子に達した時刻）ごとに進む。
 //! - [`mat`] … 結果の MAT v4 ファイル（dsres 形式。S012）。
 
+pub mod anim3d; // S386: MultiBody の 3D のアニメーションの口（試作）
 pub mod compare;
 pub mod integrators;
 pub mod mat;

@@ -55,6 +55,7 @@ jobs:
       lang: ${{ steps.plan.outputs.lang }}
       web: ${{ steps.plan.outputs.web }}
       astro: ${{ steps.plan.outputs.astro }}
+      review: ${{ steps.plan.outputs.review }}
       ui_exp: ${{ steps.plan.outputs.ui_exp }}
       desktop: ${{ steps.plan.outputs.desktop }}
       docs: ${{ steps.plan.outputs.docs }}
@@ -429,6 +430,22 @@ jobs:
         env:
           GLOBE_BIN: ${{ github.workspace }}/target/debug/globe
         run: node --test test/api.test.mjs
+
+  review:
+    # S389: UI の見た目のレビュー画面（src/Astro/review）。Node の試験、ビルド、Playwright の Chromium での 1 本。Rust は要らない
+    needs: plan
+    if: needs.plan.outputs.review == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: node pnpm uv
+      # プロジェクト本体（maturin で Rust をビルドする）は要らない。Playwright だけ入れる
+      - run: uv sync --locked --no-install-project && uv run --no-sync playwright install --with-deps chromium
+      - run: mise run review:test
+        env:
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
 
   docs:
     needs: plan

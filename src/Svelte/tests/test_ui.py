@@ -22,7 +22,7 @@ FMU を開く（S229）: 「開く」で .fmu を選ぶと、ブラウザは「D
 キーボードだけ（S175）: マウスを使わず Tab・Enter・Space とショートカットで、検査、診断と参照の行からエディタへ、実行（プロットの canvas の `aria-label` に信号名と時間の範囲）、止める（Ctrl+.）、保存（Ctrl+S）まで通る。フォーカスの輪郭が見える。
 エディタの Tab（S188）: Tab は空白 2 つの字下げ（選んだ行も）・Shift+Tab で戻る。補完の一覧が開いているときだけ Tab は候補の確定（S196）。出る手は Esc のあと Tab / Shift+Tab と Ctrl+M。説明は aria-describedby と画面。
 初回の案内（S179）: 保存したタブが無い初回だけ「はじめに」の 3 手順（検査・実行のショートカットつき）が出て、閉じると再読み込みでも出ない（smoke では出ない）。スキップリンクは Tab 1 回でエディタへ・2 回で結果へ。タブは矢印・Home・End で移り（roving tabindex）、未保存の印（●）は編集で付いて再読み込みをまたぎ保存で消え、未保存のとき beforeunload が出る。
-ダークモード（S152）: `color_scheme="dark"` で開くと背景が暗く文字が明るい（body・エディタ・診断・プロット・graph。プロットの軸の文字は canvas に描くので明るい画素を数える）。テーマの select で「明」にすると戻り、再読み込みで選択が残り、「OS に合わせる」で暗に戻る。
+ダークモード（S152）: `color_scheme="dark"` で開くと背景が暗く文字が明るい（body・エディタ・診断・プロット・graph。プロットの軸の文字は canvas に描くので明るい画素を数える）。テーマの select で「明」にすると戻り、再読み込みで選択が残り、「OS に合わせる」で暗に戻る。右下にフレームワークの名前と版（S388）。
 FMU を書き出す（S144）: ブラウザの wasm が作ったソースの FMU がダウンロードされ、modelDescription.xml と sources/ がある。S154 から FMI の版（2.0 / 3.0）を select で選ぶ。
 線形化（S260）: ツールバーの「線形化」で A・B・C・D の表（行・列の見出しは変数名）が出る。S291: 固有値の表と安定性の文字、「段」のパネル（変換の段）。
 パラメータのダイアログ（S248）: 図の部品のダブルクリックで `c.*` の一覧、Boolean はチェック・Enumeration は選択、値が実行の設定に乗って結果が変わり、「既定に戻す」で消える。GM-E10006 は欄の近くに出る。
@@ -873,6 +873,56 @@ def diagram_view(browser, origin: str, errors: list[str]) -> None:
     assert svg.locator("g[data-part] polygon, g[data-part] polyline, g[data-part] rect").count() > 7, "部品が Icon で描かれている"
     pg.close()
     print("図: MSL の ChuaCircuit は部品 7・connect 9")
+
+
+def sim_animation(browser, origin: str, errors: list[str]) -> None:
+    """S386: 実行のあと、図の部品の DynamicSelect を結果の時刻で描き直す。der(level) = 1（0〜1 s）なので、
+    最後の時刻は液面の四角の高さ 200・塗りが赤、最初の時刻は高さ 0・青。本文を変えると操作が消えて静的な表示に戻る。"""
+    body = (
+        'model Level "l"\n  Real level(start = 0, fixed = true);\nequation\n  der(level) = 1;\n'
+        '  annotation(Icon(graphics = {Rectangle(extent = DynamicSelect({{-100, -100}, {100, 0}}, {{-100, -100}, {100, -100 + 200 * level}}), '
+        'fillColor = DynamicSelect({0, 0, 255}, if level > 0.5 then {255, 0, 0} else {0, 0, 255}), fillPattern = FillPattern.Solid), '
+        'Text(extent = {{-100, 110}, {100, 150}}, textString = DynamicSelect("0.0", String(level, significantDigits = 2)))}));\nend Level;\n'
+        'model Tanks "t"\n  Level a annotation(Placement(transformation(extent = {{-60, -10}, {-40, 10}})));\nend Tanks;\n'
+    )
+    pg = browser.new_page(reduced_motion="reduce")  # 自動で再生しない（最後の時刻を出す）
+    open_text_model(pg, origin, errors, "Tanks.mo", body, "Tanks")
+    pg.locator(".cm-content").focus()
+    pg.keyboard.press("Control+End")
+    pg.keyboard.press("ArrowUp")
+    pg.keyboard.press("ArrowUp")
+    expect(pg.locator(".docs .cls")).to_have_text("Tanks", timeout=60_000)
+    pg.locator("[data-tab-diagram]").click()
+    rect = pg.locator("[data-diagram] g[data-part='a'] > g rect")
+    expect(rect).to_have_attribute("height", "100", timeout=30_000)  # 実行の前は静的な値
+    expect(pg.locator("[data-anim]")).to_have_count(0)
+    pg.get_by_role("button", name="実行", exact=True).click(force=True)
+    slider = pg.get_by_role("slider", name="結果の時刻")
+    expect(slider).to_be_visible(timeout=120_000)
+    expect(pg.get_by_role("button", name="再生")).to_have_attribute("aria-pressed", "false")  # reduced motion では止まったまま
+    expect(rect).not_to_have_attribute("height", "100")
+    assert abs(float(rect.get_attribute("height")) - 200) < 1e-6, rect.get_attribute("height")  # 最後の時刻（level = 1）
+    expect(rect).to_have_attribute("fill", "rgb(255,0,0)")
+    expect(pg.locator("[data-diagram] g[data-part='a'] text", has_text="1")).to_have_count(1)
+    slider.focus()
+    pg.keyboard.press("Home")  # キーボードで最初の時刻へ
+    expect(pg.locator("[data-anim-t]")).to_have_text("t = 0.000")
+    expect(rect).to_have_attribute("height", "0")
+    expect(rect).to_have_attribute("fill", "rgb(0,0,255)")
+    pg.get_by_role("button", name="再生").click()  # 再生すると時刻が進む
+    expect(rect).not_to_have_attribute("height", "0", timeout=10_000)
+    pg.get_by_role("button", name="一時停止").click()
+    # 本文を変えると静的な表示に戻る
+    pg.locator(".cm-content").focus()
+    pg.keyboard.press("Control+End")
+    pg.keyboard.press("ArrowUp")
+    pg.keyboard.press("ArrowUp")
+    pg.keyboard.press("End")
+    pg.keyboard.type(" ")
+    expect(pg.locator("[data-anim]")).to_have_count(0)
+    expect(rect).to_have_attribute("height", "100", timeout=30_000)
+    pg.close()
+    print("アニメーション: 実行のあと図の部品の DynamicSelect（液面の高さ・色・文字）が時刻のスライダーで変わり、本文を変えると静的な表示に戻る")
 
 
 def parameter_dialog(browser, origin: str, errors: list[str]) -> None:
@@ -1820,7 +1870,8 @@ def main() -> int:
     # 列の道の NaN / Inf は null になる（uPlot の欠損。S065）
     subprocess.run(["node", str(Path(__file__).with_name("test_columns.mjs"))], check=True)
     subprocess.run(["node", "--test", str(Path(__file__).with_name("test_html_sanitize.mjs"))], check=True)  # S232: 説明パネルの HTML の白リスト
-    subprocess.run(["node", str(Path(__file__).with_name("test_tauri.mjs"))], check=True)  # S196: Desktop の保存先・outDir・タブの key
+    subprocess.run(["node", str(Path(__file__).with_name("test_tauri.mjs"))], check=True)
+    subprocess.run(["node", str(Path(__file__).with_name("test_dynamic.mjs"))], check=True)  # S386: DynamicSelect の式の木の評価  # S196: Desktop の保存先・outDir・タブの key
     click_without_stable()
     server = serve()
     errors: list[str] = []
@@ -2985,6 +3036,7 @@ def main() -> int:
         icon_view(browser, origin, errors)  # S244
         tree_icons(browser, origin, errors)  # S257
         diagram_view(browser, origin, errors)  # S245
+        sim_animation(browser, origin, errors)  # S386
         parameter_dialog(browser, origin, errors)  # S248
         linearize_view(browser, origin, errors)  # S260
         eigen_and_stages(browser, origin, errors)  # S291
@@ -3206,6 +3258,15 @@ def main() -> int:
         bg, fg = light_os.evaluate(look, "body")
         assert lum(bg) > 0.8 and lum(fg) < 0.3, (bg, fg)
         light_os.close()
+        # S388: 右下にフレームワークの名前と版（ブラウザは wasm）。暗でも 4.5 以上で読め、クリックを奪わない
+        fw = dark.locator("[data-framework]")
+        expect(fw).to_contain_text("Svelte · wasm")
+        assert re.search(r"\d+\.\d+\.\d+", fw.inner_text()), fw.inner_text()
+        assert "Svelte" in (fw.get_attribute("title") or "")
+        box, vp = fw.bounding_box(), dark.viewport_size
+        assert box["x"] + box["width"] > vp["width"] - 40 and box["y"] + box["height"] > vp["height"] - 40, (box, vp)
+        assert contrast(*dark.evaluate("(s) => { const c = getComputedStyle(document.querySelector(s)); return [c.color, c.backgroundColor]; }", "[data-framework]")) >= 4.5
+        print("フレームワークの表示: 右下に Svelte · wasm と版、暗でも読める")
         dark.close()
         print("ダークモード: OS が暗いと body・エディタ・診断・プロット・graph が暗く、軸の文字が明るく、系列の線とノードが描かれている。明に切り替え（作り直し）ても線とノードが残り、戻り、再読み込みで残り、「OS に合わせる」で暗に戻る")
         # ?smoke=1 で起動すると Decay を検査・実行して GM-SMOKE の 1 行を console に出す（S100。android.yml が logcat で待つ行）

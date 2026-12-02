@@ -10,6 +10,7 @@ mod annotation;
 mod config;
 mod diagram;
 mod documentation;
+mod dynamic;
 mod html;
 mod icon;
 mod layout;
@@ -26,6 +27,7 @@ pub use diagram::{
     diagram, move_part, move_waypoint, set_modifier,
 }; // S245: UI の図
 pub use documentation::{Documentation, class_at, documentation}; // S232: UI の説明パネル
+pub use dynamic::{Expr, FUNCTIONS as DYNAMIC_FUNCTIONS}; // S386: DynamicSelect の式の木
 pub use icon::{Icon, Shape, icon}; // S244: UI のアイコン（形のデータ）
 pub use lexer::{Kind, Token, lex}; // S161: LSP の参照・リネームが、識別子のトークンだけを一致の対象にする
 pub use lint::{LintMessage, LintOptions, RULES, lint, rule_name};

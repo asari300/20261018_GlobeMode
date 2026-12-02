@@ -1264,6 +1264,23 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
 - **現状のまとめと今後の WP の順を書いた**（[プラン](plan/2026-11-26-status-and-next-plan.md)）。
   - 持ち越し: 保留の 9 件（WP-A1 ウェブアプリ 8 実装の食い違いほか、WP-A2 出力の上限を「点数 × 列」にほか）、`omc-compare` の `--library`・`--package`（WP-B1）、全体検査の取り直し（WP-C）。
 
+### S389（UI の見た目のレビュー、2026-12-02）で済んだこと
+
+- **見た目の案と各 UI を 1 画面で見比べて採点する `src/Astro/review` を作った**（[解説書](sessions/S389-astro-review/解説書.md)、[ADR-0042](adr/0042-review-ui-astro-islands.md)）。Astro の静的サイトで、島は Svelte だけ。一覧（`client:visible` のサムネイル、絞り込み・並べ替え）、1 案（明暗・幅 3 種・←→・数字キー）、見比べ（2〜4 案）、2 段の採点、集計、各アプリ。採点は localStorage と `scoring.md`・JSON の往復。見本の 6 案（`tests/fixtures`）で Node の試験 8 本と Playwright 1 本が通る。CI はジョブ `review`、`ci_plan.py` の出力 `review`（ASTRO_FILES は `src/Astro/fmt/*` に狭めた）。
+  - 確かめたこと: S387 の作業中の worktree（まだ main に無い）の manifest と案 100 本を `REVIEW_VARIANTS_DIR` で指して、ビルド（105 ページ）と一覧・見比べの表示を目で確かめた（読むだけ。書き出す表の形は S387 の `scoring.md` と同じ「L01 Rumoca 型」の書き方）。
+  - 持ち越し: main に入った本物の案での確認、各アプリの iframe の表示（応答する localhost のアプリが無かった）。2 段の採点の「選ぶ: ■」は画面の localStorage にだけあり、`scoring.md` には書き出さない。
+
+### S388（UI、2026-12-02）で済んだこと
+
+- **全 UI でテーマ（明 / 暗 / OS に合わせる）とフレームワークの表示**（[解説書](sessions/S388-theme-all-uis/解説書.md)、[web-apps.md](web-apps.md) の 2.1）。整形・lint のウェブアプリの HTML の 8 画面（axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam wisp・Astro）に、Svelte の `theme.css` と同じ名前・値の配色の変数と、右下の帯の切り替え（`localStorage`、壊れた値は OS に合わせる）を足した。Leptos・Dioxus は配色を揃えて選択を残す。Streamlit・marimo はフレームワークの明暗の仕組みに乗る（marimo は `[tool.marimo.display] theme = "system"`）。VS Code のパネルは VS Code のテーマに従う（変更なし）。各 UI の右下にフレームワークの名前（自作の頭文字のアイコン。版は分かるものだけ）。
+  - 持ち越し: 公式のロゴを使うかはユーザーの判断（[research/framework-logos-2026-12-02.md](research/framework-logos-2026-12-02.md)）。Rust のアプリの crate の版の表示。marimo の残りのノートブック（analysis・sim・wasm）の右下の表示。配色の値は S387 の採点のあとで変わる見込みで、変えるときは web-apps.md の 2.1 の写しを全部揃える。
+
+### S386（実行の結果のアニメーション、2026-12-02）で済んだこと
+
+- **`DynamicSelect` のアニメーション**（[解説書](sessions/S386-sim-animation/解説書.md)、[ADR-0043](adr/0043-sim-animation.md)、[プラン](plan/2026-12-02-sim-animation.md)）。Rust が動的な式を式の木にし、UI が実行のあと時刻のスライダー・再生 / 一時停止・速さで図・アイコンを描き直す。依存の追加なし。
+- **MultiBody の 3D はプランと Rust の口の試作まで**（`globe_mode_sim::anim3d`。DoublePendulum の結果の列から Shape 12 個を拾う形）。描画の手段は three.js を推薦し、足すかはユーザーの判断。
+  - 持ち越し: 3D の描画、VS Code の側のパネルのアニメーション、部品の配列の Shape、`%k` の置き換え、補間。
+
 ## いま残っているもの
 
 S177（2026-11-05、S175 までが main にある状態）で、各節の「持ち越し」を済んだものと突き合わせて 1 つにまとめた。済んだ持ち越しには、各節で打ち消し線と「（S◯◯ で済）」を付けてある。機能ごとの状態は [features.md](features.md)、上流の下書きは [upstream.md](upstream.md)。
@@ -1276,6 +1293,7 @@ S177（2026-11-05、S175 までが main にある状態）で、各節の「持�
 | 決まり（済） | FMI Import の置き方 | 2026-11-06 にユーザーが**案 A（C ABI を自前）と案 B（`fmi` 0.8）の両方を採る**と決め、2026-11-07（S206）に「案 B は自前で作成」と決めた（`fmi` crate は入れない）。実装は S204〜S206・S210 で済み、[ADR-0026](adr/0026-fmi-import-placement.md) は Accepted（architecture.md §3.4 も直した） | S057 |
 | ユーザーの判断 | Rumoca の rev | 0.2.0 は v0.10.2 で固定。v0.10.4 に上げるのは次の版の作業の最初で、`msl:funnel`・`msl:sim` を回して差を記録してから（[ADR-0002](adr/0002-rumoca-adapter.md) の付記）。上げると 04 の `GM-W10004` と 02・15 の `auto` の切り替えが外せるか見る | S162・S172 |
 | ユーザーの判断 | 上流 issue の提出 | 下書き 39 件（01〜34、[upstream.md](upstream.md)）。出すのはユーザー。当面は貯める。出す前に最新の Rumoca で確かめ直す | S070・S113・S115・S162 |
+| ユーザーの判断 | 3D のアニメーションの描画（S386） | three.js（MIT）を UI の依存に足すか。推薦は足す（[ADR-0043](adr/0043-sim-animation.md) の決定 3、比較は [プラン](plan/2026-12-02-sim-animation.md) の 5 章）。足さないなら Canvas 2D への投影を検討する。Rust の口 `globe_mode_sim::anim3d` は試作済み | S386 |
 | 上流待ち | Rumoca の穴 | 下書き 39 件のうち、03・04・25・25b・25c・25g・26 は v0.10.4 で直り、02・15 は大半が直った（提出の順から外してある）。残りは GlobeMode 側の回避を持ち続ける（外す条件は upstream.md の末尾）。34（事象の反復の厳密なゼロ判定）は回避が無く、既知の限界の試験だけ | upstream.md |
 | 上流待ち | diffsol | 10・11 は diffsol の main で直っている（未リリース。同梱は 0.13.2 のまま）。リリースされ、Rumoca が取り込んだら patch を外せるか見る | S162 |
 | 上流待ち | S10 の初期化のヤコビ行列の階数 | Rumoca に公開の API が無い。`Invalid.UngroundedLoop` は実行しても誤りにならない | S010・S063 |
@@ -1298,6 +1316,7 @@ S177（2026-11-05、S175 までが main にある状態）で、各節の「持�
 | 機能の穴（P7） | 試験版 UI | ~~Leptos・Dioxus の CI（push で回す検査）~~（S233 で済。`ci.yml` のジョブ `ui-exp`）、プロット・graph・ツリー・タブ・Tauri への組み込み、CPU・フレーム時間・PSS | S153・S155・S156・S233 |
 | 機能の穴（P8） | 拡充 | Diagram / Icon ビュー、Documentation ビュー、パラメータダイアログ、SSP 2.0.1、BLT の可視化と変換デバッガ、~~線形化~~（S254 で CLI と facade、S260 で LSP・wasm・UI は済）、パッケージマネージャ（`uses` の版） | features.md |
 | 機能の穴（CLI・Python） | 使える流れの点検（S178） | 通る流れは通る。穴は誤った使い方の手がかり（ライブラリのモデル名の候補、`-L`、負の数、`fmt --check` が CI で黙って通る、`-o` なしで結果を捨てる）、未対応（GM-U）の終了コード、Python の型・例外・既定ソルバでの進捗と中断、CLI の面（`graph` などに `-L`、MSL を取る道）、FMU `--build` の入口。順位付き 13 件と WP の案は [調査](research/cli-python-flow-2026-11-06.md) | S178 |
+| 機能の穴（P7） | UI のデザイン | S387 で今の UI の棚卸しと案 100 種・採点表・反映の準備（[doc/design/](design/README.md)）。残り: ユーザーの採点（S389 の採点の画面でも）、選んだ案のトークンを `theme.css`・Leptos・Dioxus・整形のウェブアプリ・VS Code のパネルへ写す、配置を変えるなら App.svelte を 6 つの部品に分ける（[apply.md](design/apply.md)）、状態バーのフレームワークのアイコン（S388） | S387 |
 | 機能の穴（UI・CLI・Python） | 並行で入れた 16 本の再点検（S185） | S164・S178 の穴は大半が直った（ブラウザ版の例題 10 本中 9 本が通り、CLI の誤った使い方は 21 通り中 9 が直った）。残りと新しい食い違い 10 件: ~~README の「既知の限界」が補完と検索を「無い」と書いたまま~~（README は S171・S167 の状態に直してある）、クラス名のリネームでモデル名の欄が古いまま、入れ子のクラスを開いても位置へ動かない、~~FMU のファイル名（2.0 と 3.0 が同じ）と MSL の例題での英語の失敗~~（S189 で済）、`-L` を忘れた・サブフォルダの案内、候補の質、キーボードの細部。上位 10 と WP の組（A 文書、B App、C CLI・frontend、~~D FMU~~）は [調査](research/app-flow-2026-11-06.md) | S185 |
 | 決まり（2026-11-06） | S185 の再点検に対するユーザーの決定 | 済: エディタの Tab は字下げ（S188）、プロットの既定は状態を先に（S190）、`src/Modelica` を `globe fmt` で整形し FMU の既定のファイル名を `<名前>-fmi2.fmu` / `-fmi3.fmu` に（S189）、ADR-0032・0034・0035・0036 を Accepted に（S194）、上流の再現用 `.mo` を `globe fmt` で整形（S194）。別の WP で実装: **FMI Import は案 A と案 B の両方**、**Python に例外の階層を入れる**、**補完中の Tab は候補の確定、再実行時は選択を保つ**、CLI の終了コードなど（未対応だけのときは終了コード 3、`fmt` の標準入力は `-` を明示したときだけ（`--json` も S209）、MSL の取得コマンドは足さず README で案内。親が決めて別の WP） | S185・S188・S189・S190・S194 |
 | 機能の穴（Track B） | 自前コア | 今の数字は上の Track B の行と [frontend-diff.md](frontend-diff.md)、経緯は [ADR-0039](adr/0039-native-cst-parser.md)。残り: B3 が断る 89 本（`unsized-array` 47・`stream` 21 ほか）、flat の方程式の数 11 本、文の型付き AST、`redeclare` の引数の構造（S269 から不透明な節点のまま）、native の検査の S7 以降・実行へのつなぎ（wasm・ブラウザの UI は S347、Desktop の UI は LSP の `globe/check` の `params.frontend` で S349 に済）、既定を切り替える閾値（未決。突き合わせの `xtask diff-frontend` は S300 で済）。IDE の機能を先に自前にする | S268〜S334、P4 以降 |

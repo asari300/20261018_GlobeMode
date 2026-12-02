@@ -16,7 +16,7 @@
       * 定期実行（schedule）、手動実行で full を指定、比較元が無い（新しいブランチ・履歴の書き換え）
 
 出力（JSON。--github-output を付けると GitHub Actions の出力にも書く）:
-  full, rust, rust_packages（"-p a -p b"）, wasm, wasm_node, ui, deny, python, lang, web, astro, ui_exp, desktop, docs, slides, msl, reasons
+  full, rust, rust_packages（"-p a -p b"）, wasm, wasm_node, ui, deny, python, lang, web, astro, review, ui_exp, desktop, docs, slides, msl, reasons
 標準ライブラリだけで動く（Python 3.11 以上、tomllib を使う）。
 """
 
@@ -56,7 +56,9 @@ LANG_FILES = ["src/Zig/*", "src/Julia/*", "src/Elixir/*", "src/Gleam/*"]
 # S215: Rust のウェブアプリ 4 種は別の workspace（ルートの cargo では検査されない）。自分のディレクトリか globe-mode-fmt を変えたとき
 WEB_FILES = ["src/Rust/apps/web-*"]
 # #77: Astro のウェブアプリ（CLI を子プロセスで呼ぶ）
-ASTRO_FILES = ["src/Astro/*"]
+ASTRO_FILES = ["src/Astro/fmt/*"]
+# S389: UI の見た目のレビュー画面（静的サイト。globe CLI は呼ばない）。案の置き場 doc/design/variants も読む
+REVIEW_FILES = ["src/Astro/review/*", "doc/design/variants/*"]
 # S233: Leptos・Dioxus の試験版 UI も別の workspace。自分のディレクトリか、リンクする facade（globe-mode。依存の変更も含む）を変えたとき
 UI_EXP_FILES = ["src/Rust/apps/experimental/*"]
 # #95: Desktop のシェル（別の workspace）。UI の呼び出し（tauri-backend.ts）と CSP（index.html）を試験が突き合わせる
@@ -157,6 +159,7 @@ def plan(changed: list[str] | None, message: str = "", force_full: bool = False,
         "python": full or "globe-mode-py" in affected or "globe-mode-cli" in affected or any(match(p, PYTHON_FILES) for p in changed),
         "lang": full or "globe-mode-c" in affected or "globe-mode-nif" in affected or "globe-mode-cli" in affected or any(match(p, LANG_FILES) for p in changed),
         "astro": full or "globe-mode-cli" in affected or any(match(p, ASTRO_FILES) for p in changed),
+        "review": full or any(match(p, REVIEW_FILES) for p in changed),
         "web": full or "globe-mode-fmt" in affected or any(match(p, WEB_FILES) for p in changed),
         "ui_exp": full or "globe-mode" in affected or any(match(p, UI_EXP_FILES) for p in changed),
         "desktop": full or any(match(p, DESKTOP_FILES) for p in changed),
