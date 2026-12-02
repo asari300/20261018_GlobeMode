@@ -112,7 +112,8 @@ jobs:
       - name: サンプルの検査
         run: |
           cargo run -q -p globe-mode-cli -- check src/Modelica/GlobeModeExamples/package.mo -m GlobeModeExamples.RC
-          ! cargo run -q -p globe-mode-cli -- check src/Modelica/GlobeModeExamples/package.mo -m GlobeModeExamples.Unbalanced
+          # bash -e は ! の付いた行の失敗を無視する（通ってしまったら落とす）
+          if cargo run -q -p globe-mode-cli -- check src/Modelica/GlobeModeExamples/package.mo -m GlobeModeExamples.Unbalanced; then echo "Unbalanced が通ってしまった"; exit 1; fi
           cargo run -q -p globe-mode-cli -- check src/Modelica/GlobeModeValidation -m GlobeModeValidation.Connect.BooleanSignals
           cargo run -q -p globe-mode-cli -- graph src/Modelica/GlobeModeValidation -m GlobeModeValidation.Connect.Hierarchical -d 2
           cargo run -q -p globe-mode-cli -- fmt --check src/Modelica   # S189: 検証用ライブラリは globe fmt で整形してある
@@ -175,6 +176,7 @@ jobs:
         run: mise run ui:check
       - name: npm のライセンス
         working-directory: src/Svelte
+        shell: bash   # 既定は bash -e だけ（pipefail なし）で、`| tee` の左が失敗しても通る
         run: |
           pnpm licenses list --json | python3 -c "
           import json, sys

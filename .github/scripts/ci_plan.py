@@ -70,8 +70,14 @@ def match(path: str, patterns: list[str]) -> bool:
     return any(fnmatch(path, p) for p in patterns)
 
 
-def git(*args: str) -> str:
-    return subprocess.run(["git", *args], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+def git(*args: str, cwd: Path = ROOT) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+
+def changed_files(base: str, head: str, cwd: Path = ROOT) -> list[str]:
+    # -z: 既定の core.quotepath で日本語のパスが "\350..." に引用されるのを避ける。--no-renames: 改名の元のパスも載せる
+    out = git("diff", "--name-only", "-z", "--no-renames", f"{base}...{head}", cwd=cwd)
+    return [p for p in out.split("\0") if p]
 
 
 def workspace_crates() -> dict[str, dict]:
@@ -176,7 +182,7 @@ def main(argv: list[str]) -> int:
     message = ""
     if args.base and args.base != ZERO_SHA:
         try:
-            changed = [p for p in git("diff", "--name-only", f"{args.base}...{args.head}").splitlines() if p]
+            changed = changed_files(args.base, args.head)
             message = git("log", "--format=%B", f"{args.base}..{args.head}")
         except subprocess.CalledProcessError:
             changed = None  # 比較元が履歴に無い（force push など）→ 全体を検査する

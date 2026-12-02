@@ -121,6 +121,8 @@ struct Walk {
     base_fail: bool,
     /// 継承元が組み込みの型だった（`type V = Real` の `start` など、属性は探索の外）
     builtin: bool,
+    /// 受け継ぎを調べて見つからなかった `(クラス, 名前)`（菱形の継承で道ごとに調べ直さない）
+    missed: HashSet<(ClassId, String)>,
 }
 
 impl Library {
@@ -266,6 +268,9 @@ impl Library {
             w.cycle = true;
             return None;
         }
+        if w.missed.contains(&(c, name.to_string())) {
+            return None;
+        }
         w.stack.push(c);
         let mut found = None;
         for (i, b) in cl.bases.iter().enumerate() {
@@ -288,6 +293,9 @@ impl Library {
             }
         }
         w.stack.pop();
+        if found.is_none() {
+            w.missed.insert((c, name.to_string()));
+        }
         found
     }
 

@@ -112,7 +112,8 @@ impl ConnectGraph {
                 "key": n.key,
                 "attributes": { "label": n.label, "class": n.class, "kind": n.kind, "level": n.level },
             })).collect::<Vec<_>>(),
-            "edges": self.edges.iter().map(|e| serde_json::json!({
+            // 配列の添字を外すと両端が同じノードになる。graphology は自己ループを受け付けない（`allowSelfLoops: false`）
+            "edges": self.edges.iter().filter(|e| e.source != e.target).map(|e| serde_json::json!({
                 "key": e.key,
                 "source": e.source,
                 "target": e.target,
@@ -559,5 +560,44 @@ mod mismatch_tests {
         let index = ClassIndex::from_outlines([&o]);
         let g = build(&index, "A", 40).unwrap();
         assert!(g.nodes.len() < 10 && g.edges.len() == 1, "{g:?}");
+    }
+
+    /// S385: 配列の添字を外した端点が同じになる connect は、自己ループになる。graphology は `allowSelfLoops: false` なので、JSON に出さない。
+    #[test]
+    fn self_loop_edges_are_left_out_of_graphology() {
+        use ConnectPrefix::Potential;
+        let o = Outline {
+            within: None,
+            classes: vec![
+                class(
+                    "Pin",
+                    ClassKind::Connector,
+                    &[],
+                    &[("v", "Real", Potential)],
+                    &[],
+                ),
+                class(
+                    "Res",
+                    ClassKind::Model,
+                    &[],
+                    &[("p", "Pin", Potential)],
+                    &[],
+                ),
+                class(
+                    "Top",
+                    ClassKind::Model,
+                    &[],
+                    &[("R", "Res", Potential), ("S", "Res", Potential)],
+                    &[("R[1].p", "R[2].p"), ("R.p", "S.p")],
+                ),
+            ],
+        };
+        let index = ClassIndex::from_outlines([&o]);
+        let g = build(&index, "Top", 1).unwrap();
+        assert!(g.edges.iter().any(|e| e.source == e.target), "{g:?}");
+        let json = g.to_graphology();
+        let edges = json["edges"].as_array().unwrap();
+        assert_eq!(edges.len(), 1, "{json}");
+        assert_ne!(edges[0]["source"], edges[0]["target"]);
     }
 }

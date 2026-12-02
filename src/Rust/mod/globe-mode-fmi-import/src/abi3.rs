@@ -157,9 +157,9 @@ impl Common {
         })
     }
 
-    /// `fmi3GetInt32` / `fmi3GetBoolean`（`fmi3Boolean` は C の bool）。必要なときに引く
+    /// `fmi3GetInt32` / `fmi3GetBoolean`（`fmi3Boolean` は C の bool。1 バイトなので u8 で読む）。必要なときに引く
     fn get_vals<T: Default + Clone>(&mut self, name: &str, vrs: &[u32]) -> Result<Vec<T>> {
-        // SAFETY: 型は fmi3FunctionTypes.h の fmi3GetInt32TYPE / fmi3GetBooleanTYPE（T は i32 か bool）
+        // SAFETY: 型は fmi3FunctionTypes.h の fmi3GetInt32TYPE / fmi3GetBooleanTYPE（T は i32 か u8）
         let f: unsafe extern "C" fn(Instance, *const u32, usize, *mut T, usize) -> Status =
             unsafe { sym(&self.lib, name)? };
         let mut out = vec![T::default(); vrs.len()];
@@ -317,7 +317,9 @@ impl FmuCs for Cs3<'_> {
     }
 
     fn get_bool(&mut self, vrs: &[u32]) -> Result<Vec<bool>> {
-        self.inner.get_vals("fmi3GetBoolean", vrs)
+        // FMU が 0/1 以外を書いても bool を作らないよう u8 で受ける（S206 #4 と同じ）
+        let v: Vec<u8> = self.inner.get_vals("fmi3GetBoolean", vrs)?;
+        Ok(v.into_iter().map(|x| x != 0).collect())
     }
 
     fn set_bool(&mut self, vrs: &[u32], values: &[bool]) -> Result<()> {

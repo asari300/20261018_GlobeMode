@@ -21,6 +21,7 @@ test("保存時の整形と、globe/format への振り替え", async () => {
     workspace: {
       getConfiguration: (section) => ({ get: (k, d) => settings[section]?.[k] ?? d }),
       onWillSaveTextDocument: (f) => ((onWillSave = f), { dispose() {} }),
+      createFileSystemWatcher: (glob) => (watched.push(glob), { dispose() {} }),
     },
     commands: { registerCommand: () => ({ dispose() {} }), executeCommand: async (...a) => (calls.push(a), []) },
     // 側のパネル（S247）が activate で登録するぶんだけ
@@ -29,7 +30,12 @@ test("保存時の整形と、globe/format への振り替え", async () => {
   };
   vscode.workspace.onDidChangeTextDocument = () => ({});
   const requests = [];
+  const watched = [];
+  let clientOptions;
   class LanguageClient {
+    constructor(_id, _name, _server, options) {
+      clientOptions = options;
+    }
     start() {}
     sendRequest(method, params) {
       requests.push([method, params]);
@@ -48,6 +54,9 @@ test("保存時の整形と、globe/format への振り替え", async () => {
   } finally {
     Module._load = load;
   }
+  // globe-mode.toml の変更をサーバーへ知らせる（workspace/didChangeWatchedFiles。読み直しはサーバー側）
+  assert.deepEqual(watched, ["**/globe-mode.toml"]);
+  assert.ok(clientOptions.synchronize.fileEvents);
   const save = (languageId) => {
     const waited = [];
     onWillSave({ document: { languageId, uri: `file:///x.${languageId}` }, waitUntil: (p) => waited.push(p) });

@@ -394,6 +394,34 @@ fn deep_nesting_is_an_error_not_a_stack_overflow() {
     assert!(format(&src, &Options::default()).is_ok());
 }
 
+// S385: if / for / while / when とクラスの入れ子にも上限がある（括弧だけだと、字下げが 2 乗に膨らむ）
+#[test]
+fn deep_block_nesting_is_an_error() {
+    let nest = |open: &str, close: &str, n: usize| {
+        format!("model A\n{}{}end A;\n", open.repeat(n), close.repeat(n))
+    };
+    for (open, close) in [("if a then\n", "end if;\n"), ("model B\n", "end B;\n")] {
+        let e = format(&nest(open, close, 300), &Options::default()).unwrap_err();
+        assert!(e.message.contains("深すぎる"), "{e}");
+        assert!(format(&nest(open, close, 200), &Options::default()).is_ok());
+    }
+}
+
+// S385: 規則を止める名前の数 × クラスの数で遅くならない（web の `disable` は長さの上限が無い）
+#[test]
+fn lint_with_many_disabled_rules_is_fast() {
+    let src = "model A\n".repeat(20_000);
+    let options = LintOptions {
+        disabled: (0..20_000).map(|i| format!("rule-{i}")).collect(),
+        ..LintOptions::default()
+    };
+    let t = std::time::Instant::now();
+    std::hint::black_box(lint(&src, &options));
+    let secs = t.elapsed().as_secs_f64();
+    eprintln!("lint disable 20000 × クラス 20000: {secs:.3} s");
+    assert!(secs < 1.0, "{secs:.3} s");
+}
+
 // S211（#32）: UTF-8 の BOM は読み飛ばし、出力には残す
 #[test]
 fn bom_is_accepted_and_kept() {

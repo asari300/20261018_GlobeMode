@@ -79,12 +79,18 @@ REDACTIONS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bsk-[A-Za-z0-9_\-]{20,}"), "<redacted>"),
     (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "<redacted>"),
     (re.compile(r"\bxox[abprs]-[A-Za-z0-9\-]{10,}"), "<redacted>"),
+    (re.compile(r"\bnpm_[A-Za-z0-9]{36}\b"), "<redacted>"),
+    (re.compile(r"\bglpat-[A-Za-z0-9_\-]{20,}"), "<redacted>"),
+    (re.compile(r"\bAIza[A-Za-z0-9_\-]{35}"), "<redacted>"),      # Google API キー
+    (re.compile(r"\beyJ[\w\-]{5,}\.eyJ[\w\-]{5,}\.[\w\-]+"), "<redacted>"),   # JWT
     # PEM の秘密鍵。END が無い（clip で切れた）ときは、続く base64 だけの行までを消す。
     (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----(?:[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----|(?:\r?\n[A-Za-z0-9+/=]{16,})*)"),
      "<redacted>"),
     # キーの直後に引用符が来る形（JSON の {"password": "..."}）は、値も引用符で始まるものだけ（'time_to_first_token': 2.04 を拾わない）
-    (re.compile(r"(?i)(api[_-]?key|private[_-]?key|secret|token|password|passwd)\b(['\"][ \t]*:[ \t]*['\"]|[ \t]*[:=](?!:)[ \t]*['\"]?)([^\s'\"]{8,})"),
+    # secret_key / secret_access_key（AWS）も。値は 8 字以上、引用符で始まるものは 3 字以上（password: 'abc'）
+    (re.compile(r"(?i)(api[_-]?key|private[_-]?key|secret[_-]?(?:access[_-]?)?key|secret|token|password|passwd)\b(['\"][ \t]*:[ \t]*['\"]|[ \t]*[:=](?!:)[ \t]*['\"]?)((?<=['\"])[^\s'\"]{3,}|[^\s'\"]{8,})"),
      r"\1\2<redacted>"),
+    (re.compile(r"(?i)(--(?:password|passwd)[ \t]+)(?!-)[^\s'\"]{4,}"), r"\1<redacted>"),
     (re.compile(r"(?i)\b(Bearer\s+)[A-Za-z0-9._~+/=\-]{8,}"), r"\1<redacted>"),
     (re.compile(r"(?i)(Authorization['\"]?[ \t]*:[ \t]*['\"]?(?:token|basic)[ \t]+)[^\s'\"]{8,}"), r"\1<redacted>"),
     (re.compile(r"[A-Za-z0-9._%+\-*]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"), "<email>"),
@@ -166,7 +172,7 @@ def latest_transcript(match: str | None = None) -> Path | None:
 
 def read_records(path: Path) -> list[dict]:
     out = []
-    with path.open(encoding="utf-8") as f:
+    with path.open(encoding="utf-8", errors="replace") as f:
         for line in f:
             line = line.strip()
             if not line:
@@ -284,10 +290,13 @@ def save(hook: dict, out_dir: Path) -> Path | None:
     raw = out_dir / "raw"
     raw.mkdir(parents=True, exist_ok=True)
 
-    md = out_dir / f"{name}.md"
-    md.write_text(render(records, session_id), encoding="utf-8")
+    # 生ログを先に写す。整形版は一時ファイル経由で置き換え、書き損じても前の版を空にしない
     with src.open("rb") as f_in, gzip.open(raw / f"{name}.jsonl.gz", "wb", 6) as f_out:
         shutil.copyfileobj(f_in, f_out)
+    md = out_dir / f"{name}.md"
+    tmp = md.with_name(md.name + ".tmp")
+    tmp.write_text(render(records, session_id), encoding="utf-8", errors="replace")   # 単独のサロゲートでも落とさない
+    os.replace(tmp, md)
     return md
 
 

@@ -46,6 +46,7 @@ jobs:
           uv run playwright install --with-deps chromium
           uv run python src/Svelte/tests/test_ui.py
       - name: 配布物にまとめて大きさを測る
+        shell: bash   # 既定は bash -e だけ（pipefail なし）で、`| tee` の左が失敗しても通る
         run: |
           command -v brotli > /dev/null || sudo apt-get install -y brotli
           bash src/Svelte/scripts/web-bundle.sh src/Svelte/dist globe-web | tee size.md

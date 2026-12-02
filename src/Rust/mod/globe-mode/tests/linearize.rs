@@ -90,3 +90,16 @@ fn pendulum_jacobian_follows_the_state() {
     assert!((l.x0[ith] - 0.5).abs() > 0.1, "{:?}", l.x0);
     assert!((l.a[iom][ith] + l.x0[ith].cos()).abs() < 1e-6, "{:?}", l.a);
 }
+
+/// S385: terminate() で途中で止まった実行の状態を、後の時刻の線形化として返さない。
+#[test]
+fn linearizing_past_a_terminate_is_an_error() {
+    let mut ws = workspace();
+    let m = "GlobeModeValidation.Simulation.Terminate";
+    let none = BTreeMap::new();
+    let err = ws.linearize(m, &none, Some(1.0)).unwrap_err();
+    assert!(err[0].message.contains("線形化に失敗"), "{err:?}");
+    // terminate（t = 0.5）より前の時刻なら今までどおり
+    let l = ws.linearize(m, &none, Some(0.25)).unwrap();
+    assert_eq!(l.time, 0.25);
+}

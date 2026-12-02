@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """ci_plan.py の判定の単体テスト（CI の plan ジョブで最初に実行する）。"""
 
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ci_plan import LARGE_CHANGE, plan  # noqa: E402
+from ci_plan import LARGE_CHANGE, changed_files, plan  # noqa: E402
 
 
 def pkgs(p):
@@ -251,6 +253,32 @@ class Plan(unittest.TestCase):
     def test_nothing_relevant(self):
         p = plan(["data/.gitkeep"])
         self.assertFalse(any(p[k] for k in ["full", "rust", "wasm", "wasm_node", "ui", "deny", "python", "lang", "web", "astro", "ui_exp", "desktop", "docs", "slides", "msl"]))
+
+
+class ChangedFiles(unittest.TestCase):
+    def test_non_ascii_path_and_rename_source(self):
+        # CI の git は core.quotepath=true。日本語のパスが引用されず、改名の元のパスも載る
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+
+            def run(*a):
+                subprocess.run(["git", "-c", "core.quotepath=true", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=root, check=True, capture_output=True)
+
+            run("init", "-q")
+            (root / "src/Modelica").mkdir(parents=True)
+            (root / "doc/sessions/S1").mkdir(parents=True)
+            (root / "src/Modelica/X.mo").write_text("a\n", encoding="utf-8")
+            run("add", ".")
+            run("commit", "-qm", "1")
+            run("mv", "src/Modelica/X.mo", "doc/X.mo")
+            (root / "doc/sessions/S1/解説書.md").write_text("b\n", encoding="utf-8")
+            run("add", ".")
+            run("commit", "-qm", "2")
+            got = changed_files("HEAD~1", "HEAD", cwd=root)
+            self.assertEqual(set(got), {"doc/X.mo", "src/Modelica/X.mo", "doc/sessions/S1/解説書.md"})
+            p = plan(got)
+            self.assertTrue(p["docs"] and p["slides"])
+            self.assertIn("globe-mode-frontend", pkgs(p))
 
 
 if __name__ == "__main__":

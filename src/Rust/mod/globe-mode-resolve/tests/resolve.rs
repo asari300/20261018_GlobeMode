@@ -542,3 +542,22 @@ fn msl_members_and_memory() {
         assert!(n.contains(&want), "{want}");
     }
 }
+
+/// 層ごとに 2 本へ分かれる菱形の継承（S385）。名前が見つからないとき、継承の道ごとに調べると 2^k になる
+#[test]
+fn layered_diamond_lookup_is_linear() {
+    let k = 24;
+    let mut src = String::from("within; model A0 end A0; model B0 end B0;\n");
+    for i in 1..=k {
+        let p = i - 1;
+        for n in ["A", "B"] {
+            src += &format!("model {n}{i} extends A{p}; extends B{p}; end {n}{i};\n");
+        }
+    }
+    src += &format!("model T extends A{k}; extends B{k}; Real y; end T;\n");
+    let lib = Library::from_sources([("D.mo", src.as_str())]);
+    let t0 = std::time::Instant::now();
+    let t = table(&lib);
+    assert!(t0.elapsed().as_secs() < 2, "{:?}", t0.elapsed());
+    assert_eq!(t[&("T".into(), "Real".into())], "builtin");
+}

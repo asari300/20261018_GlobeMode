@@ -17,6 +17,8 @@ exports.activate = async (context) => {
     {
       documentSelector: [{ scheme: "file", language: "modelica" }],
       middleware: { provideDocumentFormattingEdits: formatEdits },
+      // globe-mode.toml（整形・lint の設定）が変わったら workspace/didChangeWatchedFiles で知らせ、サーバーが読み直す
+      synchronize: { fileEvents: vscode.workspace.createFileSystemWatcher("**/globe-mode.toml") },
     },
   );
   // 保存時の整形（S060）。設定は保存のたびに読むので、切り替えに再読み込みは要らない

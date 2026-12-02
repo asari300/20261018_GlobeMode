@@ -93,6 +93,7 @@
   let bltModel = $state<string | null>(null); // S262: 「BLT」を押したときのモデル名
   let stagesModel = $state<string | null>(null); // S291: 「段」を押したときのモデル名
   let graphModel = $state<string | null>(null); // 「グラフ」を押したときのモデル名（入力のたびに描き直さない）
+  let panelRev = $state({ blt: 0, stages: 0, graph: 0 }); // 押すたびに増やし、{#key} でパネルを作り直す（同じモデル名のまま本文を直しても、prop が変わらず取り直さないため）
 
   // S141: 自分のファイルを開く・保存する。本文とファイル名は localStorage に自動保存して起動時に戻す（使えなくても動く。S102）。モデル名は戻さず本文から入れ直す（smoke が書き換えたモデル名を次の起動で拾わないため）
   // own はエディタの文書が自分のファイルか（ライブラリのファイルを開いている間は保存も上書きもしない）
@@ -720,7 +721,7 @@
   }
   // 図の編集（S250 部品の移動・S261 結線・S265 部品の追加・S281 削除）: Rust が返す TextEdit の配列をエディタに 1 回の dispatch（undo 1 回）で入れる。保存はしない。足せなければ false
   async function editDiagram(get: (d: Diagram) => Promise<{ range: { start: { line: number; character: number }; end: { line: number; character: number } }; newText: string }[] | null>): Promise<boolean> {
-    if (!diagram) return false;
+    if (!diagram || !own) return false; // ライブラリのタブは読み取り専用（dispatch は readOnly を通り抜ける）。false で図は元の位置に戻る
     try {
       await backend.setFile(file, view.state.doc.toString());
       const edits = await get(diagram);
@@ -733,6 +734,7 @@
   }
   // S294: パラメータのダイアログの「ソースに書く」。部品の修飾を TextEdit にして 1 回の dispatch で入れる（undo 1 回。保存しない）。断られたら理由を返す
   async function writeModifiers(cls: string, modifiers: { part: string; name: string; value: string }[]): Promise<string | null> {
+    if (!own) return RO_MSG; // ライブラリのタブは読み取り専用（dispatch は readOnly を通り抜ける）
     try {
       await backend.setFile(file, view.state.doc.toString());
       const edits = await backend.setModifier(cls, modifiers, { file });
@@ -776,6 +778,8 @@
     models = t.models ?? []; // S363: 前のタブの候補のまま refreshModels を待つと、select の幅が変わってバーの高さが動く（タブを押した直後に配置がずれる）
     columns = t.results ?? null; // S222: 結果のファイルのタブはプロットを持つ
     graphModel = null;
+    bltModel = null;
+    stagesModel = null;
     tabs = [...tabs];
     view.setState(t.state);
     persist();
@@ -946,12 +950,15 @@
 
   const graph = () => run(async () => {
     graphModel = model;
+    panelRev.graph++;
   });
   const blt = () => run(async () => {
     bltModel = model;
+    panelRev.blt++;
   });
   const stages = () => run(async () => {
     stagesModel = model;
+    panelRev.stages++;
   });
 
   // S260: 線形化。時刻の欄が空なら実験の開始時刻。上書きは実行の設定のパラメータ（simSettings.parameters）を使う
@@ -1173,10 +1180,10 @@
   </table>
   {#if manyResult}<ManyResult result={manyResult} />{/if}
   {#if columns}<Plot {columns} {model} />{/if}
-  {#if bltModel}<BltPanel {backend} model={bltModel} />{/if}
-  {#if stagesModel}<StagesPanel {backend} model={stagesModel} />{/if}
+  {#if bltModel}{#key panelRev.blt}<BltPanel {backend} model={bltModel} />{/key}{/if}
+  {#if stagesModel}{#key panelRev.stages}<StagesPanel {backend} model={stagesModel} />{/key}{/if}
   {#if lin}<LinearizeView result={lin} onclose={() => (lin = null)} />{/if}
-  {#if graphModel}<Graph {backend} model={graphModel} onSelect={select} />{/if}
+  {#if graphModel}{#key panelRev.graph}<Graph {backend} model={graphModel} onSelect={select} />{/key}{/if}
 </main>
 
 <style>

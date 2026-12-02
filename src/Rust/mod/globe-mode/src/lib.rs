@@ -924,6 +924,10 @@ impl Workspace {
             let Some(run) = report.run.filter(|_| ok) else {
                 return Err(report.diagnostics);
             };
+            // terminate() などで t の前に止まった実行の状態を、時刻 t の点として返さない
+            if !matches!(run.termination, Termination::StopTime) {
+                return Err(fail(format!("時刻 {t} に届く前に実行が止まった")));
+            }
             let x: Option<Vec<f64>> = inst
                 .state_names()
                 .iter()

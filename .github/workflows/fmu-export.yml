@@ -46,6 +46,7 @@ jobs:
           echo "$RUNNER_TEMP/fmusim" >> "$GITHUB_PATH"
       - run: fmusim --version
       - name: FMI 2.0 と 3.0 を出して FMPy と fmusim で回す
+        shell: bash   # 既定は bash -e だけ（pipefail なし）で、`| tee` の左が失敗しても通る
         run: |
           fmpy() { uv run --no-project --with fmpy==0.3.32 python -I -c "import sys; from fmpy.cli import main; sys.argv = ['fmpy'] + sys.argv[1:]; main()" "$@"; }
           last_x() { python3 -I -c "import csv, math, sys; r = list(csv.reader(open(sys.argv[1]))); h = r[0]; row = r[-1]; x = float(row[[c.strip().strip('\"') for c in h].index('x')]); print(f'{sys.argv[2]}: t = {row[0]}, x(1) = {x!r}, x(1) - e^-1 = {x - math.exp(-1):.3e}')" "$@"; }
@@ -102,6 +103,7 @@ jobs:
           CARGO_PROFILE_RELEASE_PANIC: abort
           CARGO_PROFILE_RELEASE_STRIP: "true"
       - name: MSL の例題を FMU にして FMPy と fmusim で回す（S237）
+        shell: bash   # 既定は bash -e だけ（pipefail なし）で、`| tee` の左が失敗しても通る
         run: |
           py() { uv run --no-project --with fmpy==0.3.32 --with numpy python -I "$@"; }
           acc=Modelica.Mechanics.Translational.Examples.Accelerate

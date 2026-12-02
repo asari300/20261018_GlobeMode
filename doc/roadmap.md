@@ -1257,6 +1257,13 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
 - **監査で出た 5 件を、1 件ずつ再現してから直した**（[解説書](sessions/S383-audit-fixes/解説書.md)。各修正に直す前なら落ちる試験を 1 本ずつ。依存の追加なし）。(1) セッション記録の伏せ字: 引用符つきのキーの JSON、PEM の秘密鍵、`Authorization: token` を伏せる（`--check` は同じ規則。コミット済みの `log/sessions/` 14 枚は取りこぼし 0 件）。(2) 整形: `width + 1` を `saturating_add(1)` にし、Rust のウェブアプリ 4 種が `width` を 1〜1000 に絞る（`indent` と同じ HTTP 200 の `ok: false`）。(3) FastAPI・Astro も `width` を 1〜1000 に。(4) FastAPI の数字でない `Content-Length` は 400。(5) Desktop の `write_mo` は symlink に書かない。[web-apps.md](web-apps.md) の 3.1。
   - 持ち越し: `read_mo` は symlink を辿って読む（読むだけなので変えていない）。
 
+### S385（公開に向けた持ち越し、2026-11-26）で済んだこと
+
+- **ponytail-audit の 32 件のうち 23 件を、再現してから直した**（[解説書](sessions/S385-audit-fixes-3/解説書.md)、[レビュー記録](../log/review/2026-11-26-s385-audit-fixes-3-ponytail-audit.md)。依存の追加なし）。壊れた入力で止まらない・落ちる型（整形の入れ子の深さ、菱形の継承の 2^k、大きさ 0 の次元の隣の巨大な次元、接頭辞の長い列）と、緑になるが検査していない型（`ci_plan.py` が日本語のパスを読めない、`| tee` で終了コードが消える）が中心。
+- **mos（omc のスクリプト）での自動化を検討した**（[調査](research/mos-automation-2026-11-26.md)。実装はしていない）。`GlobeModeValidation` の 74 本を omc の `checkModel` と比べる試しでは、数の違う 5 本はどれも自前の段の誤りではなかった。
+- **現状のまとめと今後の WP の順を書いた**（[プラン](plan/2026-11-26-status-and-next-plan.md)）。
+  - 持ち越し: 保留の 9 件（WP-A1 ウェブアプリ 8 実装の食い違いほか、WP-A2 出力の上限を「点数 × 列」にほか）、`omc-compare` の `--library`・`--package`（WP-B1）、全体検査の取り直し（WP-C）。
+
 ## いま残っているもの
 
 S177（2026-11-05、S175 までが main にある状態）で、各節の「持ち越し」を済んだものと突き合わせて 1 つにまとめた。済んだ持ち越しには、各節で打ち消し線と「（S◯◯ で済）」を付けてある。機能ごとの状態は [features.md](features.md)、上流の下書きは [upstream.md](upstream.md)。

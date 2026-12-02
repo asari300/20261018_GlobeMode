@@ -13,7 +13,7 @@ if "source" not in st.session_state:
 # アップロードしたファイルは、新しいファイルを選んだときだけ入力欄に読み込む（編集を消さないため）
 uploaded = st.file_uploader(".mo ファイルを選ぶ（入力欄に読み込む）", type=["mo"])
 if uploaded is not None and st.session_state.get("loaded_id") != uploaded.file_id:
-    st.session_state["source"] = uploaded.getvalue().decode("utf-8")
+    st.session_state["source"] = uploaded.getvalue().decode("utf-8", errors="replace")
     st.session_state["loaded_id"] = uploaded.file_id
 
 st.text_area("入力（Modelica）", key="source", height=300)

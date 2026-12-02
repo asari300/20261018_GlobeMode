@@ -1,0 +1,3 @@
+[server]
+# .mo は小さい（MB）。既定の 200 MB は要らない
+maxUploadSize = 1

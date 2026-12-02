@@ -438,6 +438,9 @@ const MAX_ITERS: usize = 10_000;
 /// `Real x[10000000]` を通し、DAE の構築が 1 スカラー約 300 バイトを使う（S365・#139）。次元の積は溢れる大きさも書ける（#137）
 const MAX_SCALARS: usize = 2_000_000;
 
+/// 1 つのクラスの `extends` の展開（`collect`）の呼び出しの上限。菱形の継承は道の数だけ呼ばれる（S385）
+const MAX_COLLECTS: u32 = 100_000;
+
 /// 修飾の表の中の特別な名前: レコード全体の束縛 `r = other`（`other` の欄を、型の欄ごとに束縛する。宣言が後ろにある兄弟のレコードや、レコードを返す関数の呼び出し）
 const WHOLE: &str = "*";
 
@@ -490,6 +493,8 @@ struct F<'a> {
     /// 呼び出しの結果（関数・`heir`・差し替えの組・スカラーの引数 → 値。失敗も覚える）
     fn_steps: std::cell::Cell<usize>,
     fn_depth: std::cell::Cell<u32>,
+    /// `collect` の呼び出しの数（1 つのクラスの `extends` の展開ごとに戻す。`MAX_COLLECTS` で断る。S385）
+    collects: std::cell::Cell<u32>,
     fn_memo: RefCell<HashMap<fneval::MemoKey, Option<fneval::V>>>,
     /// 名前の定数・parameter の束縛の式の値（S376・#158）。鍵は式の場所と、評価する文脈の中身（`bind_key`）。成功した値だけ
     eval_memo: RefCell<HashMap<(u32, u32, u32, u64), Val>>,
@@ -572,6 +577,7 @@ pub(crate) fn run(p: &Project, cid: ClassId, model: &str) -> Res<FlatModel> {
         iters: 0,
         fn_steps: std::cell::Cell::new(0),
         fn_depth: std::cell::Cell::new(0),
+        collects: std::cell::Cell::new(0),
         fn_memo: RefCell::default(),
         eval_memo: RefCell::default(),
         strs: Strs::default(),
@@ -850,6 +856,16 @@ impl F<'_> {
     ) -> Res<()> {
         if depth > 60 {
             return un("deep-extends", self.p.lib.qualified_name(cid));
+        }
+        if depth == 0 {
+            self.collects.set(0);
+        }
+        self.collects.set(self.collects.get() + 1);
+        if self.collects.get() > MAX_COLLECTS {
+            return un(
+                "too-large",
+                format!("{} extends too many", self.p.lib.qualified_name(cid)),
+            );
         }
         let Some(cd) = self.p.class(cid).cloned() else {
             return un("unresolved", "class without syntax");
@@ -1770,7 +1786,11 @@ impl F<'_> {
                     continue;
                 }
                 match self.eval(e.syntax(), file, ctx, 0).and_then(Val::int) {
-                    Some(n) if n >= 0 => dims.push(n as usize),
+                    // 積が 0 でも、兄弟の次元の添字の名前を作って溢れないよう、1 つずつ断る（S385）
+                    Some(n) if (0..=MAX_SCALARS as i64).contains(&n) => dims.push(n as usize),
+                    Some(n) if n > 0 => {
+                        return un("too-large", format!("{name}[] too many elements"));
+                    }
                     _ => {
                         let b = self
                             .env
@@ -5905,5 +5925,54 @@ mod tests {
         assert_eq!(a("k").map(|v| v["s.a"]), Ok(5));
         // 形が修飾された名前に依る `zeros(k)` は決めない
         assert_eq!(a("dep"), Err("non-constant-dim".into()));
+    }
+
+    #[test]
+    fn layered_diamond_extends_is_refused() {
+        // S385: 層ごとに 2 本へ分かれる継承の菱形は、継承の道ごとに取り込むと 2^k 回になる（k = 20 で約 100 万回）
+        let k = 20;
+        let mut src = String::from("model A0 Real x; end A0; model B0 Real y; end B0;\n");
+        for i in 1..=k {
+            for n in ["A", "B"] {
+                src += &format!(
+                    "model {n}{i} extends A{}; extends B{}; end {n}{i};\n",
+                    i - 1,
+                    i - 1
+                );
+            }
+        }
+        src += &format!("model M extends A{k}; extends B{k}; end M;");
+        let t0 = std::time::Instant::now();
+        let e = Project::from_sources([("t.mo", src.as_str())])
+            .flatten("M")
+            .expect_err("too many extends");
+        assert_eq!(e.kind, "too-large");
+        assert!(t0.elapsed().as_secs() < 5, "{:?}", t0.elapsed());
+    }
+
+    #[test]
+    fn huge_dimension_beside_zero_is_refused() {
+        // S385: 次元の積は 0 でも、兄弟の次元 10 億の添字の名前を作って溢れていた
+        let inner = "model Inner Real x; end Inner;";
+        for decl in [
+            "Inner a[1000000000, 0];",
+            "Real x[1000000000, 0];",
+            "Real x[0, 1000000000];",
+        ] {
+            let src = format!("{inner} model M {decl} end M;");
+            let t0 = std::time::Instant::now();
+            let e = Project::from_sources([("t.mo", src.as_str())])
+                .flatten("M")
+                .expect_err("too large");
+            assert_eq!(e.kind, "too-large", "{decl}");
+            assert!(t0.elapsed().as_secs() < 5, "{decl}");
+        }
+        // 0 を含む小さい配列は通る
+        let src = format!("{inner} model M Inner a[3, 0]; Real y; end M;");
+        assert!(
+            Project::from_sources([("t.mo", src.as_str())])
+                .flatten("M")
+                .is_ok()
+        );
     }
 }

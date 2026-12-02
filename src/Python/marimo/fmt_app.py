@@ -28,7 +28,7 @@ def _(mo, set_source):
     upload = mo.ui.file(
         filetypes=[".mo"],
         label=".mo ファイルを選ぶ",
-        on_change=lambda files: set_source(files[0].contents.decode("utf-8")) if files else None,
+        on_change=lambda files: set_source(files[0].contents.decode("utf-8", errors="replace")) if files else None,
     )
     upload
     return (upload,)

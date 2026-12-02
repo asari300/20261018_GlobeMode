@@ -568,3 +568,24 @@ fn redeclared_components_in_extends() {
     );
     assert_eq!(ext.redeclared_classes().len(), 1);
 }
+
+/// 接頭辞（`final` など）が何万個続いても、先読みのたびに頭から数え直さない（S385）
+#[test]
+fn long_prefix_runs_parse_in_linear_time() {
+    let n = 50_000;
+    let fin = "final ".repeat(n);
+    let inputs = [
+        format!("{fin}model M end M;"),
+        format!("model M {fin}Real x; end M;"),
+        format!("model M {} Real x; end M;", "redeclare ".repeat(n)),
+        format!("model M Real x({fin}start = 1); end M;"),
+        format!("model M extends B({}x = 1); end M;", "each ".repeat(n)),
+    ];
+    for (i, src) in inputs.iter().enumerate() {
+        let t0 = std::time::Instant::now();
+        let p = parse(src);
+        let dt = t0.elapsed();
+        assert!(dt.as_secs() < 5, "input {i}: {dt:?}");
+        drop(p);
+    }
+}

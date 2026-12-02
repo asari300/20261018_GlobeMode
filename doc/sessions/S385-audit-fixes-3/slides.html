@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S385 監査の 23 件 — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S385 監査の 23 件">
+
+<section class="slide" id="S01">
+  <span class="tag">S385 · 2026-11-26 · 公開に向けた持ち越し</span>
+  <h1>監査の 23 件を直し、次の WP を決めた</h1>
+  <p class="lead">ponytail-audit を 8 つの領域に分けて回した</p>
+  <div class="kpis">
+    <div class="kpi"><span class="n">32</span><span class="l">指摘</span></div>
+    <div class="kpi"><span class="n">23</span><span class="l">直した</span></div>
+    <div class="kpi"><span class="n">9</span><span class="l">保留（次の WP）</span></div>
+    <div class="kpi"><span class="n">0</span><span class="l">依存の追加</span></div>
+  </div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">目的</span>
+  <h1>頼まれたこと</h1>
+  <ul>
+    <li>リポジトリ全体を監査して、指摘を直す（<b>リリースはしない</b>）</li>
+    <li>mos（OpenModelica のスクリプト）での自動化を検討する</li>
+    <li>現状を調べてまとめ、今後の実装の順を決めて進める</li>
+  </ul>
+  <p>監査も修正もサブエージェント（Sonnet / high）。監査は読むだけの 8 体、修正は所有するファイルを分けた 4 体。</p>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">決定と理由</span>
+  <h1>指摘は 2 つの型に分かれた</h1>
+  <table class="compact">
+    <tr><th>型</th><th>例</th><th>直し方</th></tr>
+    <tr><td>壊れた入力で止まらない・落ちる</td><td>6 万段の <code>if</code>、菱形の継承 30 段、<code>a[1000000000, 0]</code>、<code>final</code> 10 万個</td><td>上限を置いて断る。探索は覚える</td></tr>
+    <tr><td>緑になるが検査していない</td><td><code>解説書.md</code> だけの push、<code>| tee</code> の左の失敗、<code>! cargo run</code></td><td><code>git diff -z</code>、<code>shell: bash</code>、<code>if</code></td></tr>
+  </table>
+  <p>ほかに、黙って誤る 3 件（<code>terminate</code> の後の線形化、グラフの自己ループ、結線の検査）と、UI の 2 件。</p>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">決定と理由</span>
+  <h1>直す前と後</h1>
+  <table class="compact">
+    <tr><th>入力</th><th>直す前（debug）</th><th>直したあと</th></tr>
+    <tr><td>菱形の継承 24 段の名前解決</td><td>32.9 s</td><td>2 s 未満</td></tr>
+    <tr><td>菱形の継承 20 段の flat</td><td>85 s</td><td><code>too-large</code> で断る</td></tr>
+    <tr><td><code>Inner a[1000000000, 0]</code></td><td>24 GB を確保して abort</td><td><code>too-large</code> で断る</td></tr>
+    <tr><td><code>final</code> 5 万個の構文解析</td><td>95 s</td><td>0.53 s（5 通りの合計）</td></tr>
+    <tr><td>lint: クラス 2 万 × <code>disable</code> 2 万</td><td>約 8.6 s</td><td>0.061 s</td></tr>
+    <tr><td>SSP: 部品 2000 × パラメータ 200</td><td>78.77 s</td><td>0.71 s</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">図</span>
+  <h1>進め方</h1>
+  <svg class="fig" viewBox="0 0 800 230" role="img" aria-label="監査から main までの流れ">
+    <rect class="svg-box" x="10" y="20" width="150" height="60" rx="10"/>
+    <text class="svg-text-b" x="85" y="56" text-anchor="middle">監査 8 体</text>
+    <line class="svg-line" x1="160" y1="50" x2="200" y2="50"/>
+    <rect class="svg-box-accent" x="200" y="20" width="150" height="60" rx="10"/>
+    <text class="svg-text-b" x="275" y="56" text-anchor="middle">指摘 32 件</text>
+    <line class="svg-line" x1="350" y1="50" x2="390" y2="50"/>
+    <rect class="svg-box" x="390" y="20" width="170" height="60" rx="10"/>
+    <text class="svg-text-b" x="475" y="56" text-anchor="middle">修正 4 体</text>
+    <line class="svg-line" x1="560" y1="50" x2="600" y2="50"/>
+    <rect class="svg-box" x="600" y="20" width="190" height="60" rx="10"/>
+    <text class="svg-text-b" x="695" y="56" text-anchor="middle">親が差分を確認</text>
+    <line class="svg-line" x1="275" y1="80" x2="275" y2="140"/>
+    <rect class="svg-box" x="180" y="140" width="190" height="60" rx="10"/>
+    <text class="svg-text-b" x="275" y="176" text-anchor="middle">保留 9 件 → WP</text>
+    <line class="svg-line" x1="695" y1="80" x2="695" y2="140"/>
+    <rect class="svg-box" x="600" y="140" width="190" height="60" rx="10"/>
+    <text class="svg-text-b" x="695" y="176" text-anchor="middle">全体の検査 → main</text>
+  </svg>
+  <p>修正は「先に落ちる試験を書き、直す前に落ちることを確かめる」形にそろえた。</p>
+</section>
+
+<section class="slide" id="S06">
+  <span class="tag">決定と理由</span>
+  <h1>mos での自動化（検討だけ）</h1>
+  <ul>
+    <li>いまの <code>omc-compare</code> は MSL だけ。レビューの突き合わせ（<code>dd.py</code>）は毎回作り直している</li>
+    <li>試し: <code>GlobeModeValidation</code> の 74 本を omc の <code>checkModel</code> と比べると 69 本が同じ数。違った 5 本に自前の段の誤りは<b class="ok">無い</b></li>
+    <li>次の WP: <code>omc-compare</code> に <code>--library</code>・<code>--package</code>（案 A）。そのあと <code>dd.py</code> を xtask に（案 B）</li>
+    <li><code>globe</code> が <code>.mos</code> を読む案は作らない</li>
+  </ul>
+  <p>詳しくは <a href="../../research/mos-automation-2026-11-26.md">調査</a>。今回の指摘の型（壊れた入力）は omc との突き合わせでは見つからない。</p>
+</section>
+
+<section class="slide" id="S07">
+  <span class="tag">再現手順</span>
+  <h1>再現</h1>
+  <pre><code>cargo test -p globe-mode-fmt --test format deep_block_nesting
+cargo test -p globe-mode-resolve --test resolve layered_diamond
+cargo test -p globe-mode-flat --lib layered_diamond huge_dimension
+cargo test -p globe-mode-syntax --test syntax long_prefix_runs
+python3 -I .github/scripts/test_ci_plan.py
+python3 -I .claude/hooks/test_save_session_log.py</code></pre>
+  <p>全部の一覧と数字は <a href="解説書.md">解説書</a> の 4。</p>
+</section>
+
+<section class="slide" id="S08">
+  <span class="tag">次回</span>
+  <h1>次の WP</h1>
+  <table class="compact">
+    <tr><th>WP</th><th>中身</th></tr>
+    <tr><td>A1</td><td>ウェブアプリ 8 実装の食い違い（知らない規則名、本文の上限）ほか</td></tr>
+    <tr><td>A2</td><td>出力の上限を「点数 × 列」に、FMU の展開の上限、salsa の入力、相対の <code>--library</code></td></tr>
+    <tr><td>B1</td><td><code>omc-compare</code> の <code>--library</code>・<code>--package</code></td></tr>
+    <tr><td>C</td><td><code>msl:funnel</code>・<code>msl:sim</code>・ソルバの表の取り直し</td></tr>
+  </table>
+  <p>順と完了条件は <a href="../../plan/2026-11-26-status-and-next-plan.md">プラン</a>。タグと公開はユーザーの判断。</p>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>
