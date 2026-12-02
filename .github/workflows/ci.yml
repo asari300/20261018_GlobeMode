@@ -399,7 +399,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
         with:
-          install_args: rust
+          install_args: rust cargo-deny
+      - name: cargo deny（desktop の workspace。advisory を push ごとに見る。S396）
+        run: cargo deny --manifest-path src/Rust/apps/desktop/Cargo.toml --config src/Rust/apps/desktop/deny.toml check
       - name: Tauri 2 の依存（desktop.yml と同じ）
         run: |
           sudo apt-get update
