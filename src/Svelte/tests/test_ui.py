@@ -925,6 +925,60 @@ def sim_animation(browser, origin: str, errors: list[str]) -> None:
     print("アニメーション: 実行のあと図の部品の DynamicSelect（液面の高さ・色・文字）が時刻のスライダーで変わり、本文を変えると静的な表示に戻る")
 
 
+def multibody_3d(browser, origin: str, errors: list[str]) -> None:
+    """S395: MultiBody の 3D のアニメーション。MSL の DoublePendulum を実行すると「3D」のタブが使えるようになり、three.js の canvas に Shape が 12 個
+    出る（箱 2・円柱 2・世界の軸の矢印 8。どれも描ける形なので「箱で代用」は出ない）。時刻を最初から最後へ動かすと、Shape の位置（data-pos）が変わる。
+    本文を変えると結果が外れてタブが説明に戻る。WebGL が無い環境（webgl の getContext が null）では分かる文が出て、落ちない。MSL があるときだけ。"""
+    if not (DIST / "msl/MSL.json").exists():
+        print("public/msl/MSL.json が無いので、3D の試験は飛ばす")
+        return
+    for webgl in (True, False):
+        pg = browser.new_page(reduced_motion="reduce")  # 自動で再生しない（最後の時刻を出す）
+        if not webgl:
+            pg.add_init_script("const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); };")  # WebGL だけ使えない（2D のグラフは動く）
+        pg.on("console", lambda m: m.type == "error" and "WebGL" not in m.text and errors.append(m.text))
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.goto(origin)
+        pg.get_by_role("button", name="MSL を読む").click(force=True)
+        expect(pg.locator("p[data-msl]")).to_have_attribute("data-msl", "loaded", timeout=300_000)
+        pg.get_by_label("ライブラリを検索").fill("Modelica.Mechanics.MultiBody.Examples.Elementary.DoublePendulum")
+        expect(pg.locator("#library-hits [role=option]").first).to_contain_text("DoublePendulum", timeout=30_000)
+        pg.get_by_label("ライブラリを検索").press("Enter")
+        expect(pg.locator(".docs .cls")).to_have_text("Modelica.Mechanics.MultiBody.Examples.Elementary.DoublePendulum", timeout=60_000)
+        tab = pg.locator("[data-tab-3d]")
+        expect(tab).to_be_disabled()  # 実行の前は使えない
+        pg.get_by_role("button", name="実行", exact=True).click(force=True)
+        expect(tab).to_be_enabled(timeout=280_000)
+        tab.click()
+        view = pg.locator("[data-anim3d]")
+        expect(view).to_have_attribute("data-shapes", "12", timeout=30_000)
+        if not webgl:
+            expect(pg.locator("[data-anim3d-fail]")).to_contain_text("WebGL", timeout=30_000)
+            expect(pg.get_by_role("slider", name="結果の時刻")).to_be_visible()
+            pg.close()
+            print("3D: WebGL が無い環境では分かる文が出て、落ちない")
+            continue
+        expect(view).to_have_attribute("data-ready", "true", timeout=60_000)
+        assert pg.locator("[data-anim3d] canvas").count() == 1
+        last = view.get_attribute("data-pos")
+        assert last and len(last.split(";")) == 12 and all(len(q.split(",")) == 3 for q in last.split(";")), last
+        pg.get_by_role("slider", name="結果の時刻").focus()
+        pg.keyboard.press("Home")  # キーボードで最初の時刻へ
+        expect(view).to_have_attribute("data-row", "0")
+        assert view.get_attribute("data-pos") != last, "時刻を変えると Shape の位置が変わる"
+        assert view.inner_text().startswith("12 個の形") and "箱で代用" not in view.inner_text(), view.inner_text()  # 箱・円柱・円錐だけなので代用は無い
+        # canvas が描けている（透明でない画素がある）
+        drawn = pg.evaluate("() => { const c = document.querySelector('[data-anim3d] canvas'); const u = document.createElement('canvas'); u.width = c.width; u.height = c.height; const g = u.getContext('2d'); g.drawImage(c, 0, 0); return g.getImageData(0, 0, u.width, u.height).data.some((v, i) => i % 4 === 3 && v > 0); }")
+        assert drawn, "canvas に何も描かれていない"
+        # 説明に戻って 3D に戻ると作り直される（解放して作り直しても落ちない）
+        pg.get_by_role("button", name="説明", exact=True).click()
+        expect(view).to_have_count(0)
+        tab.click()
+        expect(pg.locator("[data-anim3d]")).to_have_attribute("data-ready", "true", timeout=60_000)
+        pg.close()
+        print("3D: DoublePendulum の実行のあと 3D のタブに Shape 12 個が出て、時刻で位置が変わり、canvas に描かれる")
+
+
 def parameter_dialog(browser, origin: str, errors: list[str]) -> None:
     """S248: パラメータのダイアログ。図の部品のダブルクリックで、その部品のパラメータ（`c.k` の形）の一覧が開く。値を入れると実行の設定に乗り（実行の結果が変わる）、
     「既定に戻す」で消える。Boolean はチェック、Enumeration は選択、Integer は数の欄。Integer に小数を入れた誤り（GM-E10006）は欄の近くに出る。MSL があれば ChuaCircuit の部品 C1。"""
@@ -1871,6 +1925,7 @@ def main() -> int:
     subprocess.run(["node", str(Path(__file__).with_name("test_columns.mjs"))], check=True)
     subprocess.run(["node", "--test", str(Path(__file__).with_name("test_html_sanitize.mjs"))], check=True)  # S232: 説明パネルの HTML の白リスト
     subprocess.run(["node", str(Path(__file__).with_name("test_tauri.mjs"))], check=True)
+    subprocess.run(["node", str(Path(__file__).with_name("test_anim3d.mjs"))], check=True)  # S395: 3D の姿勢（Rust の anim3d と同じ式）
     subprocess.run(["node", str(Path(__file__).with_name("test_dynamic.mjs"))], check=True)  # S386: DynamicSelect の式の木の評価  # S196: Desktop の保存先・outDir・タブの key
     click_without_stable()
     server = serve()
@@ -3037,6 +3092,7 @@ def main() -> int:
         tree_icons(browser, origin, errors)  # S257
         diagram_view(browser, origin, errors)  # S245
         sim_animation(browser, origin, errors)  # S386
+        multibody_3d(browser, origin, errors)  # S395
         parameter_dialog(browser, origin, errors)  # S248
         linearize_view(browser, origin, errors)  # S260
         eigen_and_stages(browser, origin, errors)  # S291
