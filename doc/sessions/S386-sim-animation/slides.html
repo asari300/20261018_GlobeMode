@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S386 実行の結果のアニメーション — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S386 実行の結果のアニメーション">
+
+<section class="slide" id="S01">
+  <span class="tag">S386 · 2026-12-02 · P8</span>
+  <h1>実行の結果のアニメーション</h1>
+  <p class="lead">DynamicSelect を結果の時刻の値で描き直す。3D はプランと口の試作まで</p>
+  <div class="big">図・アイコンに<b>時刻のスライダー</b>と<b>再生</b>。依存の追加は<b>なし</b></div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">目的</span>
+  <h1>MSL の DynamicSelect</h1>
+  <table>
+    <tr><th>式の形</th><th>個数</th><th>例</th></tr>
+    <tr><td><code>if b then {色} else {色}</code></td><td>83</td><td>Boolean の入出力、StateGraph</td></tr>
+    <tr><td><code>String(x, significantDigits = d)</code></td><td>11</td><td>Show.RealValue、Tank の液面</td></tr>
+    <tr><td>四則</td><td>10</td><td>Tank の液面の extent、電池の SOC</td></tr>
+    <tr><td><code>max</code>・<code>min</code></td><td>2</td><td>Fittings の管の太さ</td></tr>
+  </table>
+  <p>MSL 4.1.0 の 106 個（26 ファイル）。規格は Modelica 3.6 の 18.6.6</p>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">決定と理由</span>
+  <h1>解析は Rust、評価は UI</h1>
+  <ul>
+    <li><code>globe-mode-fmt</code> の <code>dynamic.rs</code> が 2 番目の引数を<b>式の木</b>にする（四則・比較・if・関数 16 個）</li>
+    <li>読めない式は静的な値に落として <code>dynamicDropped</code> に数える</li>
+    <li>UI の <code>dynamic.ts</code> は木をたどって計算するだけ（式の文字列を UI で読まない）</li>
+    <li>部品の中の式は <code>部品名.変数</code> で引く。結果に無ければ静的な値</li>
+    <li>本文を変えたら静的な表示に戻す。動きを減らす設定では自動で再生しない</li>
+  </ul>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">図</span>
+  <h1>データの流れ</h1>
+  <svg class="fig" viewBox="0 0 800 200" role="img" aria-label="DynamicSelect の式の木が UI で評価される流れ">
+    <rect class="svg-box" x="10" y="70" width="170" height="60" rx="10"/>
+    <text class="svg-text-b" x="95" y="106" text-anchor="middle">注釈の字句</text>
+    <line class="svg-line" x1="180" y1="100" x2="220" y2="100"/>
+    <rect class="svg-box-accent" x="220" y="70" width="180" height="60" rx="10"/>
+    <text class="svg-text-b" x="310" y="106" text-anchor="middle">式の木（Rust）</text>
+    <line class="svg-line" x1="400" y1="100" x2="440" y2="100"/>
+    <rect class="svg-box" x="440" y="70" width="160" height="60" rx="10"/>
+    <text class="svg-text-b" x="520" y="106" text-anchor="middle">結果の行の値</text>
+    <line class="svg-line" x1="600" y1="100" x2="640" y2="100"/>
+    <rect class="svg-box" x="640" y="70" width="150" height="60" rx="10"/>
+    <text class="svg-text-b" x="715" y="106" text-anchor="middle">SVG を描き直す</text>
+  </svg>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">決定と理由</span>
+  <h1>3D（MultiBody）</h1>
+  <ul>
+    <li>DoublePendulum の結果に Shape 12 個の位置・回転・大きさ・色の列が残る</li>
+    <li><code>shapeType</code> は文字列なので結果に無い。自前の flat の束縛から引く</li>
+    <li>Rust の口 <code>globe_mode_sim::anim3d</code> を試作（wasm・UI には未接続）</li>
+    <li>描画は <b>three.js（MIT）を推薦</b>。足すかはユーザーの判断（ADR-0043）</li>
+  </ul>
+</section>
+
+<section class="slide" id="S06">
+  <span class="tag">再現手順</span>
+  <h1>試験</h1>
+  <pre><code>cargo test -p globe-mode-fmt --lib dynamic
+cargo test -p globe-mode-fmt --lib msl_dynamic_select -- --ignored --nocapture
+cargo test -p globe-mode-lsp --lib dynamic_select
+cargo test -p globe-mode-sim --lib anim3d
+node src/Svelte/tests/test_dynamic.mjs
+mise run ui:check   # test_ui.py の sim_animation</code></pre>
+</section>
+
+<section class="slide" id="S07">
+  <span class="tag">次回</span>
+  <h1>次のセッション</h1>
+  <ul>
+    <li>three.js を足すと決まれば、3D のビューを動的 import で</li>
+    <li>VS Code の側のパネルのアニメーション</li>
+    <li>部品の配列の Shape、<code>%k</code> の置き換え、補間</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

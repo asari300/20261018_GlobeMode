@@ -7,6 +7,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### UI
 
 - S388: 全 UI で明 / 暗 / OS に合わせる の切り替え。整形・lint のウェブアプリの 8 画面（axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam wisp・Astro）に右下の切り替えを足し（既定は OS に合わせる、選択は localStorage）、配色を Svelte の `theme.css` に揃えた。Leptos・Dioxus は選択を再読み込みで残す。marimo は OS に合わせる（`[tool.marimo.display] theme = "system"`）。anywidget のプロットの軸の文字はノートブックの文字色。各 UI の右下にフレームワークの名前（と分かれば版）を出す。アイコンは公式のロゴでなく自作の頭文字（[web-apps.md](doc/web-apps.md) の 2.1）。
+- S386: 実行の結果のアニメーション（[ADR-0043](doc/adr/0043-sim-animation.md)）。ブラウザ・Desktop の UI で、実行のあと図・アイコンの `DynamicSelect`（液面の高さ・色・数値の文字など）を、時刻のスライダーと再生・一時停止・速さで結果の値に合わせて描き直す。本文を変えると静的な表示に戻る。MultiBody の 3D の描画はまだ無い（描画の手段はユーザーの判断待ち。[プラン](doc/plan/2026-12-02-sim-animation.md)）。
 
 ### 文書・設計
 

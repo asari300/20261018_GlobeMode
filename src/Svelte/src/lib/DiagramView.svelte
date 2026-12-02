@@ -8,7 +8,7 @@
   import { diagramNodes, viewBoxOf } from "./shape-svg";
   import SvgTree from "./SvgTree.svelte";
 
-  let { diagram, onJump, onParams, onMove, onConnect, onAdd, onDelete, onWaypoint, onAddWaypoint }: { diagram: Diagram | null; onJump?: (line: number) => void; onParams?: (part: string) => void; onMove?: (part: string, dx: number, dy: number) => Promise<boolean>; onConnect?: (from: string, to: string, points: [number, number][]) => Promise<boolean>; onAdd?: (type: string, x: number, y: number) => Promise<boolean>; onDelete?: (what: { part: string } | { from: string; to: string }) => Promise<boolean>; onWaypoint?: (from: string, to: string, index: number, dx: number, dy: number) => Promise<boolean>; onAddWaypoint?: (from: string, to: string, index: number, x: number, y: number, ends: [[number, number], [number, number]]) => Promise<boolean> } = $props();
+  let { diagram, frame = null, onJump, onParams, onMove, onConnect, onAdd, onDelete, onWaypoint, onAddWaypoint }: { diagram: Diagram | null; frame?: Diagram | null; onJump?: (line: number) => void; onParams?: (part: string) => void; onMove?: (part: string, dx: number, dy: number) => Promise<boolean>; onConnect?: (from: string, to: string, points: [number, number][]) => Promise<boolean>; onAdd?: (type: string, x: number, y: number) => Promise<boolean>; onDelete?: (what: { part: string } | { from: string; to: string }) => Promise<boolean>; onWaypoint?: (from: string, to: string, index: number, dx: number, dy: number) => Promise<boolean>; onAddWaypoint?: (from: string, to: string, index: number, x: number, y: number, ends: [[number, number], [number, number]]) => Promise<boolean> } = $props();
   let svg = $state<SVGSVGElement>();
 
   const empty = $derived(!diagram || !(diagram.parts.length || diagram.connections.length || diagram.shapes.length));
@@ -107,7 +107,7 @@
   {#if diagram && !empty}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <svg bind:this={svg} viewBox={viewBoxOf(diagram.extent)} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`${diagram.class} の図`} onpointerdown={dnd.down} onpointermove={dnd.move} onpointerup={dnd.up} onpointercancel={dnd.up} ondragover={over} ondrop={drop} onclick={jump} onfocusin={pick} ondblclick={params} oncontextmenu={params} onkeydown={key}>
-      <SvgTree nodes={diagramNodes(diagram)} />
+      <SvgTree nodes={diagramNodes(frame ?? diagram)} /> <!-- S386: 実行のあとは結果の時刻で描き直した図（frame） -->
       {#if onWaypoint}
         {#each handles as h (`${h.key}:${h.index}:${h.p}`)}
           <rect class="wp" data-wp={h.key} data-index={h.index} x={h.p[0] - half} y={-h.p[1] - half} width={half * 2} height={half * 2} role="presentation"><title>途中の点 {h.index}（ドラッグで動かす）</title></rect>

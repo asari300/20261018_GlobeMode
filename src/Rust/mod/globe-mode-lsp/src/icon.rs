@@ -31,5 +31,68 @@ pub(crate) fn shape(s: &globe_mode_fmt::Shape) -> Value {
         "kind": s.kind, "origin": s.origin, "rotation": s.rotation, "extent": s.extent, "points": s.points,
         "line": s.line, "fill": s.fill, "thickness": s.thickness, "dash": s.dash, "radius": s.radius,
         "text": s.text, "fontSize": s.font_size, "align": s.align, "arrows": s.arrows, "arrowSize": s.arrow_size,
+        "hidden": s.hidden, "dynamicDropped": s.dynamic_dropped,
+        "dynamic": s.dynamic.iter().map(|(k, e)| (k.to_string(), expr(e))).collect::<serde_json::Map<_, _>>(),
     })
+}
+
+/// S386: `DynamicSelect` の式の木を JSON に。数・真偽はそのまま、ほかは先頭が種類の配列
+/// （`["var", 名前]`・`["str", 文字]`・`["array", …]`・`[演算子, …]`・`["if", 条件, 値, …, else]`・`["call", 名前, [引数], {名前つき}]`）。
+/// 評価は UI（`src/Svelte/src/lib/dynamic.ts`）
+pub(crate) fn expr(e: &globe_mode_fmt::Expr) -> Value {
+    use globe_mode_fmt::Expr as E;
+    let list = |head: &str, v: &[E]| {
+        let mut a = vec![json!(head)];
+        a.extend(v.iter().map(expr));
+        Value::Array(a)
+    };
+    match e {
+        E::Num(n) => json!(n),
+        E::Bool(b) => json!(b),
+        E::Str(s) => json!(["str", s]),
+        E::Var(n) => json!(["var", n]),
+        E::Array(v) => list("array", v),
+        E::Op(op, v) => list(op, v),
+        E::If(v) => list("if", v),
+        E::Call(f, pos, named) => json!([
+            "call",
+            f,
+            pos.iter().map(expr).collect::<Vec<_>>(),
+            named
+                .iter()
+                .map(|(k, v)| (k.clone(), expr(v)))
+                .collect::<serde_json::Map<_, _>>()
+        ]),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dynamic_select_is_sent_as_a_tree() {
+        let src = "model T\n Real level;\n annotation(Icon(graphics = {Rectangle(extent = {{0, 0}, {1, 1}}, fillColor = DynamicSelect({0, 0, 0}, if level > 1 then {1, 2, 3} else {0, 0, 0}), fillPattern = FillPattern.Solid), Text(extent = {{0, 0}, {1, 1}}, textString = DynamicSelect(\"0\", String(level, significantDigits = 2)))}));\nend T;\n";
+        let v = icon("", Some((src, 2, 1)), &|_| None);
+        assert_eq!(
+            v["shapes"][0]["dynamic"]["fill"],
+            json!([
+                "if",
+                [">", ["var", "level"], 1.0],
+                ["array", 1.0, 2.0, 3.0],
+                ["array", 0.0, 0.0, 0.0]
+            ])
+        );
+        assert_eq!(
+            v["shapes"][1]["dynamic"]["text"],
+            json!(["call", "String", [["var", "level"]], {"significantDigits": 2.0}])
+        );
+        assert_eq!(
+            (
+                v["shapes"][0]["hidden"].clone(),
+                v["shapes"][0]["dynamicDropped"].clone()
+            ),
+            (json!(false), json!(0))
+        );
+    }
 }

@@ -3,12 +3,23 @@
   import type { Diagram, Documentation, Icon } from "./backend";
   import DiagramView from "./DiagramView.svelte";
   import IconView from "./IconView.svelte";
+  import SimAnimation from "./SimAnimation.svelte";
+  import { animateDiagram, animateIcon, hasDynamic, lookupRows } from "./dynamic";
   import { sanitize, type Safe } from "./html-sanitize";
+  import type { Columns } from "./plot/csv";
 
-  let { doc, icon = null, diagram = null, onJump, onParams, onMove, onConnect, onAdd, onDelete, onWaypoint, onAddWaypoint }: { doc: Documentation | null; icon?: Icon | null; diagram?: Diagram | null; onJump?: (line: number) => void; onParams?: (part: string) => void; onMove?: (part: string, dx: number, dy: number) => Promise<boolean>; onConnect?: (from: string, to: string, points: [number, number][]) => Promise<boolean>; onAdd?: (type: string, x: number, y: number) => Promise<boolean>; onDelete?: (what: { part: string } | { from: string; to: string }) => Promise<boolean>; onWaypoint?: (from: string, to: string, index: number, dx: number, dy: number) => Promise<boolean>; onAddWaypoint?: (from: string, to: string, index: number, x: number, y: number, ends: [[number, number], [number, number]]) => Promise<boolean> } = $props();
+  let { doc, icon = null, diagram = null, anim = null, onJump, onParams, onMove, onConnect, onAdd, onDelete, onWaypoint, onAddWaypoint }: { doc: Documentation | null; icon?: Icon | null; diagram?: Diagram | null; anim?: { model: string; columns: Columns } | null; onJump?: (line: number) => void; onParams?: (part: string) => void; onMove?: (part: string, dx: number, dy: number) => Promise<boolean>; onConnect?: (from: string, to: string, points: [number, number][]) => Promise<boolean>; onAdd?: (type: string, x: number, y: number) => Promise<boolean>; onDelete?: (what: { part: string } | { from: string; to: string }) => Promise<boolean>; onWaypoint?: (from: string, to: string, index: number, dx: number, dy: number) => Promise<boolean>; onAddWaypoint?: (from: string, to: string, index: number, x: number, y: number, ends: [[number, number], [number, number]]) => Promise<boolean> } = $props();
   let tab = $state<"docs" | "diagram">("docs"); // S245: 説明と図のタブ
   const info = $derived(doc ? sanitize(doc.info) : []);
   const revisions = $derived(doc ? sanitize(doc.revisions) : []);
+  // S386: 実行のあと、実行したモデルの図・アイコンに DynamicSelect があれば、選んだ時刻の結果で描き直す（anim は本文を変えると親が null にする）
+  let row = $state(0);
+  const rows = $derived(anim ? lookupRows(anim.columns.names, anim.columns.data) : null);
+  const animDiagram = $derived(rows && diagram?.class === anim!.model && hasDynamic([...diagram.shapes, ...diagram.parts.flatMap((p) => p.shapes)]));
+  const animIcon = $derived(rows && icon?.class === anim!.model && hasDynamic(icon.shapes));
+  const showAnim = $derived(tab === "diagram" ? animDiagram : animIcon);
+  const diagramFrame = $derived(animDiagram ? animateDiagram(diagram!, rows!(row)) : null);
+  const iconFrame = $derived(animIcon ? animateIcon(icon!, rows!(row)) : null);
 </script>
 
 {#snippet nodes(list: Safe[])}
@@ -25,10 +36,11 @@
     <button aria-pressed={tab === "docs"} onclick={() => (tab = "docs")}>説明</button>
     <button aria-pressed={tab === "diagram"} data-tab-diagram onclick={() => (tab = "diagram")}>図</button>
   </div>
+  {#if showAnim && anim}{#key anim}<SimAnimation time={anim.columns.data[0]} bind:row />{/key}{/if}
   {#if tab === "diagram"}
-  <DiagramView {diagram} {onJump} {onParams} {onMove} {onConnect} {onAdd} {onDelete} {onWaypoint} {onAddWaypoint} />
+  <DiagramView {diagram} frame={diagramFrame} {onJump} {onParams} {onMove} {onConnect} {onAdd} {onDelete} {onWaypoint} {onAddWaypoint} />
   {:else}
-  <IconView {icon} />
+  <IconView {icon} frame={iconFrame} />
   {#if doc}<p class="cls"><code>{doc.class}</code></p>{/if}
   {#if info.length}
     <div class="body" data-docs-info>{@render nodes(info)}</div>

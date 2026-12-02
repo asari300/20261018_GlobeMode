@@ -76,7 +76,10 @@ export function shapeNode(s: IconShape): SvgNode {
 }
 
 /** アイコンの図形を描く順に並べたもの（`<svg viewBox={viewBoxOf(icon.extent)}>` の子） */
-export const iconNodes = (icon: Icon): SvgNode[] => icon.shapes.map(shapeNode);
+export const iconNodes = (icon: Icon): SvgNode[] => icon.shapes.filter(shown).map(shapeNode);
+
+/** S386: 静的には見えない図形（`visible = DynamicSelect(false, …)`）は描かない。結果で見えるときは dynamic.ts が hidden を外す */
+const shown = (s: IconShape) => !s.hidden;
 
 // Modelica の行列（y 上向き）を、y を反転した SVG の座標へ（F M F）
 const matrix = (m: number[]) => `matrix(${m[0]} ${-m[1]} ${-m[2]} ${m[3]} ${m[4]} ${-m[5]})`;
@@ -98,7 +101,7 @@ export function diagramNodes(d: Diagram): SvgNode[] {
         // 線だけのアイコンでも、枠の中を押せるように（S248。rect にすると Icon の rect と数え違うので path）
         { tag: "path", attrs: { d: `M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}z`, fill: "#fff", "fill-opacity": 0, stroke: "none" } },
         p.shapes.length
-          ? { tag: "g", attrs: { transform: matrix(p.transform) }, children: p.shapes.map(shapeNode) }
+          ? { tag: "g", attrs: { transform: matrix(p.transform) }, children: p.shapes.filter(shown).map(shapeNode) }
           : { tag: "rect", attrs: { x: b.x, y: b.y, width: b.w, height: b.h, fill: "none", stroke: "#888", "stroke-dasharray": "4 3", "vector-effect": VE } },
         { tag: "text", attrs: { x: b.x + b.w / 2, y: b.y + b.h + size, "text-anchor": "middle", "font-size": size, fill: "#333" }, text: p.name },
         // S261: コネクタのヒット領域（結線の端。透明で、ホバーで色が付くのは DiagramView の CSS）。data-x・data-y は図の座標（y 上向き）
@@ -111,7 +114,7 @@ export function diagramNodes(d: Diagram): SvgNode[] {
     };
   });
   return [
-    ...d.shapes.map(shapeNode),
+    ...d.shapes.filter(shown).map(shapeNode),
     ...d.connections.map((c): SvgNode => ({ tag: "g", attrs: { "data-conn": `${c.from} ${c.to}` }, children: [shapeNode(c.line)] })),
     // S281: 結線を選ぶ当たり判定（線の近く 5 px。透明の太い線。`[data-conn]` の外に置き、図形の数を変えない）。Tab で選べる
     ...d.connections.filter((c) => c.line.points.length >= 2).map((c): SvgNode => ({

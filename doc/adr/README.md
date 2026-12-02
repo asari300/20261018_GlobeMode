@@ -43,6 +43,7 @@
 | [0040](0040-multi-solver-compare.md) | 複数のソルバで 1 つのモデルを回して比べる。検査とコンパイルは 1 回、並列は同じコンパイル結果を共有するスレッド（最大 4 本。wasm は逐次）、比較は MSL の参照結果と同じ矩形の管（閾値 10^-n）。最大次数 `SimSettings.max_order` は cvode・ida だけが使い、持たないソルバは情報 GM-I10005 で注記する（S322） | Accepted |
 | [0041](0041-auto-remaining-budget.md) | `auto` の回し直しには予算の残りを渡し、残りが無ければ回し直さず時間切れで返す（ADR-0028 (c) を改める）。放置した型付きの道のスレッドもトークンを見る（#6・#46） | Accepted |
 | [0042](0042-review-ui-astro-islands.md) | UI の見た目の案のレビュー画面は、Svelte の島を持つ Astro の静的サイト（`src/Astro/review`）。iframe は sandbox の `allow-scripts` だけ、Markdown の読み書きは島から切り離した純粋な関数、CI は別のジョブ `review` | Accepted |
+| [0043](0043-sim-animation.md) | 実行の結果のアニメーション。`DynamicSelect` の 2 番目の式は Rust（`globe-mode-fmt`）が小さな式の木にし、UI が結果の時刻の値で評価する（読めない式は静的な値に落として数える）。実行したモデルの図・アイコンだけ、本文を変えたら静的に戻す。3D（MultiBody）は three.js を推薦（足すかはユーザーの判断。S386） | Accepted（3D の描画は Proposed） |
 
 0027 は欠番（git の履歴にも無い）。
 
