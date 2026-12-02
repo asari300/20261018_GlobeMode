@@ -4,14 +4,14 @@
   import { iconNodes, viewBoxOf } from "./shape-svg";
   import SvgTree from "./SvgTree.svelte";
 
-  let { icon }: { icon: Icon | null } = $props();
+  let { icon, frame = null }: { icon: Icon | null; frame?: Icon | null } = $props(); // S386: frame は結果の時刻で描き直したアイコン
 </script>
 
 <!-- 暗でも見えるよう、地は常に明るい（Modelica の色は白地を前提にしている） -->
 <div class="icon" data-icon={icon?.class ?? ""}>
   {#if icon && icon.shapes.length}
     <svg viewBox={viewBoxOf(icon.extent)} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`${icon.class} のアイコン`}>
-      <SvgTree nodes={iconNodes(icon)} />
+      <SvgTree nodes={iconNodes(frame ?? icon)} />
     </svg>
   {:else}
     <p class="none" data-icon-empty>アイコンが無い</p>

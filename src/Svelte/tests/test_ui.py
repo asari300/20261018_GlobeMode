@@ -875,6 +875,56 @@ def diagram_view(browser, origin: str, errors: list[str]) -> None:
     print("図: MSL の ChuaCircuit は部品 7・connect 9")
 
 
+def sim_animation(browser, origin: str, errors: list[str]) -> None:
+    """S386: 実行のあと、図の部品の DynamicSelect を結果の時刻で描き直す。der(level) = 1（0〜1 s）なので、
+    最後の時刻は液面の四角の高さ 200・塗りが赤、最初の時刻は高さ 0・青。本文を変えると操作が消えて静的な表示に戻る。"""
+    body = (
+        'model Level "l"\n  Real level(start = 0, fixed = true);\nequation\n  der(level) = 1;\n'
+        '  annotation(Icon(graphics = {Rectangle(extent = DynamicSelect({{-100, -100}, {100, 0}}, {{-100, -100}, {100, -100 + 200 * level}}), '
+        'fillColor = DynamicSelect({0, 0, 255}, if level > 0.5 then {255, 0, 0} else {0, 0, 255}), fillPattern = FillPattern.Solid), '
+        'Text(extent = {{-100, 110}, {100, 150}}, textString = DynamicSelect("0.0", String(level, significantDigits = 2)))}));\nend Level;\n'
+        'model Tanks "t"\n  Level a annotation(Placement(transformation(extent = {{-60, -10}, {-40, 10}})));\nend Tanks;\n'
+    )
+    pg = browser.new_page(reduced_motion="reduce")  # 自動で再生しない（最後の時刻を出す）
+    open_text_model(pg, origin, errors, "Tanks.mo", body, "Tanks")
+    pg.locator(".cm-content").focus()
+    pg.keyboard.press("Control+End")
+    pg.keyboard.press("ArrowUp")
+    pg.keyboard.press("ArrowUp")
+    expect(pg.locator(".docs .cls")).to_have_text("Tanks", timeout=60_000)
+    pg.locator("[data-tab-diagram]").click()
+    rect = pg.locator("[data-diagram] g[data-part='a'] > g rect")
+    expect(rect).to_have_attribute("height", "100", timeout=30_000)  # 実行の前は静的な値
+    expect(pg.locator("[data-anim]")).to_have_count(0)
+    pg.get_by_role("button", name="実行", exact=True).click(force=True)
+    slider = pg.get_by_role("slider", name="結果の時刻")
+    expect(slider).to_be_visible(timeout=120_000)
+    expect(pg.get_by_role("button", name="再生")).to_have_attribute("aria-pressed", "false")  # reduced motion では止まったまま
+    expect(rect).not_to_have_attribute("height", "100")
+    assert abs(float(rect.get_attribute("height")) - 200) < 1e-6, rect.get_attribute("height")  # 最後の時刻（level = 1）
+    expect(rect).to_have_attribute("fill", "rgb(255,0,0)")
+    expect(pg.locator("[data-diagram] g[data-part='a'] text", has_text="1")).to_have_count(1)
+    slider.focus()
+    pg.keyboard.press("Home")  # キーボードで最初の時刻へ
+    expect(pg.locator("[data-anim-t]")).to_have_text("t = 0.000")
+    expect(rect).to_have_attribute("height", "0")
+    expect(rect).to_have_attribute("fill", "rgb(0,0,255)")
+    pg.get_by_role("button", name="再生").click()  # 再生すると時刻が進む
+    expect(rect).not_to_have_attribute("height", "0", timeout=10_000)
+    pg.get_by_role("button", name="一時停止").click()
+    # 本文を変えると静的な表示に戻る
+    pg.locator(".cm-content").focus()
+    pg.keyboard.press("Control+End")
+    pg.keyboard.press("ArrowUp")
+    pg.keyboard.press("ArrowUp")
+    pg.keyboard.press("End")
+    pg.keyboard.type(" ")
+    expect(pg.locator("[data-anim]")).to_have_count(0)
+    expect(rect).to_have_attribute("height", "100", timeout=30_000)
+    pg.close()
+    print("アニメーション: 実行のあと図の部品の DynamicSelect（液面の高さ・色・文字）が時刻のスライダーで変わり、本文を変えると静的な表示に戻る")
+
+
 def parameter_dialog(browser, origin: str, errors: list[str]) -> None:
     """S248: パラメータのダイアログ。図の部品のダブルクリックで、その部品のパラメータ（`c.k` の形）の一覧が開く。値を入れると実行の設定に乗り（実行の結果が変わる）、
     「既定に戻す」で消える。Boolean はチェック、Enumeration は選択、Integer は数の欄。Integer に小数を入れた誤り（GM-E10006）は欄の近くに出る。MSL があれば ChuaCircuit の部品 C1。"""
@@ -1820,7 +1870,8 @@ def main() -> int:
     # 列の道の NaN / Inf は null になる（uPlot の欠損。S065）
     subprocess.run(["node", str(Path(__file__).with_name("test_columns.mjs"))], check=True)
     subprocess.run(["node", "--test", str(Path(__file__).with_name("test_html_sanitize.mjs"))], check=True)  # S232: 説明パネルの HTML の白リスト
-    subprocess.run(["node", str(Path(__file__).with_name("test_tauri.mjs"))], check=True)  # S196: Desktop の保存先・outDir・タブの key
+    subprocess.run(["node", str(Path(__file__).with_name("test_tauri.mjs"))], check=True)
+    subprocess.run(["node", str(Path(__file__).with_name("test_dynamic.mjs"))], check=True)  # S386: DynamicSelect の式の木の評価  # S196: Desktop の保存先・outDir・タブの key
     click_without_stable()
     server = serve()
     errors: list[str] = []
@@ -2985,6 +3036,7 @@ def main() -> int:
         icon_view(browser, origin, errors)  # S244
         tree_icons(browser, origin, errors)  # S257
         diagram_view(browser, origin, errors)  # S245
+        sim_animation(browser, origin, errors)  # S386
         parameter_dialog(browser, origin, errors)  # S248
         linearize_view(browser, origin, errors)  # S260
         eigen_and_stages(browser, origin, errors)  # S291

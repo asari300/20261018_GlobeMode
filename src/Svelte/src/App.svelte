@@ -103,6 +103,7 @@
   const WELCOME = "globe-mode.welcome", smokeMode = import.meta.env.VITE_GM_SMOKE === "1" || new URLSearchParams(location.search).has("smoke");
   let welcome = $state(false); // S179: 起動直後の案内（保存したタブが無い初回だけ。閉じたことは localStorage）
   const closeWelcome = () => { welcome = false; store(WELCOME, 1); view.focus(); };
+  let animOf = $state.raw<{ model: string; columns: Columns; rev: number } | null>(null); // S386: アニメーションに使う実行の結果
   let rev = $state(0); // 本文か保存済みの本文が変わった合図（タブの未保存の印がこれを読む。view は $state でない）
   let own = $state(true);
   let saved = $state(""); // 保存した先（Desktop はパス、ブラウザは名前）
@@ -544,6 +545,7 @@
       canForce = r.can_force ? m : null;
       forced = force;
       columns = c.points > 0 ? c : null;
+      animOf = columns && { model: m, columns, rev }; // S386: 図・アイコンの DynamicSelect のアニメーション（本文を変える・別の結果になると止まる）
       // S157: 止めた実行はそこまでの列を出し、止めた旨を残す（wasm は SharedArrayBuffer のフラグ、Desktop は $/cancelRequest。どちらも GM-I11004 の普通の応答）
       const stopped = r.diagnostics.find((d) => d.code === "GM-I11004");
       if (stopped) { runState = "cancelled"; runNote = `止めた（${c.points > 0 ? `${stopped.message}、そこまでの ${c.points} 点を表示` : "結果は出ない"}）`; }
@@ -1132,7 +1134,7 @@
   <div class="work">
     {#if msl === "loaded"}<aside class="library"><LibraryTree {backend} onOpen={openLibrary} onAdd={diagram ? addToCenter : undefined} /></aside>{/if}
     <div class="editor" id="editor" hidden={isResults} bind:this={host}></div>
-    <DocsPanel doc={docs} {icon} {diagram} {onMove} {onConnect} {onAdd} {onDelete} {onWaypoint} {onAddWaypoint} onParams={(part) => (openParams = { part })} onJump={(line) => moveTo(view.state.doc.line(line + 1).from, view.state.doc.line(line + 1).from)} />
+    <DocsPanel doc={docs} {icon} {diagram} anim={animOf && animOf.rev === rev && animOf.columns === columns ? animOf : null} {onMove} {onConnect} {onAdd} {onDelete} {onWaypoint} {onAddWaypoint} onParams={(part) => (openParams = { part })} onJump={(line) => moveTo(view.state.doc.line(line + 1).from, view.state.doc.line(line + 1).from)} />
   </div>
   <p class="hint" id="editor-help">{EDITOR_HELP}</p>
   {#if saved}<p class="note" role="status" data-saved>{saved}</p>{/if}

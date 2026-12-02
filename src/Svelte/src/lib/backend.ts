@@ -1,3 +1,4 @@
+import type { DynExpr } from "./dynamic";
 import type { Columns } from "./plot/csv";
 import type { ResultColumns } from "./results";
 import type { CheckResponse, GraphJson, BltReport, StagesReport, SimulateRequest, SimulateResponse, SimulateManyRequest, SimulateManyResponse, SolverEntry, ModelParameter, TunableParameter, Linearization } from "./protocol";
@@ -159,6 +160,12 @@ export interface IconShape {
   align: "left" | "center" | "right";
   arrows: ["none" | "open" | "filled" | "half", "none" | "open" | "filled" | "half"];
   arrowSize: number;
+  /** S386: `DynamicSelect` の動的な式（属性の名前 → 式の木。評価は dynamic.ts）。古い Backend には無い */
+  dynamic?: Partial<Record<"extent" | "points" | "origin" | "rotation" | "fill" | "line" | "text" | "visible", DynExpr>>;
+  /** S386: 静的には見えない（動的な visible があるときだけ来る） */
+  hidden?: boolean;
+  /** S386: 動的な式を読めず静的な値に落とした数 */
+  dynamicDropped?: number;
 }
 
 /** `Backend.diagram` の結果（S245）。座標は Modelica のまま（y は上向き）。 */
