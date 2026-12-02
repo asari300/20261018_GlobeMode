@@ -28,7 +28,14 @@
 
 ## 検証
 
-（締めで書く）
+- `mise run check`: 通った（fmt・clippy・test・deny・`uv sync --locked`）。1 回目は LSP の試験が debug の 2 MB のスレッドで `stack overflow`（上限 2000 の 900 段の JSON 化）で落ち、上限を 500 にして 2 回目で通った。共有 target が古い crate を使う誤りも 1 回あった（`touch -c` で直した）。
+- `cargo test -p globe-mode-db`: 通った（新しい試験を含む lib 8 本）。`cargo test -p globe-mode-lsp --test cross_file`: 6 本通った。
+- MSL の `msl_dynamic_select_coverage`: 106 個中 106 個が式の木（上限 200・500 の両方で）。
+- `wasm:node`: 通った。`wasm:compare`: 466 / 480 件一致、既知の差 13 件、一致しないのは `Pendulum`/`dopri853` の 1 件（線形メモリ 6 MiB。既知）。
+- `mise run ui:check`（svelte-check・build・`test_ui.py` の `sim_animation` を含む全部・`test_graph.py`）: 通った（EXIT 0）。
+- `test_dynamic.mjs`: 通った。旧 `dynamic.ts` では `RangeError: toFixed() digits ...` で落ちることを確かめた。
+- #170: 旧の `word_before` に新しい試験を当てて `is not a char boundary` の panic で落ちることを確かめた。
+- `check_docs.py`: S392 のデッキ OK、相対リンク 6178 件中の切れ 0 件。`render_slides.py` は S392 のデッキだけ（3 画面幅 × 5 枚、問題 0 件）。全デッキは遅く（他の担当と並行）途中でやめた。
 
 ## 残したこと
 
