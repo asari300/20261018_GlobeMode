@@ -27,11 +27,11 @@ RUSTSEC-2026-0592（`url` 2.5.8 以下）を、S388 が上げた Leptos・Dioxus
 
 ## 検証
 
-- `cargo deny` Desktop（全部）: advisories・bans・licenses・sources ok。Leptos・Dioxus: advisories ok。web-axum: ok。web-actix・web-loco・web-rocket（ルートの deny.toml を当てた）: 上の残した分。web-rocket は cookie を上げたあと再確認していない【未確認】。
+- `cargo deny` Desktop（全部）: advisories・bans・licenses・sources ok。Leptos・Dioxus: advisories ok。web-axum: ok。web-actix・web-loco・web-rocket（ルートの deny.toml を当てた）: 上の残した分。web-rocket は cookie を上げたあとの再確認で advisories ok。
 - `cargo test --locked`: web-actix（5）・web-rocket（8）・web-loco（6）通過。Desktop は手元に WebKitGTK が無いので CI の `desktop` ジョブと `desktop.yml` で確かめる。
 - ルートの workspace: Rust のコードも Cargo.lock も変えていないので、`mise run check` の全体は回さず `cargo deny check`（advisories・bans・licenses・sources ok）と `uv sync --locked`（通過）だけ回した。
 - `check_docs.py`: スライド全件 OK、リンク 6205 件中の切れ 0 件。`render_slides.py`: S396 のデッキ 1 件・問題 0 件（`mise run docs:check` は全 387 件の描画が 30 分以上かかったので止め、S396 だけ描画）。
-- `desktop.yml`（feature ブランチ、run 46935651237）: ubuntu（.deb）・macOS（.dmg）・ui は成功。Windows（.msi）は RESULT_WINDOWS を参照。
+- `desktop.yml`（feature ブランチ、run 46935651237）: ubuntu（.deb、deny・fmt・clippy・試験を含む）・Windows（.msi）・macOS（.dmg）・ui の 4 ジョブすべて成功。bundle は作れた。
 - セッション記録は、サブエージェントの記録が呼び出し元の記録に含まれるので、コピーしていない。
 
 ## 残したこと
