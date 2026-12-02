@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S390 marimo の明・暗を利用者に任せる — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S390 marimo の明・暗を利用者に任せる">
+
+<section class="slide" id="S01">
+  <span class="tag">S390 · 2026-12-02 · UI</span>
+  <h1>marimo の明・暗を利用者に任せる</h1>
+  <p class="lead">S388 の <code>theme = "system"</code> を <code>pyproject.toml</code> から外した</p>
+  <div class="big">プロジェクトの設定は利用者の設定に<b>勝つ</b>ので、設定画面の選択が効かなかった</div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">決定と理由</span>
+  <h1>設定の強さ（marimo 0.25.1）</h1>
+  <table>
+    <tr><th>弱い → 強い</th><th>theme</th></tr>
+    <tr><td>利用者の設定（設定画面の書き先）</td><td>効く</td></tr>
+    <tr><td>pyproject.toml</td><td>利用者に勝つ</td></tr>
+    <tr><td>ノートブックの PEP 723</td><td>pyproject に勝つ</td></tr>
+    <tr><td>環境変数</td><td>theme の対応なし</td></tr>
+    <tr><td>CLI の <code>--config</code></td><td>最強（文書）</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">決定と理由</span>
+  <h1>既定を置いて利用者が変える層は無い</h1>
+  <ul>
+    <li>満たす手段が無いので、<code>pyproject.toml</code> の設定を外した</li>
+    <li>選んでいなければ marimo の既定の <b>light</b>（OS には合わせない）</li>
+    <li>OS に合わせたい人は設定画面で System を選ぶ</li>
+    <li>右下の表示は <code>currentColor</code> なので明・暗に従う</li>
+  </ul>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">再現手順</span>
+  <h1>確かめ方</h1>
+  <ul>
+    <li><code>test_pyproject_does_not_override_user_theme</code>: <code>[tool.marimo.display]</code> に theme が無い</li>
+    <li>出典: marimo の設定の文書と <code>_config/manager.py</code>（<a href="解説書.md">解説書</a>）</li>
+  </ul>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">次回</span>
+  <h1>持ち越し</h1>
+  <ul>
+    <li>既定を OS に合わせたいなら、利用者の設定を配る案内を README に足す</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

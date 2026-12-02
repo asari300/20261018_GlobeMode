@@ -44,3 +44,12 @@ def test_slow_globe_times_out(monkeypatch, tmp_path):
     monkeypatch.setenv("GLOBE_TIMEOUT_MS", "200")
     with pytest.raises(RuntimeError, match="時間内"):
         format_text("model A end A;")
+
+
+def test_pyproject_does_not_override_user_theme():
+    # S390: pyproject.toml の [tool.marimo.display] theme は利用者の設定（設定画面の明・暗）より強い。書かない
+    import tomllib
+
+    root = Path(__file__).parents[3] / "pyproject.toml"
+    marimo = tomllib.loads(root.read_text(encoding="utf-8")).get("tool", {}).get("marimo", {})
+    assert "theme" not in marimo.get("display", {})

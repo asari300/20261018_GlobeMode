@@ -42,6 +42,6 @@ features = ["pyo3/abi3-py312"]
 [tool.pytest.ini_options]
 testpaths = ["src/Python/tests"]
 
-# S388: marimo の画面の明・暗を OS に合わせる（marimo の既定は light）。全ノートブックに効く
-[tool.marimo.display]
-theme = "system"
+# S390: marimo の [tool.marimo.display] theme はここに書かない。pyproject.toml の設定は利用者の設定より強く
+# （利用者の設定 < pyproject < ノートブックの PEP 723 < 環境変数 < CLI）、設定画面の明・暗が効かなくなる。
+# 既定は marimo の light。OS に合わせたい利用者は、設定画面で System を選ぶ（~/.config/marimo/marimo.toml に書かれる）
