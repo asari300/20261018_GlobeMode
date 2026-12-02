@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { Variant } from '../lib/manifest.ts';
+  import { label, type Variant } from '../lib/manifest.ts';
   import { init, setVariantTheme, store } from '../lib/store.svelte.ts';
 
   let { variants, base, pageBase }: { variants: Variant[]; base: string; pageBase: string } = $props(); // base: /variants/
@@ -36,7 +36,7 @@
   {#each ids as _, i (i)}
     <section>
       <div class="head">
-        <select aria-label={`${i + 1} 番目の案`} bind:value={ids[i]}>{#each variants as v}<option value={v.id}>{v.id} {v.title}</option>{/each}</select>
+        <select aria-label={`${i + 1} 番目の案`} bind:value={ids[i]}>{#each variants as v}<option value={v.id}>{label(v)}</option>{/each}</select>
         <a href={`${pageBase}${ids[i]}/`}>採点へ</a>
       </div>
       {#if theme0}

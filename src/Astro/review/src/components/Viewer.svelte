@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { Axis, Variant } from '../lib/manifest.ts';
+  import { label, type Axis, type Variant } from '../lib/manifest.ts';
   import { MAX_SCORE, total } from '../lib/scoring.ts';
   import { init, setMemo, setScore, setVariantTheme, store } from '../lib/store.svelte.ts';
   import ScorePad from './ScorePad.svelte';
@@ -36,7 +36,7 @@
 
 <div class="top">
   <a href={home}>← 一覧</a>
-  <h1>{variant.id} {variant.title}</h1>
+  <h1>{label(variant)}</h1>
   <span class="muted">{layoutName} / {styleName} / {variant.tools.join('・')}</span>
 </div>
 

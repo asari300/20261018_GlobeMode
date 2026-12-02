@@ -5,6 +5,9 @@ export type Style = { id: string; name: string };
 export type Variant = { id: string; layout: string; style: string; file: string; title: string; tools: string[] };
 export type Manifest = { axes: Axis[]; layouts: Layout[]; styles: Style[]; variants: Variant[] };
 
+// S387 の title は「V001 …」と id から始まる。重ねて出さない
+export const label = (v: Pick<Variant, 'id' | 'title'>) => (v.title.startsWith(v.id) ? v.title : `${v.id} ${v.title}`);
+
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 

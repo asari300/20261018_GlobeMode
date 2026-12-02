@@ -1260,7 +1260,8 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
 ### S389（UI の見た目のレビュー、2026-12-02）で済んだこと
 
 - **見た目の案と各 UI を 1 画面で見比べて採点する `src/Astro/review` を作った**（[解説書](sessions/S389-astro-review/解説書.md)、[ADR-0042](adr/0042-review-ui-astro-islands.md)）。Astro の静的サイトで、島は Svelte だけ。一覧（`client:visible` のサムネイル、絞り込み・並べ替え）、1 案（明暗・幅 3 種・←→・数字キー）、見比べ（2〜4 案）、2 段の採点、集計、各アプリ。採点は localStorage と `scoring.md`・JSON の往復。見本の 6 案（`tests/fixtures`）で Node の試験 7 本と Playwright 1 本が通る。CI はジョブ `review`、`ci_plan.py` の出力 `review`（ASTRO_FILES は `src/Astro/fmt/*` に狭めた）。
-  - 持ち越し: S387 の本物の案（`doc/design/variants`）での確認。ブラウザでの目視（明暗・幅・各アプリの iframe）は見本の 6 案だけ。
+  - 確かめたこと: S387 の作業中の worktree（まだ main に無い）の manifest と案 100 本を `REVIEW_VARIANTS_DIR` で指して、ビルド（105 ページ）と一覧・見比べの表示を目で確かめた（読むだけ。書き出す表の形は S387 の `scoring.md` と同じ「L01 Rumoca 型」の書き方）。
+  - 持ち越し: main に入った本物の案での確認、各アプリの iframe の表示（応答する localhost のアプリが無かった）。2 段の採点の「選ぶ: ■」は画面の localStorage にだけあり、`scoring.md` には書き出さない。
 
 ## いま残っているもの
 

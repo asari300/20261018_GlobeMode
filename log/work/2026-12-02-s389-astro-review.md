@@ -39,7 +39,8 @@
 
 ## 残したこと
 
-- S387 の本物の案での目視。見本の 6 案だけで確かめた。
+- main に入った本物の案での確認。S387 の作業中の worktree（読むだけ）の manifest と案 100 本では、ビルド 105 ページと一覧・見比べを目で確かめた。`scoring.md` の 配置・スタイルの列は S387 と同じ「L01 Rumoca 型」の書き方にした。2 段の採点の「選ぶ: ■」は localStorage だけで、`scoring.md` には書き出さない。
+- サムネイルは、サーバの HTML に iframe を入れず hydrate 後に作る（`loading="lazy"` だけだと 100 個の iframe が DOM に入る。一覧を開いて 8 個だけになることを確かめた）。
 - 各アプリの iframe は、応答する localhost のアプリが無く、表示を確かめていない（応答の判定は `fetch(mode: no-cors)`）。
 - 採点は localStorage にしか無い。repo の `doc/design/scoring.md` への反映は人の操作。
 - ADR 番号・S 番号は並行の担当と衝突しうる。マージ直前に索引を見て振り直す。

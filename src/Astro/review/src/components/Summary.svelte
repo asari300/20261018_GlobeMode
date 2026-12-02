@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { Manifest } from '../lib/manifest.ts';
+  import { label, type Manifest } from '../lib/manifest.ts';
   import { fromJson, fromMarkdown, toJson, toMarkdown } from '../lib/scoring.ts';
   import { axisMeans, ranking } from '../lib/view.ts';
   import { init, merge, store } from '../lib/store.svelte.ts';
@@ -54,7 +54,7 @@
         {#each rank.slice(0, Math.max(1, topN)) as r, i}
           <tr>
             <td>{i + 1}</td>
-            <td><a href={`${pageBase}${r.variant.id}/`}>{r.variant.id}</a> {r.variant.title}</td>
+            <td><a href={`${pageBase}${r.variant.id}/`}>{r.variant.id}</a> {label(r.variant).slice(r.variant.id.length).trim()}</td>
             <td>{manifest.layouts.find((l) => l.id === r.variant.layout)?.name}</td>
             <td>{manifest.styles.find((s) => s.id === r.variant.style)?.name}</td>
             <td>{f1(r.mean)}</td><td>{r.total}</td>

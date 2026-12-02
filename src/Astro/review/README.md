@@ -45,7 +45,7 @@ mise run review:test     # Node の試験 → ビルド → Playwright（見本 
 ## 採点の保存と書き出し
 
 - 島の状態は localStorage（キー `globe-review-scores-v1`。壊れていたら空から）。別のタブの採点も `storage` イベントで取り込む。
-- **書き出し**: 集計の画面で `scoring.md`（`| id | 配置 | スタイル | <軸の name…> | 合計 | メモ |`、1 行 1 案）をダウンロード・クリップボードへ。JSON（`{id: {scores: {軸の id: 点}, memo}}`）も出せる。
+- **書き出し**: 集計の画面で `scoring.md`（`| id | 配置 | スタイル | <軸の name…> | 合計 | メモ |`、1 行 1 案。配置・スタイルの列は `L01 Rumoca 型` のように id と名前）をダウンロード・クリップボードへ。JSON（`{id: {scores: {軸の id: 点}, memo}}`）も出せる。
 - **読み込み**: 既存の `scoring.md`（または JSON）を貼り付けか、ファイル選択で読む。同じ id の採点は読んだもので置き換わり、表に無い案は触らない。
 - Markdown の読み書きは島から切り離した `src/lib/scoring.ts`（純粋な関数）。メモの `|`・`\`・改行は `\|`・`\\`・`<br>` で書く。
 

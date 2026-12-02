@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Thumb from '../components/Thumb.svelte';
 import GalleryControls from '../components/GalleryControls.svelte';
 import { manifest } from '../lib/site.ts';
+import { label } from '../lib/manifest.ts';
 const base = import.meta.env.BASE_URL;
 const name = (list: { id: string; name: string }[], id: string) => list.find((x) => x.id === id)?.name ?? id;
 ---
@@ -16,7 +17,7 @@ const name = (list: { id: string; name: string }[], id: string) => list.find((x)
           <Thumb client:visible src={`${base}variants/${v.file}`} title={`${v.id} のサムネイル`} />
         </a>
         <div class="body">
-          <a href={`${base}v/${v.id}/`}><strong>{v.id}</strong> {v.title}</a>
+          <a href={`${base}v/${v.id}/`}><strong>{label(v)}</strong></a>
           <div class="muted">{name(manifest.layouts, v.layout)} / {name(manifest.styles, v.style)}</div>
           <div class="muted">{v.tools.join('・')}</div>
           <span class="badge" data-badge>未採点</span>

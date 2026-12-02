@@ -38,7 +38,7 @@ export function toMarkdown(scores: Scores, m: Manifest): string {
   for (const v of m.variants) {
     const e = scores[v.id];
     const t = total(e, m);
-    const row = [v.id, esc(lname.get(v.layout) ?? v.layout), esc(sname.get(v.style) ?? v.style),
+    const row = [v.id, esc(`${v.layout} ${lname.get(v.layout) ?? ''}`.trim()), esc(`${v.style} ${sname.get(v.style) ?? ''}`.trim()), // S387 の scoring.md と同じ「L01 Rumoca 型」
       ...m.axes.map((a) => String(e?.scores[a.id] ?? '')), t === null ? '' : String(t), esc(e?.memo ?? '')];
     lines.push(`| ${row.join(' | ')} |`);
   }

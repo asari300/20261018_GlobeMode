@@ -95,7 +95,7 @@ def main() -> int:
         page.goto(base + "/summary/")
         expect(page.get_by_label("書き出す Markdown")).to_have_value(re.compile(r"\| V001 \| .*\| 5 \| 4 \| 3 \|"))  # hydration を待つ
         md = page.get_by_label("書き出す Markdown").input_value()
-        assert "| V001 | 左にツリー | フラット | 5 | 4 | 3 |  | 12 | 見本のメモ \\| 縦棒 |" in md, md
+        assert "| V001 | L01 左にツリー | S01 フラット | 5 | 4 | 3 |  | 12 | 見本のメモ \\| 縦棒 |" in md, md
         expect(page.locator("tbody tr").first).to_contain_text("V001")
         with page.expect_download() as dl:
             page.get_by_role("button", name="scoring.md をダウンロード").click()
@@ -103,10 +103,10 @@ def main() -> int:
         assert saved == md and dl.value.suggested_filename == "scoring.md"
 
         # 4. 読み込み（貼り付け）: 別の点を持つ表で V003 を採点し、V001 は残る
-        page.get_by_label("貼り付けて読む", exact=False).fill(md.replace("| V003 | 上下 2 段 | フラット |  |  |  |  |  |  |", "| V003 | 上下 2 段 | フラット | 1 | 1 | 1 | 1 | 4 |  |"))
+        page.get_by_label("貼り付けて読む", exact=False).fill(md.replace("| V003 | L02 上下 2 段 | S01 フラット |  |  |  |  |  |  |", "| V003 | L02 上下 2 段 | S01 フラット | 1 | 1 | 1 | 1 | 4 |  |"))
         page.get_by_role("button", name="読み込む").click()
         expect(page.get_by_role("status")).to_contain_text("2 案を読んだ")
-        assert "| V003 | 上下 2 段 | フラット | 1 | 1 | 1 | 1 | 4 |  |" in page.get_by_label("書き出す Markdown").input_value()
+        assert "| V003 | L02 上下 2 段 | S01 フラット | 1 | 1 | 1 | 1 | 4 |  |" in page.get_by_label("書き出す Markdown").input_value()
 
         # 5. ほかの画面
         page.goto(base + "/compare/?ids=V001,V003,V005")

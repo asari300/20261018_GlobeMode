@@ -18,7 +18,7 @@ const scores = {
 test('scoring.md は 書く → 読む → 書く で同じ', () => {
   const md = toMarkdown(scores, m);
   assert.match(md, /^\| id \| 配置 \| スタイル \| 見やすさ \| 操作の速さ \| 密度 \| 好み \| 合計 \| メモ \|$/m);
-  assert.match(md, /^\| V001 \| 左にツリー \| フラット \| 5 \| 4 \| 3 \| 5 \| 17 \| 良い \|$/m);
+  assert.match(md, /^\| V001 \| L01 左にツリー \| S01 フラット \| 5 \| 4 \| 3 \| 5 \| 17 \| 良い \|$/m);
   const { scores: back, warnings } = fromMarkdown(md, m);
   assert.deepEqual(warnings, []);
   assert.deepEqual(back, scores);
