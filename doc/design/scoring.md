@@ -2,6 +2,7 @@
 
 案は [variants/index.html](variants/index.html)（一覧）にある。各案は 1 つの HTML で、右下（L08 は上）のボタンで明暗とパースペクティブを切り替えられる。
 採点の画面（S389 の `src/Astro/review`）もこの表の形で読み書きする。列の順と見出しは変えない。
+採点の画面は `mise run review:serve`（静的にビルドして配る。http://localhost:4322）で開く。数時間の採点にはこちらを使う。`review:dev` は画面を直すときの道具で、源のファイルが変わる間は落ちることがある（S399、[src/Astro/review/README.md](../../src/Astro/review/README.md)）。
 
 ## 進め方（2 段）
 
