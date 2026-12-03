@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S399 レビュー画面の dev の 500 — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S399 レビュー画面の dev の 500">
+
+<section class="slide" id="S01">
+  <span class="tag">S399 · 2026-12-03 · P8</span>
+  <h1>review:dev が全ページ 500</h1>
+  <p class="lead">初回の起動だけ壊れる</p>
+  <div class="big">astro を <b>7.4.13</b> に上げて直した。採点用に <b>review:serve</b> を足した</div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">症状</span>
+  <h1>何が起きたか</h1>
+  <ul>
+    <li>最適化の cache（<code>node_modules/.vite</code>）が無い最初の <code>astro dev</code> だけ、全経路が 500</li>
+    <li><code>Unexpectedly unable to find a component instance for route /</code></li>
+    <li>止めて起動し直すと全経路が 200。<code>astro build</code> は無関係</li>
+  </ul>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">切り分け</span>
+  <h1>astro の版で決まる</h1>
+  <table>
+    <tr><th>astro</th><th>冷えた cache の dev</th></tr>
+    <tr><td>7.4.4・7.4.7・7.4.8</td><td>500</td></tr>
+    <tr><td>7.4.9・7.4.10・7.4.13</td><td>200</td></tr>
+  </table>
+  <ul>
+    <li>svelte プラグインの <code>optimizeDeps.force</code> は原因ではない（消しても 500）</li>
+  </ul>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">直し方</span>
+  <h1>3 つ</h1>
+  <ul>
+    <li>astro 7.4.4 → <b>7.4.13</b>（公開 2026-11-18）</li>
+    <li>試験 <code>test/dev-cold.test.mjs</code>: 空の cache で dev を起動し 3 経路が 200（約 5 秒）</li>
+    <li>採点は <code>mise run review:serve</code>（ビルド → <code>astro preview</code>）。源が変わっても落ちない</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

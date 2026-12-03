@@ -1287,6 +1287,10 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
   - 確かめたこと: S387 の作業中の worktree（まだ main に無い）の manifest と案 100 本を `REVIEW_VARIANTS_DIR` で指して、ビルド（105 ページ）と一覧・見比べの表示を目で確かめた（読むだけ。書き出す表の形は S387 の `scoring.md` と同じ「L01 Rumoca 型」の書き方）。
   - 持ち越し: main に入った本物の案での確認、各アプリの iframe の表示（応答する localhost のアプリが無かった）。2 段の採点の「選ぶ: ■」は画面の localStorage にだけあり、`scoring.md` には書き出さない。
 
+### S399（レビュー画面の dev の 500、2026-12-03）で済んだこと
+
+- **`mise run review:dev` が全ページ 500 になる不具合を直した**（[解説書](sessions/S399-review-dev-fix/解説書.md)）。astro 7.4.4〜7.4.8 は、最適化の cache が無い最初の `astro dev` だけ全経路が 500。7.4.13 に上げて直し、冷えた cache の dev が 200 になる試験を `review:test` に足した。採点用に静的に配る `mise run review:serve` を足した。
+
 ### S398（UI、2026-12-03）で済んだこと
 
 - **公式ロゴ**（[解説書](sessions/S398-framework-logos/解説書.md)、[research/framework-logos-2026-12-03.md](research/framework-logos-2026-12-03.md)、[licenses.md](licenses.md) の 5）。ユーザーの「公式のロゴを使う」を受けて 15 件の利用条件を一次資料で調べ直し、条件付きで使える Svelte・WebAssembly・Astro・Streamlit だけ公式のロゴに替えた（改変なし）。Tauri は許諾が要る（CC-BY-NC-ND）、残り 10 件は条件が見つからず自作のまま。
