@@ -34,6 +34,17 @@ async def test_index_is_html(client):
 
 
 @pytest.mark.anyio
+async def test_local_logo_only_when_present(client, tmp_path, monkeypatch):
+    # S400: ロゴは手元の data/logos だけ。無ければ 404（CI と同じ）、あれば img 用の SVG（実行されないヘッダ付き）
+    monkeypatch.setenv("GLOBE_LOGOS_DIR", str(tmp_path))
+    async with client as c:
+        assert (await c.get("/gm-logo.svg")).status_code == 404
+        (tmp_path / "fastapi.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
+        r = await c.get("/gm-logo.svg")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/svg+xml" and "sandbox" in r.headers["content-security-policy"]
+
+
+@pytest.mark.anyio
 async def test_format_sample(client):
     async with client as c:
         r = await c.post("/api/format", json={"text": SAMPLE.read_text(encoding="utf-8")})

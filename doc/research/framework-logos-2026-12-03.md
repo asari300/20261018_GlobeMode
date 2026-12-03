@@ -109,3 +109,29 @@ Thank you.
 ```
 
 【未確認】: `<owner>` と実際の公開 URL は、公開の時期をユーザーが決めるまで入れていない。
+
+## ローカルだけで使う（S400、2026-12-03 の決定）
+
+上の判定で「替えない」とした 11 件（許諾が要る Tauri と、不明の 10 件）について、ユーザーが 2026-12-03 に「**問合せせず使う。ローカルのみで実行する**」と決めた。
+
+- **範囲**: 利用条件を確かめていない公式のロゴを、**手元（ローカル）で動かすときの表示だけ**に使う。**リポジトリにコミットしない・配布物（GitHub の Release、Desktop の bundle、wheel、ブラウザ版の束、CI の artifact）に入れない・スクリーンショットや文書に載せて公開しない**。上の 4 件（公式の条件が確かめられたもの）の扱いは変わらない。
+- **理由**: 問い合わせの返事を待たずに、手元で各 UI の表示を公式のロゴで見たい。条件が確かめられない以上、公開物には載せない。この決定は上の「許諾が要る」「不明」の判定を変えない（許諾が得られたことにはならない）。
+- **仕組み**: `mise run logos:fetch`（`src/Python/tools/fetch_logos.py`）が、公式の配布元（GitHub は固定したコミットの raw、公式サイトの静的ファイル）から SVG を取得し、`data/logos/<名前>.svg`（gitignore 済み）に置く。SHA256 の照合、50 KB 以下、script・外部参照・イベント属性・DOCTYPE の拒否。各 UI はこのファイルが**あれば**右下のアイコンをそれにし、**無ければ**今までの自作のアイコンのまま。場所は環境変数 `GLOBE_LOGOS_DIR` で変えられる。
+- **取得元（確認 2026-12-03）**:
+
+| 対象 | 取得元 | 取得 | 出る所 |
+| --- | --- | --- | --- |
+| Tauri | <https://raw.githubusercontent.com/tauri-apps/tauri-docs/f4c459dd2cab2749d9abdccbcda2ad456386dbec/src/assets/logo_light.svg>（公式ドキュメントのサイトのロゴ） | できた | Svelte の UI（Tauri の中。`tauri dev`） |
+| Leptos | <https://raw.githubusercontent.com/leptos-rs/leptos/24c92826cda42e6cae2699b4420c18a505805568/docs/logos/Leptos_logo_abbreviation__square_RGB.svg> | できた | Leptos 版 |
+| Rocket | <https://rocket.rs/images/logo.svg>（公式サイト） | できた | Rocket のウェブアプリ |
+| Loco | <https://raw.githubusercontent.com/loco-rs/loco/40833bf130248100e069ba17a26f7381ed08ac24/website/public/icon.svg> | できた | Loco のウェブアプリ |
+| FastAPI | <https://raw.githubusercontent.com/fastapi/fastapi/0f7b6fd38a70f53680cc4b78123873c41c6ae04a/docs/en/docs/img/logo-teal.svg> | できた | FastAPI のウェブアプリ |
+| Phoenix | <https://phoenixframework.org/images/icon.svg>（公式サイト） | できた | Phoenix のウェブアプリ |
+| Gleam | <https://raw.githubusercontent.com/gleam-lang/website/1c924f4cd85a20be5e465cffad3334c323bd7e89/priv/images/lucy/lucy.svg>（公式サイトの Lucy） | できた | Gleam wisp のウェブアプリ |
+| marimo | <https://marimo.io/logotype-wide.svg>（公式サイト） | できた | marimo の整形・lint |
+| Dioxus | 見つからない: <https://github.com/DioxusLabs/dioxus> の `notes/header*.svg` は README のバナー（文字と DNA の図。14 px では読めない）で、単体のロゴの SVG が無い。公式サイトの favicon は PNG | 取得せず | 自作のまま |
+| axum | 見つからない: <https://github.com/tokio-rs/axum> に公式のロゴのファイルが無い | 取得せず | 自作のまま |
+| actix-web | <https://github.com/actix/actix-website> の `static/img/logo.svg` は 965 KB（50 KB の上限を超える）。サイトの他のロゴは PNG | 取得せず | 自作のまま |
+
+- Gleam のロゴは、Gleam の公式サイトが使うマスコット Lucy（<https://gleam.run/>）。Phoenix・marimo・Rocket・Tauri は公式サイトか公式ドキュメントのサイトのロゴ。Tauri の公式ドキュメントのロゴは明るい背景用の版（`logo_light.svg`）で、どのロゴも白（Rocket だけ暗）の下地を敷いて出すので、明暗のテーマで見える。
+- 【未確認】: 取得したロゴの利用条件は引き続き確かめていない。商標・著作権の扱いはこの決定の範囲（手元だけ）で足りる、というユーザーの判断による。

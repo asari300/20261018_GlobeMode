@@ -159,5 +159,14 @@
 - **ロゴは各プロジェクトの商標**で、GlobeMode は各プロジェクトと提携・後援の関係にない。README（英語・日本語）に 1 文ずつ書いた。表示は小さな右下の「Built with …」だけにし、「Powered by」「公式」とは書かない。
 - **改変しない**: 大きさの指定と、Streamlit の写しの改行・字下げの除去だけ。単色化・色替えはしない。明暗は、公式が背景別に出している版（Astro）か、どちらの背景でも 3:1 以上で見える色のロゴ（Svelte・Streamlit・WebAssembly。`test_logos.py` で確認）で扱う。
 - **Tauri**: ロゴは CC-BY-NC-ND（NC は許可外）で、商標の方針も「ロゴは問い合わせ」。文字の「Tauri」は条件の範囲（TAURI は The Tauri Programme within the Commons Conservancy の商標。<https://tauri.app/>）。
-- **使っていないもの**（利用条件が確かめられない）: Leptos・Dioxus・axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam・marimo。自作の頭文字・四角のアイコンのまま。
+- **台帳に載せないもの**（利用条件が確かめられない）: Tauri・Leptos・Dioxus・axum・actix-web・Rocket・Loco・FastAPI・Phoenix・Gleam・marimo。リポジトリにも配布物にも入らない。自作の頭文字・四角のアイコンのまま。ただし **S400（2026-12-03、ユーザーが「問合せせず使う。ローカルのみで実行する」と決めた）から、手元の表示だけ** `mise run logos:fetch` で取得したロゴを使える（次の 5.1）。
+### 5.1 手元だけのロゴ（S400）
+
+上の「台帳に載せないもの」のうち 8 件（Tauri・Leptos・Rocket・Loco・FastAPI・Phoenix・Gleam・marimo）は、`mise run logos:fetch`（`src/Python/tools/fetch_logos.py`）が公式の配布元から `data/logos/<名前>.svg` に取得し、**手元で動かすときの各 UI の右下の表示だけ**に使う。Dioxus・axum・actix-web は使える SVG が見つからず取得しない（[research](research/framework-logos-2026-12-03.md) の「ローカルだけで使う」）。
+
+- **コミットしない**: `data/logos/` は `.gitignore` 済み（`fetch_logos.py --test` が `mise run check` で、置き場が ignore され `git ls-files data/logos` が空であることを確かめる）。
+- **配布物に入れない**: Svelte の UI は dev・preview のサーバだけが `/__local-logos/tauri.svg` で配り、`dist/` に入れない（`src/Svelte/tests/test_logos.py` が dist の全ファイルに 8 件の SHA256・名前が無いことを確かめる）。ウェブアプリは起動した手元のサーバが `/gm-logo.svg` で返し、`data/logos` が無ければ 404（画面は自作のアイコンのまま）。Leptos は `mise run leptos:build` が、`data/logos/leptos.svg` があるときだけ gitignore 済みの `dist/` にコピーする。marimo は起動時に data URI にして `<img>` に入れる（その場の画面だけ）。release.yml・web.yml・desktop.yml・android.yml・ui-bench.yml は `data/logos` を取得しない。
+- **公開しない**: スクリーンショット・文書・スライドの図に載せない。README に同じ注意を書いた。
+- 取得は SHA256 の照合と、SVG の検査（50 KB 以下、script・外部参照・イベント属性・DOCTYPE を拒否）を通ったものだけ。改変しない。ここは台帳ではなく、許諾が得られたことにもならない（判定は 5 の表のとおり変えない）。
+
 - Desktop・ブラウザ版の配布物のロゴの一覧は、このファイルで足りる（`release.yml` の生成物は変えていない）。ロゴを足す・替えるときは、README の表と `test_logos.py` の `MAIN` も直す。

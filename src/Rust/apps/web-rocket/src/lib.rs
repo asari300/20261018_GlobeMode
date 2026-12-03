@@ -3,8 +3,11 @@
 
 use globe_mode_fmt::{LintOptions, Options};
 use rocket::config::Config;
+use rocket::http::{ContentType, Header};
+use rocket::request::Request;
 use rocket::response::content::RawHtml;
 use rocket::response::status::BadRequest;
+use rocket::response::{self, Responder, Response};
 use rocket::serde::json::{Json, Value, json};
 use rocket::{Build, Rocket, get, post, routes};
 use serde::{Deserialize, Serialize};
@@ -62,12 +65,44 @@ pub struct Health {
 /// 待ち受けの port は Rocket の `ROCKET_PORT`（既定 8000）。
 pub fn app() -> Rocket<Build> {
     rocket::custom(Config::figment().join(("address", "127.0.0.1")))
-        .mount("/", routes![index, healthz, api_format, api_lint])
+        .mount("/", routes![index, logo, healthz, api_format, api_lint])
 }
 
 #[get("/")]
 fn index() -> RawHtml<&'static str> {
     RawHtml(PAGE)
+}
+
+/// S400: 利用条件を確かめていない公式ロゴ（`mise run logos:fetch` が data/logos/ に置く。コミットも配布もしない）。
+/// 無ければ 404 で、画面は自作のアイコンのまま。場所は `GLOBE_LOGOS_DIR`（既定はリポジトリの data/logos）
+struct Logo(Vec<u8>);
+
+impl<'r> Responder<'r, 'static> for Logo {
+    fn respond_to(self, _: &'r Request<'_>) -> response::Result<'static> {
+        Response::build()
+            .header(ContentType::SVG)
+            .header(Header::new("X-Content-Type-Options", "nosniff"))
+            .header(Header::new(
+                "Content-Security-Policy",
+                "default-src 'none'; sandbox",
+            ))
+            .sized_body(self.0.len(), std::io::Cursor::new(self.0))
+            .ok()
+    }
+}
+
+fn logo_in(dir: &std::path::Path) -> Option<Logo> {
+    std::fs::read(dir.join("rocket.svg")).ok().map(Logo)
+}
+
+#[get("/gm-logo.svg")]
+fn logo() -> Option<Logo> {
+    let dir = std::env::var_os("GLOBE_LOGOS_DIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| {
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../data/logos")
+        });
+    logo_in(&dir)
 }
 
 #[get("/healthz")]
@@ -134,4 +169,22 @@ fn api_lint(req: Json<LintRequest>) -> Result<Json<LintResponse>, BadRequest<Jso
         })
         .collect();
     Ok(Json(LintResponse { messages }))
+}
+
+#[cfg(test)]
+mod tests {
+    // S400: ロゴは data/logos にあるときだけ返る（無ければ None で 404。CI と同じ）
+    #[test]
+    fn logo_only_when_present() {
+        let dir = std::env::temp_dir().join(format!("web_rocket_logos_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(super::logo_in(&dir).is_none());
+        std::fs::write(
+            dir.join("rocket.svg"),
+            "<svg xmlns='http://www.w3.org/2000/svg'/>",
+        )
+        .unwrap();
+        assert!(super::logo_in(&dir).is_some());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

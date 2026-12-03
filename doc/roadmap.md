@@ -1287,10 +1287,14 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
   - 確かめたこと: S387 の作業中の worktree（まだ main に無い）の manifest と案 100 本を `REVIEW_VARIANTS_DIR` で指して、ビルド（105 ページ）と一覧・見比べの表示を目で確かめた（読むだけ。書き出す表の形は S387 の `scoring.md` と同じ「L01 Rumoca 型」の書き方）。
   - 持ち越し: main に入った本物の案での確認、各アプリの iframe の表示（応答する localhost のアプリが無かった）。2 段の採点の「選ぶ: ■」は画面の localStorage にだけあり、`scoring.md` には書き出さない。
 
+### S400（UI、2026-12-03）で済んだこと
+
+- **手元だけの公式ロゴ**（[解説書](sessions/S400-local-logos/解説書.md)、[licenses.md](licenses.md) の 5.1、[research](research/framework-logos-2026-12-03.md) の「ローカルだけで使う」）。ユーザーの「問合せせず使う。ローカルのみで実行する」を受け、S398 で替えなかった 11 件のうち取得できた 8 件（Tauri・Leptos・Rocket・Loco・FastAPI・Phoenix・Gleam・marimo）のロゴを `mise run logos:fetch` が `data/logos/`（gitignore 済み）に取得し、あれば各 UI の右下を入れ替える。**コミットも配布もしない**（試験で守る）。Dioxus・axum・actix-web は使える SVG が無く自作のまま。S398 の判定は変えていない（許諾が得られたことにはならない）。
+
 ### S398（UI、2026-12-03）で済んだこと
 
 - **公式ロゴ**（[解説書](sessions/S398-framework-logos/解説書.md)、[research/framework-logos-2026-12-03.md](research/framework-logos-2026-12-03.md)、[licenses.md](licenses.md) の 5）。ユーザーの「公式のロゴを使う」を受けて 15 件の利用条件を一次資料で調べ直し、条件付きで使える Svelte・WebAssembly・Astro・Streamlit だけ公式のロゴに替えた（改変なし）。Tauri は許諾が要る（CC-BY-NC-ND）、残り 10 件は条件が見つからず自作のまま。
-  - 持ち越し（ユーザーの判断）: 許諾が要る・不明の 11 件を各プロジェクトに問い合わせるか（宛先と文面の案は research にある。送っていない）。Astro の「Built with」の表示の解釈の確認。
+  - 持ち越し（ユーザーの判断）: 許諾が要る・不明の 11 件を各プロジェクトに問い合わせるか（宛先と文面の案は research にある。送っていない。S400 でユーザーは「問合せせず、手元だけで使う」と決めた）。Astro の「Built with」の表示の解釈の確認。
 
 ### S388（UI、2026-12-02）で済んだこと
 

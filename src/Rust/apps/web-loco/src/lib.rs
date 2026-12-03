@@ -5,8 +5,8 @@ use async_trait::async_trait;
 use axum::{
     Json,
     extract::DefaultBodyLimit,
-    http::StatusCode,
-    response::Html,
+    http::{StatusCode, header},
+    response::{Html, IntoResponse, Response},
     routing::{get, post},
 };
 use globe_mode_fmt::{LintOptions, Options};
@@ -52,6 +52,7 @@ impl Hooks for App {
         AppRoutes::empty().add_route(
             Routes::new()
                 .add("/", get(index))
+                .add("/gm-logo.svg", get(logo))
                 .add("/healthz", get(healthz))
                 .add("/api/format", post(format))
                 .add("/api/lint", post(lint))
@@ -68,6 +69,35 @@ impl Hooks for App {
 
 async fn index() -> Html<&'static str> {
     Html(INDEX_HTML)
+}
+
+/// S400: 利用条件を確かめていない公式ロゴ（`mise run logos:fetch` が data/logos/ に置く。コミットも配布もしない）。
+/// 無ければ 404 で、画面は自作のアイコンのまま。場所は `GLOBE_LOGOS_DIR`（既定はリポジトリの data/logos）
+fn logo_in(dir: &std::path::Path) -> Response {
+    match std::fs::read(dir.join("loco.svg")) {
+        Ok(svg) => (
+            [
+                (header::CONTENT_TYPE, "image/svg+xml"),
+                (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+                (
+                    header::CONTENT_SECURITY_POLICY,
+                    "default-src 'none'; sandbox",
+                ),
+            ],
+            svg,
+        )
+            .into_response(),
+        Err(_) => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+async fn logo() -> Response {
+    let dir = std::env::var_os("GLOBE_LOGOS_DIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| {
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../data/logos")
+        });
+    logo_in(&dir)
 }
 
 async fn healthz() -> Json<Value> {
@@ -171,6 +201,28 @@ async fn lint(Json(req): Json<LintRequest>) -> Result<Json<LintReply>, (StatusCo
 
 #[cfg(test)]
 mod tests {
+    // S400: ロゴは data/logos にあるときだけ返る（無ければ 404。CI と同じ）
+    #[test]
+    fn logo_only_when_present() {
+        let dir = std::env::temp_dir().join(format!("web_loco_logos_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(super::logo_in(&dir).status(), 404);
+        std::fs::write(
+            dir.join("loco.svg"),
+            "<svg xmlns='http://www.w3.org/2000/svg'/>",
+        )
+        .unwrap();
+        let res = super::logo_in(&dir);
+        assert_eq!(res.status(), 200);
+        assert!(
+            res.headers()[axum::http::header::CONTENT_SECURITY_POLICY]
+                .to_str()
+                .unwrap()
+                .contains("sandbox")
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     // S388: 画面にテーマの切り替え（明・暗・OS）とフレームワークの表示がある
     #[test]
     fn page_has_theme_switch_and_framework_badge() {

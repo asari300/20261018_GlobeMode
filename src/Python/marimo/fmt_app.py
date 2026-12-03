@@ -11,9 +11,9 @@ app = marimo.App(width="medium", app_title="GlobeMode 整形・lint")
 def _():
     import marimo as mo
 
-    from globe_cli import format_text, lint_text
+    from globe_cli import format_text, lint_text, local_logo_uri
 
-    return format_text, lint_text, mo
+    return format_text, lint_text, local_logo_uri, mo
 
 
 @app.cell
@@ -94,13 +94,18 @@ def _(fmt_btn, lint_btn, mo, set_source):
 
 
 @app.cell
-def _(mo):
-    # S388: 右下にフレームワークの名前と版。公式のロゴは同梱せず、頭文字の自作の図。
+def _(local_logo_uri, mo):
+    # S388: 右下にフレームワークの名前と版。アイコンは頭文字の自作の図。S400: 手元の data/logos に公式ロゴがあればそれ（白い下地。無ければ自作）。
     # 明・暗は marimo の display.theme（利用者が設定画面で選ぶ。pyproject.toml には書かない。S390）。currentColor で追従する
-    mo.Html(
-        f'<span title="フレームワーク: marimo {mo.__version__}" style="font-size: 12px; opacity: .85">'
-        '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align: -2px">'
+    _logo = local_logo_uri("marimo")
+    _icon = (
+        f'<img src="{_logo}" alt="" style="height: 14px; width: auto; vertical-align: -3px; background: #fff; border-radius: 3px; padding: 1px 3px"> '
+        if _logo
+        else '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align: -2px">'
         '<rect width="16" height="16" rx="3" fill="currentColor"/></svg> '
+    )
+    mo.Html(
+        f'<span title="フレームワーク: marimo {mo.__version__}" style="font-size: 12px; opacity: .85">{_icon}'
         f"marimo {mo.__version__}</span>"
     ).right()
     return

@@ -84,6 +84,15 @@ def index() -> FileResponse:
     return FileResponse(INDEX, media_type="text/html; charset=utf-8")
 
 
+@app.get("/gm-logo.svg", include_in_schema=False)
+def logo() -> FileResponse:
+    # S400: 利用条件を確かめていない公式ロゴ（mise run logos:fetch が data/logos/ に置く。コミットも配布もしない）。無ければ 404 で、画面は自作のアイコンのまま
+    path = Path(os.environ.get("GLOBE_LOGOS_DIR") or Path(__file__).resolve().parents[3] / "data" / "logos") / "fastapi.svg"
+    if not path.is_file():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="image/svg+xml", headers={"X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox"})
+
+
 @app.get("/healthz")
 def healthz() -> dict:
     return {"ok": True}

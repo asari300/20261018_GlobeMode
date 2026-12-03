@@ -13,6 +13,8 @@
 
 <footer class="fw" title={label} aria-label={label} data-framework>
   <img src={svelteLogo} alt="" height="14" />
+  <!-- S400: Tauri のロゴは利用条件が未確認なので、手元の dev・preview のサーバが配るときだけ出る（dist には入らない。無ければ文字だけ） -->
+  {#if inTauri()}<img class="local" src="{import.meta.env.BASE_URL}__local-logos/tauri.svg" alt="" hidden onload={(e) => ((e.currentTarget as HTMLImageElement).hidden = false)} />{/if}
   {#if wasm}<img src={wasmIcon} alt="" height="14" />{/if}
   {name} {version}
 </footer>
@@ -21,5 +23,6 @@
   /* shortcut: 押す操作を下の要素に通す（試験と利用者のクリックを奪わない）ので title のツールチップは出ない。名前は文字で読める */
   .fw { position: fixed; right: .5rem; bottom: .375rem; display: flex; gap: .25rem; align-items: center; font: 12px system-ui, sans-serif; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; pointer-events: none; z-index: 5; }
   .fw img { height: 14px; width: auto; }
+  .fw img.local { background: #fff; border-radius: 3px; padding: 1px 3px; }
   :global(body) { padding-bottom: 1.75rem; }
 </style>

@@ -7,6 +7,7 @@ defmodule PhoenixFmtWeb.Router do
 
   scope "/", PhoenixFmtWeb do
     get "/", PageController, :index
+    get "/gm-logo.svg", PageController, :logo
     get "/healthz", PageController, :healthz
   end
 
