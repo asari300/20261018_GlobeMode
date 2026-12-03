@@ -43,7 +43,7 @@
   <h1>配布物に入らないことを試験で守る</h1>
   <ul>
     <li><code>fetch_logos.py --test</code>（<code>mise run check</code>）: 置き場が ignore 済みで <code>git ls-files data/logos</code> が空</li>
-    <li>Svelte: dev・preview のサーバだけが配る。<code>test_logos.py</code> が dist の全ファイルに 8 件の SHA256・名前が無いことを確かめる</li>
+    <li>Svelte: dev サーバだけが配る。<code>test_logos.py</code> が dist の全ファイルに 8 件の SHA256・名前が無いことを確かめる</li>
     <li>各アプリ: ロゴが無ければ 404（または None）・あれば SVG を返す試験。CI と同じ状態で通る</li>
     <li>返す SVG は <code>img</code> でだけ使い、<code>sandbox</code> の CSP と <code>nosniff</code> を付ける</li>
   </ul>

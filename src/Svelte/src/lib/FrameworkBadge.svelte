@@ -13,8 +13,8 @@
 
 <footer class="fw" title={label} aria-label={label} data-framework>
   <img src={svelteLogo} alt="" height="14" />
-  <!-- S400: Tauri のロゴは利用条件が未確認なので、手元の dev・preview のサーバが配るときだけ出る（dist には入らない。無ければ文字だけ） -->
-  {#if inTauri()}<img class="local" src="{import.meta.env.BASE_URL}__local-logos/tauri.svg" alt="" hidden onload={(e) => ((e.currentTarget as HTMLImageElement).hidden = false)} />{/if}
+  <!-- S400: Tauri のロゴは利用条件が未確認なので、`tauri dev` の dev サーバが配るときだけ出る（import.meta.env.DEV。build では DEV が偽で、dist はロゴを要求しない。無ければ文字だけ） -->
+  {#if import.meta.env.DEV && inTauri()}<img class="local" src="{import.meta.env.BASE_URL}__local-logos/tauri.svg" alt="" hidden onload={(e) => ((e.currentTarget as HTMLImageElement).hidden = false)} />{/if}
   {#if wasm}<img src={wasmIcon} alt="" height="14" />{/if}
   {name} {version}
 </footer>

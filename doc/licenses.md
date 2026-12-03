@@ -165,7 +165,7 @@
 上の「台帳に載せないもの」のうち 8 件（Tauri・Leptos・Rocket・Loco・FastAPI・Phoenix・Gleam・marimo）は、`mise run logos:fetch`（`src/Python/tools/fetch_logos.py`）が公式の配布元から `data/logos/<名前>.svg` に取得し、**手元で動かすときの各 UI の右下の表示だけ**に使う。Dioxus・axum・actix-web は使える SVG が見つからず取得しない（[research](research/framework-logos-2026-12-03.md) の「ローカルだけで使う」）。
 
 - **コミットしない**: `data/logos/` は `.gitignore` 済み（`fetch_logos.py --test` が `mise run check` で、置き場が ignore され `git ls-files data/logos` が空であることを確かめる）。
-- **配布物に入れない**: Svelte の UI は dev・preview のサーバだけが `/__local-logos/tauri.svg` で配り、`dist/` に入れない（`src/Svelte/tests/test_logos.py` が dist の全ファイルに 8 件の SHA256・名前が無いことを確かめる）。ウェブアプリは起動した手元のサーバが `/gm-logo.svg` で返し、`data/logos` が無ければ 404（画面は自作のアイコンのまま）。Leptos は `mise run leptos:build` が、`data/logos/leptos.svg` があるときだけ gitignore 済みの `dist/` にコピーする。marimo は起動時に data URI にして `<img>` に入れる（その場の画面だけ）。release.yml・web.yml・desktop.yml・android.yml・ui-bench.yml は `data/logos` を取得しない。
+- **配布物に入れない**: Svelte の UI は `tauri dev` の dev サーバだけが `/__local-logos/tauri.svg` で配り、`dist/` に入れない（`src/Svelte/tests/test_logos.py` が dist の全ファイルに 8 件の SHA256・名前が無いことを確かめる）。ウェブアプリは起動した手元のサーバが `/gm-logo.svg` で返し、`data/logos` が無ければ 404（画面は自作のアイコンのまま）。Leptos は `mise run leptos:build` が、`data/logos/leptos.svg` があるときだけ gitignore 済みの `dist/` にコピーする。marimo は起動時に data URI にして `<img>` に入れる（その場の画面だけ）。release.yml・web.yml・desktop.yml・android.yml・ui-bench.yml は `data/logos` を取得しない。
 - **公開しない**: スクリーンショット・文書・スライドの図に載せない。README に同じ注意を書いた。
 - 取得は SHA256 の照合と、SVG の検査（50 KB 以下、script・外部参照・イベント属性・DOCTYPE を拒否）を通ったものだけ。改変しない。ここは台帳ではなく、許諾が得られたことにもならない（判定は 5 の表のとおり変えない）。
 
