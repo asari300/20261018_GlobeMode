@@ -1291,6 +1291,10 @@ Track B の B1〜B2 は IDE の機能（補完、アウトライン）から先�
 
 - **手元だけの公式ロゴ**（[解説書](sessions/S400-local-logos/解説書.md)、[licenses.md](licenses.md) の 5.1、[research](research/framework-logos-2026-12-03.md) の「ローカルだけで使う」）。ユーザーの「問合せせず使う。ローカルのみで実行する」を受け、S398 で替えなかった 11 件のうち取得できた 8 件（Tauri・Leptos・Rocket・Loco・FastAPI・Phoenix・Gleam・marimo）のロゴを `mise run logos:fetch` が `data/logos/`（gitignore 済み）に取得し、あれば各 UI の右下を入れ替える。**コミットも配布もしない**（試験で守る）。Dioxus・axum・actix-web は使える SVG が無く自作のまま。S398 の判定は変えていない（許諾が得られたことにはならない）。
 
+### S399（レビュー画面の dev の 500、2026-12-03）で済んだこと
+
+- **`mise run review:dev` が全ページ 500 になる不具合を直した**（[解説書](sessions/S399-review-dev-fix/解説書.md)）。astro 7.4.4〜7.4.8 は、最適化の cache が無い最初の `astro dev` だけ全経路が 500。7.4.13 に上げて直し、冷えた cache の dev が 200 になる試験を `review:test` に足した。採点用に静的に配る `mise run review:serve` を足した。
+
 ### S398（UI、2026-12-03）で済んだこと
 
 - **公式ロゴ**（[解説書](sessions/S398-framework-logos/解説書.md)、[research/framework-logos-2026-12-03.md](research/framework-logos-2026-12-03.md)、[licenses.md](licenses.md) の 5）。ユーザーの「公式のロゴを使う」を受けて 15 件の利用条件を一次資料で調べ直し、条件付きで使える Svelte・WebAssembly・Astro・Streamlit だけ公式のロゴに替えた（改変なし）。Tauri は許諾が要る（CC-BY-NC-ND）、残り 10 件は条件が見つからず自作のまま。
