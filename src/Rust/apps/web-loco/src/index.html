@@ -26,6 +26,8 @@ textarea, select { background: var(--bg); color: var(--fg); border: 1px solid va
 .gm-bar { position: fixed; right: 8px; bottom: 6px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; }
 .gm-fw { display: inline-flex; gap: 4px; align-items: center; }
 .gm-fw text { fill: var(--bg); }
+/* S400: 手元の data/logos に公式ロゴがあれば /gm-logo.svg が返り、自作のアイコンと入れ替わる（無ければ 404 で何も変わらない） */
+.gm-logo { height: 14px; width: auto; background: #fff; border-radius: 3px; padding: 1px 3px; }
 </style>
 <script>try { const t = localStorage.getItem('globe-mode.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
@@ -140,7 +142,7 @@ textarea, select { background: var(--bg); color: var(--fg); border: 1px solid va
 </script>
 <footer class='gm-bar'>
 <select id='gm-theme' aria-label='テーマ' title='テーマ'><option value='auto'>OS に合わせる</option><option value='light'>明</option><option value='dark'>暗</option></select>
-<span class='gm-fw' title='フレームワーク: Loco'><svg width='16' height='16' viewBox='0 0 16 16' aria-hidden='true'><rect width='16' height='16' rx='3' fill='currentColor'/><text x='8' y='12' text-anchor='middle' font-size='9' font-weight='700' font-family='sans-serif'>Lo</text></svg>Loco</span>
+<span class='gm-fw' title='フレームワーク: Loco'><svg width='16' height='16' viewBox='0 0 16 16' aria-hidden='true'><rect width='16' height='16' rx='3' fill='currentColor'/><text x='8' y='12' text-anchor='middle' font-size='9' font-weight='700' font-family='sans-serif'>Lo</text></svg><img class='gm-logo' src='/gm-logo.svg' alt='' hidden onload='this.hidden=false;this.previousElementSibling.remove()'>Loco</span>
 </footer>
 <script>
 (() => {

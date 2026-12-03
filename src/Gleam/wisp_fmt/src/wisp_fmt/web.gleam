@@ -1,5 +1,6 @@
 //// ルーティングと API（doc/web-apps.md §3 の形）。整形・lint は engine に任せる。
 
+import gleam/bytes_tree
 import gleam/dynamic/decode
 import gleam/http.{Get, Post}
 import gleam/http/request
@@ -9,6 +10,12 @@ import gleam/string
 import wisp.{type Request, type Response}
 import wisp_fmt/engine
 import wisp_fmt/page
+
+@external(erlang, "wisp_fmt_ffi", "getenv")
+fn getenv(name: String, default: String) -> String
+
+@external(erlang, "wisp_fmt_ffi", "read_file")
+fn read_file(path: String) -> Result(BitArray, String)
 
 /// globe のバイナリの場所（GLOBE_BIN）。
 pub type Context {
@@ -23,10 +30,29 @@ pub fn handle(req: Request, ctx: Context) -> Response {
   let req = wisp.set_max_body_size(req, 1_048_576)
   case req.method, request.path_segments(req) {
     Get, [] -> wisp.html_response(page.html(), 200)
+    Get, ["gm-logo.svg"] -> logo()
     Get, ["healthz"] -> json_out(json.object([#("ok", json.bool(True))]), 200)
     Post, ["api", "format"] -> format_api(req, ctx)
     Post, ["api", "lint"] -> lint_api(req, ctx)
     _, _ -> wisp.not_found()
+  }
+}
+
+// S400: 利用条件を確かめていない公式ロゴ（mise run logos:fetch が data/logos/ に置く。コミットも配布もしない）。無ければ 404 で、画面は自作のアイコンのまま
+fn logo() -> Response {
+  case
+    read_file(getenv("GLOBE_LOGOS_DIR", "../../../data/logos") <> "/gleam.svg")
+  {
+    Ok(bytes) ->
+      wisp.response(200)
+      |> wisp.set_header("content-type", "image/svg+xml")
+      |> wisp.set_header("x-content-type-options", "nosniff")
+      |> wisp.set_header(
+        "content-security-policy",
+        "default-src 'none'; sandbox",
+      )
+      |> wisp.set_body(wisp.Bytes(bytes_tree.from_bit_array(bytes)))
+    Error(_) -> wisp.not_found()
   }
 }
 

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from globe_cli import format_text, lint_text
+from globe_cli import format_text, lint_text, local_logo_uri
 
 SAMPLE = Path(__file__).parents[2] / "Rust" / "mod" / "globe-mode-fmt" / "tests" / "data" / "objects_before.mo"
 
@@ -53,3 +53,13 @@ def test_pyproject_does_not_override_user_theme():
     root = Path(__file__).parents[3] / "pyproject.toml"
     marimo = tomllib.loads(root.read_text(encoding="utf-8")).get("tool", {}).get("marimo", {})
     assert "theme" not in marimo.get("display", {})
+
+
+def test_local_logo_only_when_present(monkeypatch, tmp_path):
+    # S400: ロゴは手元の data/logos だけ。無ければ None（CI と同じ）、あれば <img> 用の data URI
+    monkeypatch.setenv("GLOBE_LOGOS_DIR", str(tmp_path))
+    assert local_logo_uri("marimo") is None
+    (tmp_path / "marimo.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
+    assert local_logo_uri("marimo").startswith("data:image/svg+xml;base64,")
+    (tmp_path / "marimo.svg").write_bytes(b"x" * (50 * 1024 + 1))
+    assert local_logo_uri("marimo") is None

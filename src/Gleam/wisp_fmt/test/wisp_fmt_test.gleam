@@ -1,6 +1,7 @@
 import gleam/dynamic/decode
 import gleam/http
 import gleam/json
+import gleam/list
 import gleam/option.{None, Some}
 import gleam/string
 import gleeunit
@@ -187,4 +188,24 @@ pub fn index_has_theme_switch_test() {
   let body = simulate.read_body(res)
   assert string.contains(body, "id='gm-theme'")
   assert string.contains(body, "class='gm-fw'")
+}
+
+// S400: 手元の data/logos にロゴがあるときだけ /gm-logo.svg が返る（無ければ 404。CI と同じ）
+pub fn logo_only_when_present_test() {
+  let dir = "build/logos-test"
+  let _ = simplifile.delete(dir)
+  putenv("GLOBE_LOGOS_DIR", dir)
+  assert { simulate.request(http.Get, "/gm-logo.svg") |> web.handle(ctx()) }.status
+    == 404
+  let assert Ok(_) = simplifile.create_directory_all(dir)
+  let assert Ok(_) =
+    simplifile.write(
+      dir <> "/gleam.svg",
+      "<svg xmlns='http://www.w3.org/2000/svg'/>",
+    )
+  let res = simulate.request(http.Get, "/gm-logo.svg") |> web.handle(ctx())
+  putenv("GLOBE_LOGOS_DIR", "")
+  assert res.status == 200
+  assert res.headers
+    |> list.contains(#("content-type", "image/svg+xml"))
 }

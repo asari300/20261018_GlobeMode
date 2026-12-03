@@ -66,6 +66,16 @@ def main():
         assert (LOGOS / name).read_text().strip() in astro, f"Astro の画面の {name} の写しが違う"
     streamlit = (REPO / "src/Python/streamlit/fmt_app.py").read_text()
     assert squash((LOGOS / "streamlit-mark-color.svg").read_text()) in streamlit, "Streamlit の画面の写しが違う"
+    # S400: 利用条件が未確認の手元用ロゴ（data/logos/）は dist に入らない（取得済みでも。dist が無ければ build の前なので飛ばす）
+    sys.path.insert(0, str(REPO / "src/Python/tools"))
+    import fetch_logos
+
+    local = {sha for _, sha in fetch_logos.LOGOS.values()}
+    dists = [d for d in (SVELTE / "dist", SVELTE / "dist.base") if d.is_dir()]  # dist.base は追跡されている古い束
+    files_in = [p for d in dists for p in d.rglob("*") if p.is_file()]
+    leaked = [p for p in files_in if hashlib.sha256(p.read_bytes()).hexdigest() in local or p.name in {f"{n}.svg" for n in fetch_logos.LOGOS}]
+    assert not leaked, f"手元用のロゴが dist に入っている: {leaked}"
+    print(f"dist に手元用のロゴは入っていない（{len(files_in)} ファイルを検査、取得済み {len(list(fetch_logos.DEST.glob('*.svg')))} 件）")
     print("公式ロゴの検査: OK")
 
 

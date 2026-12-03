@@ -1,10 +1,11 @@
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { localLogos } from "./scripts/local-logos.mjs";
 
 const ISOLATION = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" };
 
 export default defineConfig({
-  plugins: [svelte()],
+  plugins: [svelte(), localLogos()],
   preview: { headers: ISOLATION },
   base: "./", // 相対パス: dist/ をどのサブパスに置いても動く（S145。import.meta.env.BASE_URL も "./" になり、worker・MSL.json は location.href からの相対で引く）
   // worker は bundle せず public/wasm/ から配る（node:worker_threads の分岐と実行時の import(pkg) を Vite に触らせない）

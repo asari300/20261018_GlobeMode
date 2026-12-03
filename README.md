@@ -278,10 +278,13 @@ MSL 4.1.0 の例題 566 本のうち、S0〜S10 の検査を通るのは 369 本
 ```bash
 mise run check        # Rust の fmt / clippy / test / deny と uv sync --locked
 mise run docs:check   # スライドとリンクの検査（Playwright）
+mise run logos:fetch  # 手元の表示だけに使う公式ロゴ 8 件を data/logos/ に取得（S400。任意。コミットされず、配布物にも入らない）
 mise run msl:diff-frontend   # Track B の自前の段（parse → resolve → flat → dae）を Rumoca と MSL の例題・GlobeModeValidation で突き合わせる（release で約 16 分、最大 RSS 約 6 GiB。S379 の実測は 972 s・6.1 GiB。報告は doc/frontend-diff.md。回帰があれば終了コード 1。CI には入れていない）
 ```
 
 Track B の自前の段（`globe-mode-syntax`・`-resolve`・`-flat`・`-dae`）か Rumoca の rev を変えたら、`msl:diff-frontend` も通す。
+
+**`logos:fetch` で取得するロゴは各プロジェクトの商標で、利用条件を確かめていない。手元（ローカル）の表示だけに使い、スクリーンショットや配布物に含めて公開しない**（`data/logos/` は gitignore 済み。ロゴが無ければ各 UI は自作のアイコンのまま。[doc/licenses.md](doc/licenses.md) の 5）。 / The logos fetched by `logos:fetch` are trademarks of their projects and their usage terms are unverified: use them only for local display, and do not publish them in screenshots or distributed artifacts (`data/logos/` is gitignored; without them each UI keeps its own placeholder icon).
 
 全体像は [doc/architecture.md](doc/architecture.md)、設計判断は [doc/adr/](doc/adr/)、セッションごとの記録は [doc/sessions/](doc/sessions/README.md)。
 

@@ -25,4 +25,6 @@ th:first-child, td:first-child { text-align: left; }
 body { padding-bottom: 40px; }
 .gm-bar { position: fixed; right: 8px; bottom: 6px; display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; }
 .gm-bar text { fill: var(--bg); }
+/* S400: 手元の公式ロゴ（local-logo.js が自作のアイコンと入れ替える）は白い下地に置く */
+.gm-logo { height: 14px; width: auto; background: #fff; border-radius: 3px; padding: 1px 3px; }
 @media (max-width: 600px) { main { padding: 12px; } }

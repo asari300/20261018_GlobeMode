@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S400 手元だけの公式ロゴ — GlobeMode</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body data-deck="GlobeMode S400 手元だけの公式ロゴ">
+
+<section class="slide" id="S01">
+  <span class="tag">S400 · 2026-12-03 · P8</span>
+  <h1>手元だけの公式ロゴ</h1>
+  <p class="lead">「問合せせず使う。ローカルのみで実行する」</p>
+  <div class="big">取得できた <b>8 件</b>は手元の表示だけ。<b>コミットも配布もしない</b></div>
+</section>
+
+<section class="slide" id="S02">
+  <span class="tag">仕組み</span>
+  <h1>取得して、あれば使う</h1>
+  <ul>
+    <li><code>mise run logos:fetch</code> が公式の配布元から <code>data/logos/</code>（gitignore 済み）へ</li>
+    <li>SHA256 の照合、50 KB 以下、script・外部参照・イベント属性・DOCTYPE を拒否。改変しない</li>
+    <li>各 UI は <b>あれば</b>ロゴ、<b>無ければ</b>今までの自作のアイコン（CI はこちら）</li>
+  </ul>
+</section>
+
+<section class="slide" id="S03">
+  <span class="tag">結果</span>
+  <h1>11 件の取得と表示</h1>
+  <table>
+    <tr><th>取得できた（8）</th><th>出る所</th></tr>
+    <tr><td>Tauri</td><td>Svelte の UI（Tauri の中の dev）</td></tr>
+    <tr><td>Rocket・Loco・FastAPI・Phoenix・Gleam</td><td>整形・lint のウェブアプリ（<code>/gm-logo.svg</code>）</td></tr>
+    <tr><td>Leptos</td><td>Leptos 版（build がロゴのあるときだけ dist へ）</td></tr>
+    <tr><td>marimo</td><td>marimo の整形・lint（data URI の img）</td></tr>
+    <tr><td>取得せず（3）: Dioxus・axum・actix-web</td><td>使える SVG が公式に無い。自作のまま</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="S04">
+  <span class="tag">守り方</span>
+  <h1>配布物に入らないことを試験で守る</h1>
+  <ul>
+    <li><code>fetch_logos.py --test</code>（<code>mise run check</code>）: 置き場が ignore 済みで <code>git ls-files data/logos</code> が空</li>
+    <li>Svelte: dev・preview のサーバだけが配る。<code>test_logos.py</code> が dist の全ファイルに 8 件の SHA256・名前が無いことを確かめる</li>
+    <li>各アプリ: ロゴが無ければ 404（または None）・あれば SVG を返す試験。CI と同じ状態で通る</li>
+    <li>返す SVG は <code>img</code> でだけ使い、<code>sandbox</code> の CSP と <code>nosniff</code> を付ける</li>
+  </ul>
+</section>
+
+<section class="slide" id="S05">
+  <span class="tag">注意</span>
+  <h1>これは許諾ではない</h1>
+  <ul>
+    <li>S398 の判定（許諾が要る・不明）は変えない。ユーザーの判断で手元だけに使う</li>
+    <li>スクリーンショット・文書・スライドに載せて公開しない（このデッキにも図は入れていない）</li>
+    <li>README に日本語と英語で注意を書いた</li>
+  </ul>
+</section>
+
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

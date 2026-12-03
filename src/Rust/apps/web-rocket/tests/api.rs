@@ -32,6 +32,26 @@ fn index_serves_the_page() {
     assert!(page.contains("id='gm-theme'") && page.contains("class='gm-fw'"));
 }
 
+// S400: 手元の data/logos にロゴがあれば SVG（実行されない CSP 付き）、無ければ 404（CI と同じ）
+#[test]
+fn logo_is_404_or_sandboxed_svg() {
+    let client = client();
+    let res = client.get("/gm-logo.svg").dispatch();
+    match res.status() {
+        Status::NotFound => {}
+        Status::Ok => {
+            assert_eq!(res.content_type(), Some(ContentType::SVG));
+            assert!(
+                res.headers()
+                    .get_one("Content-Security-Policy")
+                    .unwrap()
+                    .contains("sandbox")
+            );
+        }
+        s => panic!("{s}"),
+    }
+}
+
 #[test]
 fn healthz_reports_ok() {
     let client = client();

@@ -25,6 +25,7 @@ run = [
   "python3 .claude/hooks/test_save_session_log.py",   # S218: 伏せ字の規則
   "python3 .github/scripts/test_ci_plan.py",   # CI の plan ジョブと同じ。crate の依存を変えたときに手元で気づくため（S005 の CI の失敗から）
   "python3 .github/scripts/npm_licenses.py --test",   # S380: npm のライセンス表の許可の判定
+  "python3 src/Python/tools/fetch_logos.py --test",   # S400: 手元用のロゴの検査の規則と、data/logos がコミットされないこと
   "cargo fmt --all --check",
   "cargo clippy --workspace --all-targets -- -D warnings",
   "cargo test --workspace",
@@ -181,6 +182,12 @@ if [ -d data/msl ]; then
   node src/Svelte/scripts/pack-msl.mjs
   cp src/Svelte/public/msl/MSL.json "$M/dist/msl/"
 fi
+# S400: 手元の公式ロゴ（logos:fetch）があるときだけ dist に置いて main.js から使う。コミットも配布もしない（dist は gitignore 済み）
+L="${GLOBE_LOGOS_DIR:-data/logos}/leptos.svg"
+if [ -f "$L" ]; then
+  cp "$L" "$M/dist/gm-logo.svg"
+  cat "$M/local-logo.js" >> "$M/dist/main.js"
+fi
 ls -l "$M/dist/pkg/globe-mode-leptos_bg.wasm"
 """
 
@@ -238,6 +245,10 @@ cd src/Svelte
 pnpm install --frozen-lockfile
 pnpm build
 """
+
+[tasks."logos:fetch"]
+description = "手元の表示だけに使う公式ロゴ（Tauri・Leptos・Rocket・Loco・FastAPI・Phoenix・Gleam・marimo）を data/logos/ に取得する（S400。利用条件を確かめていない。コミットも配布もしない。無ければ各 UI は自作のアイコン）"
+run = "python3 src/Python/tools/fetch_logos.py"
 
 [tasks."ui:preview"]
 description = "クローン直後に GUI を確かめる（S242）。wasm:build → ui:build のあと、src/Svelte/dist を vite preview で http://localhost:4173/ に配る（Ctrl+C で止める。MSL は先に cargo xtask fetch-msl。無くても動く）"
